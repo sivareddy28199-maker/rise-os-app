@@ -120,7 +120,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         <EmptyState
           icon={<Plus className="h-5 w-5" />}
           title="No custom questions added yet"
-          description="Create custom MCQs or generate verified sets with MAX AI (when FreeLLMAPI is connected)."
+          description="Create custom MCQs or generate verified sets with MAX AI (powered by Google Gemini)."
         />
       ) : (
         <div className="space-y-2">
@@ -226,7 +226,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         title="Generate Quiz with MAX AI"
-        subtitle="Requires FreeLLMAPI configured on the backend. Nothing is saved until you confirm."
+        subtitle="Requires Google Gemini configured on the backend. Nothing is saved until you confirm."
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">

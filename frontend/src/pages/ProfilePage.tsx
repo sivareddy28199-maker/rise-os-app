@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Bell,
+  ChevronDown,
   Download,
   Lock,
   LogOut,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -61,7 +63,11 @@ export function ProfilePage() {
   const [delPw, setDelPw] = useState("");
 
   useEffect(() => {
-    if (user) { setName(user.name); setBio(user.bio); setTz(user.timezone); }
+    if (user) {
+      setName(user.name);
+      setBio(user.bio);
+      setTz(user.timezone);
+    }
     if (targets) {
       setDailyTasks(targets.daily_tasks_target);
       setDailyHabits(targets.daily_habits_target);
@@ -105,19 +111,32 @@ export function ProfilePage() {
 
   const changePw = useMutation({
     mutationFn: () => api.post("/api/auth/change-password", { current_password: curPw, new_password: newPw }),
-    onSuccess: () => { toast.success("Password updated."); setPwOpen(false); setCurPw(""); setNewPw(""); },
+    onSuccess: () => {
+      toast.success("Password updated.");
+      setPwOpen(false);
+      setCurPw("");
+      setNewPw("");
+    },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Failed to update password."),
   });
 
   const resetData = useMutation({
     mutationFn: () => api.post("/api/profile/reset", { scope: resetScope, confirm_text: resetText }),
-    onSuccess: () => { toast.success("Data reset completed."); setResetOpen(false); setResetText(""); window.location.reload(); },
+    onSuccess: () => {
+      toast.success("Data reset completed.");
+      setResetOpen(false);
+      setResetText("");
+      window.location.reload();
+    },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Reset failed."),
   });
 
   const deleteAccount = useMutation({
     mutationFn: () => api.delete("/api/auth/account", { password: delPw }),
-    onSuccess: async () => { toast.success("Account deleted."); await logout(); },
+    onSuccess: async () => {
+      toast.success("Account deleted.");
+      await logout();
+    },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Account deletion failed."),
   });
 
@@ -148,181 +167,279 @@ export function ProfilePage() {
     if (res === "granted") toast.success("Browser notifications enabled.");
   };
 
+  const recommendedModels = aiQ.data?.recommended_models?.length
+    ? aiQ.data.recommended_models
+    : ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+
   return (
-    <div className="space-y-4 max-w-3xl">
-      {/* Header Card */}
+    <div className="space-y-4 max-w-[1040px]">
+      {/* Account Summary Header */}
       <SurfaceCard className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="h-14 w-14 rounded-2xl bg-[var(--accent)] text-white text-lg font-extrabold flex items-center justify-center shrink-0">
+          <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-[var(--accent)] text-white text-base sm:text-lg font-extrabold flex items-center justify-center shrink-0 shadow-xs">
             {user?.avatar_initials || "RO"}
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg font-extrabold text-[var(--ink)] truncate">{user?.name}</h2>
+            <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--ink)] truncate">
+              {user?.name}
+            </h2>
             <p className="text-xs text-[var(--ink-muted)] truncate">{user?.email}</p>
           </div>
         </div>
-        <Button variant="secondary" onClick={logout}>
-          <LogOut className="h-4 w-4" /> Sign Out
+        <Button variant="secondary" size="sm" onClick={logout} className="shrink-0">
+          <LogOut className="h-3.5 w-3.5" /> Sign Out
         </Button>
       </SurfaceCard>
 
-      {/* Personal Info, Targets & Appearance */}
-      <SurfaceCard className="space-y-4">
-        <h3 className="text-sm font-bold">Profile, Daily Targets & Appearance</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
-          <Field label="Timezone">
-            <Select value={tz} onChange={(e) => setTz(e.target.value)}>
-              <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-              <option value="UTC">UTC</option>
-              <option value="Asia/Dubai">Asia/Dubai</option>
-              <option value="Europe/London">Europe/London</option>
-              <option value="America/New_York">America/New_York</option>
-              <option value="America/Los_Angeles">America/Los_Angeles</option>
-            </Select>
-          </Field>
-        </div>
-        <Field label="Bio / Exam Goal"><Input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="e.g., SSC CGL 2026 Tier-I aspirant" /></Field>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <Field label="Tasks / day"><Input type="number" min={1} max={50} value={dailyTasks} onChange={(e) => setDailyTasks(Number(e.target.value))} /></Field>
-          <Field label="Habits / day"><Input type="number" min={1} max={30} value={dailyHabits} onChange={(e) => setDailyHabits(Number(e.target.value))} /></Field>
-          <Field label="Study min / day"><Input type="number" min={15} max={960} value={dailyStudy} onChange={(e) => setDailyStudy(Number(e.target.value))} /></Field>
-          <Field label="Quiz Qs / day"><Input type="number" min={1} max={200} value={dailyQuiz} onChange={(e) => setDailyQuiz(Number(e.target.value))} /></Field>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Theme">
-            <Select
-              value={themeVal}
-              onChange={(e) => {
-                const t = e.target.value as ThemeMode;
-                setThemeVal(t);
-                setTheme(t);
-              }}
-            >
-              <option value="light">Light (Default)</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
-            </Select>
-          </Field>
-          <Field label="Liquid Glass Depth">
-            <Select
-              value={glassVal}
-              onChange={(e) => {
-                const g = e.target.value as GlassMode;
-                setGlassVal(g);
-                setGlassMode(g);
-              }}
-            >
-              <option value="standard">Standard Blur</option>
-              <option value="subtle">Subtle Blur</option>
-              <option value="reduced">Reduced (Solid)</option>
-            </Select>
-          </Field>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--line)]">
-          <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-            <input type="checkbox" checked={remEnabled} onChange={(e) => setRemEnabled(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
-            Enable in-app reminders
-          </label>
-          <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-            {saveProfile.isPending ? "Saving..." : "Save Changes"}
-          </Button>
-        </div>
-      </SurfaceCard>
-
-      {/* Android PWA Install & Notifications */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <SurfaceCard className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <Smartphone className="h-4 w-4 text-[var(--accent)]" /> Install on Android (PWA)
-          </div>
-          {isInstalled ? (
-            <Badge tone="success">Installed as App</Badge>
-          ) : canInstall ? (
-            <Button onClick={promptInstall} className="w-full">
-              Install RISE OS
-            </Button>
-          ) : (
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-              Open RISE OS over HTTPS in Chrome on Android, tap the menu (⋮), and select <strong>Add to Home screen / Install app</strong>.
+      {/* Balanced 2-Column Desktop Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left Column: Profile, Targets & Appearance */}
+        <SurfaceCard className="lg:col-span-7 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-[var(--ink)]">Profile, Daily Targets & Appearance</h3>
+            <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+              Customize your timezone, daily productivity goals, and interface style.
             </p>
-          )}
-        </SurfaceCard>
-
-        <SurfaceCard className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold">
-            <Bell className="h-4 w-4 text-[var(--warning)]" /> Notifications
           </div>
-          <p className="text-xs text-[var(--ink-muted)]">Permission status: <strong>{notifPerm}</strong></p>
-          <Button variant="secondary" size="sm" onClick={requestNotif}>
-            Request Browser Permission
-          </Button>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Name">
+              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label="Timezone">
+              <Select value={tz} onChange={(e) => setTz(e.target.value)}>
+                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                <option value="UTC">UTC</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+              </Select>
+            </Field>
+          </div>
+
+          <Field label="Bio / Exam Goal">
+            <Input
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="e.g., SSC CGL 2026 Tier-I aspirant"
+            />
+          </Field>
+
+          <div className="pt-2 border-t border-[var(--line)] space-y-2.5">
+            <div className="text-xs font-semibold text-[var(--ink-muted)]">Daily Targets</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <Field label="Tasks">
+                <Input type="number" min={1} max={50} value={dailyTasks} onChange={(e) => setDailyTasks(Number(e.target.value))} />
+              </Field>
+              <Field label="Habits">
+                <Input type="number" min={1} max={30} value={dailyHabits} onChange={(e) => setDailyHabits(Number(e.target.value))} />
+              </Field>
+              <Field label="Study min">
+                <Input type="number" min={15} max={960} value={dailyStudy} onChange={(e) => setDailyStudy(Number(e.target.value))} />
+              </Field>
+              <Field label="Quiz Qs">
+                <Input type="number" min={1} max={200} value={dailyQuiz} onChange={(e) => setDailyQuiz(Number(e.target.value))} />
+              </Field>
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[var(--line)] grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Theme">
+              <Select
+                value={themeVal}
+                onChange={(e) => {
+                  const t = e.target.value as ThemeMode;
+                  setThemeVal(t);
+                  setTheme(t);
+                }}
+              >
+                <option value="light">Light (Default)</option>
+                <option value="dark">Dark</option>
+                <option value="system">System</option>
+              </Select>
+            </Field>
+            <Field label="Liquid Glass Depth">
+              <Select
+                value={glassVal}
+                onChange={(e) => {
+                  const g = e.target.value as GlassMode;
+                  setGlassVal(g);
+                  setGlassMode(g);
+                }}
+              >
+                <option value="standard">Standard Blur</option>
+                <option value="subtle">Subtle Blur</option>
+                <option value="reduced">Reduced (Solid)</option>
+              </Select>
+            </Field>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[var(--line)]">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={remEnabled}
+                onChange={(e) => setRemEnabled(e.target.checked)}
+                className="h-4 w-4 accent-[var(--accent)]"
+              />
+              Enable in-app reminders
+            </label>
+            <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
+              {saveProfile.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
         </SurfaceCard>
+
+        {/* Right Column: Install, Notifications, MAX AI Status & Security */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+            <SurfaceCard className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
+                  <Smartphone className="h-4 w-4 text-[var(--accent)]" /> Install on Android
+                </div>
+                {isInstalled && <Badge tone="success">Installed</Badge>}
+              </div>
+              {isInstalled ? (
+                <p className="text-xs text-[var(--ink-muted)]">RISE OS is installed as an app on this device.</p>
+              ) : canInstall ? (
+                <Button onClick={promptInstall} size="sm" className="w-full">
+                  Install RISE OS
+                </Button>
+              ) : (
+                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+                  Open RISE OS over HTTPS in Chrome on Android, tap the menu (⋮), and choose{" "}
+                  <strong>Install app</strong>.
+                </p>
+              )}
+            </SurfaceCard>
+
+            <SurfaceCard className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
+                  <Bell className="h-4 w-4 text-[var(--warning)]" /> Notifications
+                </div>
+                <Badge tone={notifPerm === "granted" ? "success" : "neutral"}>{notifPerm}</Badge>
+              </div>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Allow browser alerts for study timers and upcoming routine reminders.
+              </p>
+              <Button variant="secondary" size="sm" onClick={requestNotif}>
+                Request Permission
+              </Button>
+            </SurfaceCard>
+          </div>
+
+          {/* MAX AI (Google Gemini) Status */}
+          <SurfaceCard className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--ink)]">
+                <Sparkles className="h-4 w-4 text-[var(--accent)]" /> MAX AI Provider
+              </h3>
+              <Button size="sm" variant="ghost" onClick={() => aiQ.refetch()} className="h-8 px-2.5">
+                <RefreshCw className={aiQ.isFetching ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} /> Refresh
+              </Button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={aiQ.data?.configured ? "success" : "warning"}>
+                {aiQ.data?.configured ? "Google Gemini Connected" : "Not Configured"}
+              </Badge>
+              {aiQ.data?.model && (
+                <span className="text-[11px] font-medium text-[var(--ink-muted)]">{aiQ.data.model}</span>
+              )}
+            </div>
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{aiQ.data?.message}</p>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-subtle)] pt-1.5 border-t border-[var(--line)]">
+              <span>Recommended free-tier models:</span>
+              {recommendedModels.map((m) => (
+                <code
+                  key={m}
+                  className="inline-block whitespace-nowrap px-1.5 py-0.5 rounded bg-[var(--card-inset)] text-[var(--ink)]"
+                >
+                  {m}
+                </code>
+              ))}
+            </div>
+          </SurfaceCard>
+
+          {/* Data Protection & Security */}
+          <SurfaceCard className="space-y-3">
+            <h3 className="text-sm font-bold flex items-center gap-1.5 text-[var(--ink)]">
+              <ShieldCheck className="h-4 w-4 text-[var(--success)]" /> Data Protection & Security
+            </h3>
+            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+              Your workspace is strictly isolated per account with password hashing and session-protected APIs.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Button variant="secondary" size="sm" onClick={handleExport}>
+                <Download className="h-3.5 w-3.5" /> Export JSON
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setPwOpen(true)}>
+                <Lock className="h-3.5 w-3.5" /> Change Password
+              </Button>
+              <Button variant="warning" size="sm" onClick={() => setResetOpen(true)}>
+                <RotateCcw className="h-3.5 w-3.5" /> Reset Data
+              </Button>
+              <Button variant="danger" size="sm" onClick={() => setDelOpen(true)}>
+                <Trash2 className="h-3.5 w-3.5" /> Delete Account
+              </Button>
+            </div>
+            <details className="group border-t border-[var(--line)] pt-2.5">
+              <summary className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--ink-muted)] cursor-pointer list-none select-none">
+                <span>Server Admin &amp; Backup Details</span>
+                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 shrink-0" />
+              </summary>
+              <p className="mt-2 text-[11px] text-[var(--ink-muted)] leading-relaxed">
+                Stored in standalone SQLite (WAL mode). Server admins can create online compressed backups with{" "}
+                <code className="px-1 py-0.5 rounded bg-[var(--card-inset)] text-[var(--ink)]">
+                  backend/scripts/backup.py
+                </code>
+                .
+              </p>
+            </details>
+          </SurfaceCard>
+        </div>
       </div>
-
-      {/* MAX AI Integration Status */}
-      <SurfaceCard className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-bold flex items-center gap-1.5">
-            <Sparkles className="h-4 w-4 text-[var(--accent)]" /> MAX AI Provider Status
-          </h3>
-          <Button size="sm" variant="ghost" onClick={() => aiQ.refetch()}>
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh
-          </Button>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge tone={aiQ.data?.configured ? "success" : "warning"}>
-            {aiQ.data?.configured ? "FreeLLMAPI Connected" : "Unconfigured"}
-          </Badge>
-          {aiQ.data?.model && <span className="text-xs text-[var(--ink-muted)]">{aiQ.data.model}</span>}
-        </div>
-        <p className="text-xs text-[var(--ink-muted)]">{aiQ.data?.message}</p>
-      </SurfaceCard>
-
-      {/* Data Protection, Export, Security */}
-      <SurfaceCard className="space-y-3">
-        <h3 className="text-sm font-bold flex items-center gap-1.5">
-          <ShieldCheck className="h-4 w-4 text-[var(--success)]" /> Data Protection & Security
-        </h3>
-        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-          Your data is stored privately inside the standalone SQLite database (WAL mode), strictly isolated by account.
-          Server admins can schedule online compressed backups using <code className="px-1 rounded bg-[var(--bg-canvas)]">backend/scripts/backup.py</code>.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={handleExport}>
-            <Download className="h-3.5 w-3.5" /> Export My Data (JSON)
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => setPwOpen(true)}>
-            <Lock className="h-3.5 w-3.5" /> Change Password
-          </Button>
-          <Button variant="secondary" size="sm" onClick={() => setResetOpen(true)}>
-            Reset Data
-          </Button>
-          <Button variant="danger" size="sm" onClick={() => setDelOpen(true)}>
-            <Trash2 className="h-3.5 w-3.5" /> Delete Account
-          </Button>
-        </div>
-      </SurfaceCard>
 
       {/* Modals */}
       <ModalSheet open={pwOpen} onClose={() => setPwOpen(false)} title="Change Password">
-        <form onSubmit={(e) => { e.preventDefault(); changePw.mutate(); }} className="space-y-4">
-          <Field label="Current Password"><Input type="password" value={curPw} onChange={(e) => setCurPw(e.target.value)} required /></Field>
-          <Field label="New Password (min 8 chars)"><Input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} minLength={8} required /></Field>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            changePw.mutate();
+          }}
+          className="space-y-4"
+        >
+          <Field label="Current Password">
+            <Input type="password" value={curPw} onChange={(e) => setCurPw(e.target.value)} required />
+          </Field>
+          <Field label="New Password (min 8 chars)">
+            <Input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} minLength={8} required />
+          </Field>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setPwOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={changePw.isPending}>Update Password</Button>
+            <Button type="button" variant="secondary" onClick={() => setPwOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={changePw.isPending}>
+              Update Password
+            </Button>
           </div>
         </form>
       </ModalSheet>
 
-      <ModalSheet open={resetOpen} onClose={() => setResetOpen(false)} title="Reset Personal Data" subtitle="This action cannot be undone. Export your JSON backup first.">
+      <ModalSheet
+        open={resetOpen}
+        onClose={() => setResetOpen(false)}
+        title="Reset Personal Data"
+        subtitle="This action cannot be undone. Export your JSON backup first."
+      >
         <div className="space-y-4">
           <Field label="Reset Scope">
-            <Select value={resetScope} onChange={(e) => setResetScope(e.target.value as "progress_only" | "everything")}>
+            <Select
+              value={resetScope}
+              onChange={(e) => setResetScope(e.target.value as "progress_only" | "everything")}
+            >
               <option value="progress_only">Reset Progress Only (keeps notes & custom study content)</option>
               <option value="everything">Reset Everything (wipes notes & custom content too; keeps login)</option>
             </Select>
@@ -331,20 +448,43 @@ export function ProfilePage() {
             <Input value={resetText} onChange={(e) => setResetText(e.target.value)} placeholder="RESET" />
           </Field>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setResetOpen(false)}>Cancel</Button>
-            <Button variant="danger" onClick={() => resetData.mutate()} disabled={resetText.trim().toUpperCase() !== "RESET" || resetData.isPending}>
+            <Button variant="secondary" onClick={() => setResetOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => resetData.mutate()}
+              disabled={resetText.trim().toUpperCase() !== "RESET" || resetData.isPending}
+            >
               Confirm Reset
             </Button>
           </div>
         </div>
       </ModalSheet>
 
-      <ModalSheet open={delOpen} onClose={() => setDelOpen(false)} title="Delete Account Permanently" subtitle="Deletes your account and all associated data from SQLite.">
-        <form onSubmit={(e) => { e.preventDefault(); deleteAccount.mutate(); }} className="space-y-4">
-          <Field label="Confirm Password"><Input type="password" value={delPw} onChange={(e) => setDelPw(e.target.value)} required /></Field>
+      <ModalSheet
+        open={delOpen}
+        onClose={() => setDelOpen(false)}
+        title="Delete Account Permanently"
+        subtitle="Deletes your account and all associated data from SQLite."
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            deleteAccount.mutate();
+          }}
+          className="space-y-4"
+        >
+          <Field label="Confirm Password">
+            <Input type="password" value={delPw} onChange={(e) => setDelPw(e.target.value)} required />
+          </Field>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDelOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="danger" disabled={deleteAccount.isPending}>Permanently Delete</Button>
+            <Button type="button" variant="secondary" onClick={() => setDelOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" disabled={deleteAccount.isPending}>
+              Permanently Delete
+            </Button>
           </div>
         </form>
       </ModalSheet>

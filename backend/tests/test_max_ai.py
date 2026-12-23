@@ -1,12 +1,24 @@
 from __future__ import annotations
 
+from types import SimpleNamespace
+
+import pytest
+
+from app.config import Settings
 from app.routers.ai import get_ai_provider
-from app.services.ai_provider import LLMResult, ProposedToolCall, extract_fenced_actions
+from app.services.ai_provider import (
+    GeminiProvider,
+    LLMResult,
+    ProposedToolCall,
+    _build_interaction_payload,
+    _to_gemini_tool_declarations,
+    extract_fenced_actions,
+)
 from tests.conftest import auth_headers, register_and_login
 
 
 class FakeConfiguredProvider:
-    name = "FreeLLMAPI-Mock"
+    name = "Google Gemini (Mock)"
 
     def __init__(self, reply: str, tool_calls: list[ProposedToolCall] | None = None):
         self.reply = reply
@@ -16,15 +28,15 @@ class FakeConfiguredProvider:
         return {
             "configured": True,
             "provider": self.name,
-            "model": "test-model",
-            "base_url_set": True,
+            "model": "gemini-4-hydrogen",
             "key_set": True,
             "missing_env": [],
+            "recommended_models": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
             "message": "Connected (test).",
         }
 
     async def complete(self, messages, tools=None, temperature=0.3) -> LLMResult:
-        return LLMResult(content=self.reply, tool_calls=self.tool_calls, model="test-model", provider=self.name)
+        return LLMResult(content=self.reply, tool_calls=self.tool_calls, model="gemini-4-hydrogen", provider=self.name)
 
 
 def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
@@ -33,7 +45,8 @@ def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
     assert st.status_code == 200
     body = st.json()
     assert body["configured"] is False
-    assert "FREELLMAPI_API_KEY" in body["missing_env"]
+    assert body["provider"] == "Google Gemini"
+    assert "GEMINI_API_KEY" in body["missing_env"]
     assert "api_key" not in body
 
     conv = client.post("/api/ai/conversations", json={"title": "Test"}, headers=auth_headers(tok)).json()
@@ -43,6 +56,93 @@ def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
         headers=auth_headers(tok),
     )
     assert chat.status_code == 503
+    assert "GEMINI_API_KEY" in chat.json()["detail"]
+
+
+def test_gemini_payload_and_tool_declaration_conversion():
+    system_inst, steps = _build_interaction_payload(
+        [
+            {"role": "system", "content": "Be helpful."},
+            {"role": "user", "content": "Hi"},
+            {"role": "assistant", "content": "Hello!"},
+        ]
+    )
+    assert system_inst == "Be helpful."
+    assert steps == [
+        {"type": "user_input", "content": [{"type": "text", "text": "Hi"}]},
+        {"type": "model_output", "content": [{"type": "text", "text": "Hello!"}]},
+    ]
+
+    decls = _to_gemini_tool_declarations(
+        [
+            {
+                "type": "function",
+                "function": {
+                    "name": "create_task",
+                    "description": "Create task",
+                    "parameters": {"type": "object", "properties": {"title": {"type": "string"}}},
+                },
+            }
+        ]
+    )
+    assert decls == [
+        {
+            "type": "function",
+            "name": "create_task",
+            "description": "Create task",
+            "parameters": {"type": "object", "properties": {"title": {"type": "string"}}},
+        }
+    ]
+
+
+@pytest.mark.anyio
+async def test_gemini_provider_parses_interactions_output_and_function_call(monkeypatch):
+    import google.genai as genai_mod
+
+    captured = {}
+
+    class FakeInteractions:
+        def create(self, **kwargs):
+            captured.update(kwargs)
+            return SimpleNamespace(
+                model="gemini-4-hydrogen",
+                output_text="Prepared your task confirmation card.",
+                steps=[
+                    SimpleNamespace(
+                        type="function_call",
+                        name="create_task",
+                        arguments={"title": "Mock test review", "priority": "high"},
+                    )
+                ],
+            )
+
+    class FakeClient:
+        def __init__(self, api_key, http_options=None):
+            captured["api_key"] = api_key
+            captured["http_options"] = http_options
+            self.interactions = FakeInteractions()
+
+    monkeypatch.setattr(genai_mod, "Client", FakeClient)
+
+    settings = Settings(gemini_api_key="test-key-xyz", gemini_model="gemini-4-hydrogen")
+    provider = GeminiProvider(settings)
+    assert provider.is_configured is True
+
+    res = await provider.complete(
+        [
+            {"role": "system", "content": "You are MAX."},
+            {"role": "user", "content": "Add mock test review task"},
+        ],
+        tools=[{"type": "function", "function": {"name": "create_task", "description": "Add", "parameters": {"type": "object"}}}],
+    )
+    assert captured["api_key"] == "test-key-xyz"
+    assert captured["model"] == "gemini-4-hydrogen"
+    assert captured["store"] is False
+    assert captured["system_instruction"] == "You are MAX."
+    assert res.content == "Prepared your task confirmation card."
+    assert len(res.tool_calls) == 1
+    assert res.tool_calls[0].name == "create_task"
+    assert res.tool_calls[0].args == {"title": "Mock test review", "priority": "high"}
 
 
 def test_chat_proposes_pending_actions_without_mutating_db_then_confirm_and_reject(app_ctx, client):
@@ -50,14 +150,12 @@ def test_chat_proposes_pending_actions_without_mutating_db_then_confirm_and_reje
     _, tok_b = register_and_login(client, "aib@example.com", "AI Bob")
     app = app_ctx["app"]
 
-    # First create a task manually so we can test destructive delete confirmation & rejection
     manual_task = client.post(
         "/api/tasks",
         json={"title": "Keep This Important Task"},
         headers=auth_headers(tok_a),
     ).json()
 
-    # Override provider with mocked tool proposals
     app.dependency_overrides[get_ai_provider] = lambda: FakeConfiguredProvider(
         reply="I prepared confirmation cards below. Nothing is saved yet.",
         tool_calls=[
@@ -81,27 +179,22 @@ def test_chat_proposes_pending_actions_without_mutating_db_then_confirm_and_reje
         assert create_act["risk_level"] == "normal"
         assert delete_act["risk_level"] == "destructive"
 
-        # DB must NOT have been mutated yet!
         tasks_before = client.get("/api/tasks", headers=auth_headers(tok_a)).json()["tasks"]
         assert len(tasks_before) == 1
         assert tasks_before[0]["id"] == manual_task["id"]
 
-        # Cross-user cannot confirm or reject Alice's pending action
         assert client.post(f"/api/ai/actions/{create_act['id']}/confirm", headers=auth_headers(tok_b)).status_code == 404
         assert client.post(f"/api/ai/actions/{delete_act['id']}/reject", headers=auth_headers(tok_b)).status_code == 404
 
-        # Reject destructive delete — task stays intact!
         rej = client.post(f"/api/ai/actions/{delete_act['id']}/reject", headers=auth_headers(tok_a))
         assert rej.status_code == 200
         assert rej.json()["status"] == "rejected"
 
-        # Confirm create_task — task is committed and record ID returned!
         conf = client.post(f"/api/ai/actions/{create_act['id']}/confirm", headers=auth_headers(tok_a))
         assert conf.status_code == 200
         assert conf.json()["status"] == "confirmed"
         assert conf.json()["result_detail"]["record_id"]
 
-        # Double-confirm returns 409
         assert client.post(f"/api/ai/actions/{create_act['id']}/confirm", headers=auth_headers(tok_a)).status_code == 409
 
         tasks_after = client.get("/api/tasks", headers=auth_headers(tok_a)).json()["tasks"]
@@ -129,7 +222,6 @@ def test_confirm_fails_cleanly_when_target_already_deleted(app_ctx, client):
         ).json()
         act_id = res["assistant_message"]["pending_actions"][0]["id"]
 
-        # Delete the task before user hits Confirm
         client.delete(f"/api/tasks/{task['id']}", headers=auth_headers(tok))
         conf = client.post(f"/api/ai/actions/{act_id}/confirm", headers=auth_headers(tok))
         assert conf.status_code == 200
@@ -163,7 +255,6 @@ def test_generate_quiz_validation_preview(app_ctx, client):
             headers=auth_headers(tok),
         )
         assert res.status_code == 200
-        # Invalid 2-option MCQ filtered out; only valid 4-option MCQ kept
         assert len(res.json()["questions_preview"]) == 1
     finally:
         app.dependency_overrides.clear()

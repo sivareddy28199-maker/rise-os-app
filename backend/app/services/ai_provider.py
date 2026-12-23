@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import dataclass, field
 from typing import Protocol
 
-import httpx
-
 from app.config import Settings
+
+DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
 
 
 class AIProviderError(Exception):
@@ -29,7 +30,7 @@ class LLMResult:
     content: str
     tool_calls: list[ProposedToolCall] = field(default_factory=list)
     model: str = ""
-    provider: str = "FreeLLMAPI"
+    provider: str = "Google Gemini"
 
 
 class LLMProvider(Protocol):
@@ -45,18 +46,20 @@ class LLMProvider(Protocol):
     ) -> LLMResult: ...
 
 
-FENCED_ACTIONS_RE = re.compile(r"```(?:json|rise_actions)\s*(\{[\s\S]*?\}|\[[\s\S]*?\])\s*```", re.IGNORECASE)
+FENCED_ACTIONS_RE = re.compile(
+    r"```(?:json|rise_actions)\s*(\{[\s\S]*?\}|\[[\s\S]*?\])\s*```",
+    re.IGNORECASE,
+)
 
 
 def extract_fenced_actions(text: str) -> tuple[str, list[ProposedToolCall]]:
-    """Fallback parser for OpenAI-compatible endpoints without native tool_calls support."""
+    """Fallback parser if a model emits fenced action proposals inside plain text."""
     calls: list[ProposedToolCall] = []
     match = FENCED_ACTIONS_RE.search(text or "")
     if not match:
         return text, calls
-    raw_json = match.group(1)
     try:
-        parsed = json.loads(raw_json)
+        parsed = json.loads(match.group(1))
     except json.JSONDecodeError:
         return text, calls
 
@@ -70,53 +73,114 @@ def extract_fenced_actions(text: str) -> tuple[str, list[ProposedToolCall]]:
     return cleaned, calls
 
 
-class FreeLLMAPIProvider:
-    """Modular OpenAI-compatible HTTP client for FreeLLMAPI."""
+def _to_gemini_tool_declarations(tools: list[dict] | None) -> list[dict] | None:
+    """Convert tool schemas into official Gemini Interactions API function declarations."""
+    if not tools:
+        return None
+    out: list[dict] = []
+    for t in tools:
+        if t.get("type") == "function" and "function" in t:
+            fn = t["function"]
+            out.append(
+                {
+                    "type": "function",
+                    "name": fn["name"],
+                    "description": fn.get("description", ""),
+                    "parameters": fn.get("parameters", {"type": "object", "properties": {}}),
+                }
+            )
+        elif t.get("type") == "function" and "name" in t:
+            out.append(t)
+    return out or None
 
-    name = "FreeLLMAPI"
+
+def _build_interaction_payload(messages: list[dict]) -> tuple[str | None, list[dict]]:
+    """Split system prompt and format multi-turn history for stateless Interactions API."""
+    system_parts: list[str] = []
+    steps: list[dict] = []
+    for msg in messages:
+        role = msg.get("role", "user")
+        text = str(msg.get("content") or "")
+        if not text:
+            continue
+        if role == "system":
+            system_parts.append(text)
+        elif role == "assistant":
+            steps.append({"type": "model_output", "content": [{"type": "text", "text": text}]})
+        else:
+            steps.append({"type": "user_input", "content": [{"type": "text", "text": text}]})
+    return ("\n\n".join(system_parts) or None), steps
+
+
+class GeminiProvider:
+    """Official Google Gemini API provider using the google-genai Interactions API."""
+
+    name = "Google Gemini"
 
     def __init__(self, settings: Settings) -> None:
-        self.base_url = settings.freellmapi_base_url.strip().rstrip("/")
-        self.api_key = settings.freellmapi_api_key.strip()
-        self.model = settings.freellmapi_model.strip()
-        self.timeout = max(5.0, float(settings.freellmapi_timeout_seconds))
+        self.api_key = settings.gemini_api_key.strip()
+        self.model = (settings.gemini_model or DEFAULT_GEMINI_MODEL).strip()
+        self.timeout_ms = max(5000, int(float(settings.gemini_timeout_seconds) * 1000))
 
     @property
     def is_configured(self) -> bool:
-        return bool(self.base_url and self.api_key and self.model)
+        return bool(self.api_key and self.model)
 
     def status_info(self) -> dict:
-        missing = []
-        if not self.base_url:
-            missing.append("FREELLMAPI_BASE_URL")
+        missing: list[str] = []
         if not self.api_key:
-            missing.append("FREELLMAPI_API_KEY")
+            missing.append("GEMINI_API_KEY")
         if not self.model:
-            missing.append("FREELLMAPI_MODEL")
+            missing.append("GEMINI_MODEL")
 
         if missing:
             return {
                 "configured": False,
                 "provider": self.name,
-                "model": None,
-                "base_url_set": bool(self.base_url),
+                "model": self.model or None,
                 "key_set": bool(self.api_key),
                 "missing_env": missing,
+                "recommended_models": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
                 "message": (
-                    "MAX AI is not configured yet. Set "
-                    + ", ".join(missing)
-                    + " in backend environment variables to connect FreeLLMAPI."
+                    "Add GEMINI_API_KEY on the backend to connect MAX AI to Google Gemini "
+                    f"(default model: {self.model or DEFAULT_GEMINI_MODEL})."
                 ),
             }
+
         return {
             "configured": True,
             "provider": self.name,
             "model": self.model,
-            "base_url_set": True,
             "key_set": True,
             "missing_env": [],
+            "recommended_models": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
             "message": f"Connected to {self.name} ({self.model}).",
         }
+
+    def _call_sync(self, messages: list[dict], tools: list[dict] | None, temperature: float):
+        from google import genai
+
+        client = genai.Client(
+            api_key=self.api_key,
+            http_options={"timeout": self.timeout_ms},
+        )
+        system_instruction, history_steps = _build_interaction_payload(messages)
+        if not history_steps:
+            raise AIProviderError("bad_request", "Cannot send an empty message.", status_code=400)
+
+        kwargs: dict = {
+            "model": self.model,
+            "input": history_steps,
+            "store": False,  # Privacy: keep conversation storage strictly in local SQLite
+            "generation_config": {"temperature": temperature},
+        }
+        if system_instruction:
+            kwargs["system_instruction"] = system_instruction
+        declarations = _to_gemini_tool_declarations(tools)
+        if declarations:
+            kwargs["tools"] = declarations
+
+        return client.interactions.create(**kwargs)
 
     async def complete(
         self,
@@ -131,91 +195,63 @@ class FreeLLMAPIProvider:
                 status_code=503,
             )
 
-        endpoint = f"{self.base_url}/chat/completions"
-        if endpoint.endswith("/v1/v1/chat/completions"):
-            endpoint = endpoint.replace("/v1/v1/chat/completions", "/v1/chat/completions")
-
-        payload: dict = {
-            "model": self.model,
-            "messages": messages,
-            "temperature": temperature,
-        }
-        if tools:
-            payload["tools"] = tools
-            payload["tool_choice"] = "auto"
-
-        headers = {
-            "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
-        }
-
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                res = await client.post(endpoint, json=payload, headers=headers)
-        except httpx.TimeoutException as exc:
-            raise AIProviderError(
-                code="timeout",
-                message="FreeLLMAPI request timed out. Please try again.",
-                status_code=504,
-            ) from exc
-        except httpx.HTTPError as exc:
-            raise AIProviderError(
-                code="upstream_error",
-                message="Could not reach the configured FreeLLMAPI endpoint.",
-                status_code=502,
-            ) from exc
+            interaction = await asyncio.to_thread(self._call_sync, messages, tools, temperature)
+        except AIProviderError:
+            raise
+        except Exception as exc:
+            err_str = str(exc)
+            low = err_str.lower()
+            status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
 
-        if res.status_code in (401, 403):
-            raise AIProviderError(
-                code="auth_error",
-                message="FreeLLMAPI rejected the configured API key (access denied).",
-                status_code=502,
-            )
-        if res.status_code == 429:
-            raise AIProviderError(
-                code="rate_limited",
-                message="FreeLLMAPI rate limit reached. Please wait a minute and try again.",
-                status_code=429,
-            )
-        if res.status_code >= 400:
+            if status_code in (401, 403) or "api key not valid" in low or "permission" in low or "unauthorized" in low:
+                raise AIProviderError(
+                    code="auth_error",
+                    message="Google Gemini rejected the API key. Check GEMINI_API_KEY on the backend.",
+                    status_code=502,
+                ) from exc
+            if status_code == 429 or "resource_exhausted" in low or "quota" in low or "rate limit" in low:
+                raise AIProviderError(
+                    code="rate_limited",
+                    message="Gemini rate limit or free-tier quota reached. Please wait a minute and try again.",
+                    status_code=429,
+                ) from exc
+            if "timeout" in low or "timed out" in low or "deadline" in low:
+                raise AIProviderError(
+                    code="timeout",
+                    message="Google Gemini request timed out. Please try again.",
+                    status_code=504,
+                ) from exc
+            if status_code == 404 or "not found" in low:
+                raise AIProviderError(
+                    code="model_not_found",
+                    message=f"Gemini model '{self.model}' was not found. Use gemini-4-hydrogen or gemini-3.5-flash-lite.",
+                    status_code=502,
+                ) from exc
             raise AIProviderError(
                 code="upstream_error",
-                message=f"FreeLLMAPI returned an error (HTTP {res.status_code}).",
-                status_code=502,
-            )
-
-        try:
-            data = res.json()
-            choice = data["choices"][0]
-            msg = choice["message"]
-        except (ValueError, KeyError, IndexError, TypeError) as exc:
-            raise AIProviderError(
-                code="upstream_error",
-                message="FreeLLMAPI returned an unexpected response format.",
+                message="Google Gemini could not complete the request right now. Please try again.",
                 status_code=502,
             ) from exc
 
-        content = msg.get("content") or ""
+        text = (getattr(interaction, "output_text", None) or "").strip()
         calls: list[ProposedToolCall] = []
-        for tc in msg.get("tool_calls") or []:
-            fn = tc.get("function") or {}
-            name = fn.get("name")
-            if not isinstance(name, str) or not name:
-                continue
-            raw_args = fn.get("arguments", "{}")
-            try:
-                args = json.loads(raw_args) if isinstance(raw_args, str) else (raw_args or {})
-            except json.JSONDecodeError:
-                args = {}
-            if isinstance(args, dict):
-                calls.append(ProposedToolCall(name=name, args=args))
+        for step in getattr(interaction, "steps", None) or []:
+            step_type = getattr(step, "type", None)
+            if step_type == "function_call":
+                name = getattr(step, "name", None)
+                args = getattr(step, "arguments", None)
+                if isinstance(name, str) and name:
+                    calls.append(
+                        ProposedToolCall(name=name, args=dict(args) if isinstance(args, dict) else {})
+                    )
 
-        if not calls and content:
-            content, calls = extract_fenced_actions(content)
+        if not calls and text:
+            text, calls = extract_fenced_actions(text)
 
         return LLMResult(
-            content=content.strip(),
+            content=text,
             tool_calls=calls,
-            model=data.get("model") or self.model,
+            model=getattr(interaction, "model", None) or self.model,
             provider=self.name,
         )

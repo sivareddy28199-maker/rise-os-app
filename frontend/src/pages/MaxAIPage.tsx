@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
   MessageSquare,
   Plus,
   RefreshCw,
@@ -25,11 +26,12 @@ import { cn } from "@/lib/utils";
 import type { AIConversation, AIMessage, AIPendingAction, AIStatus } from "@/types/api";
 
 const QUICK_PROMPTS = [
-  "Plan my day around my tasks and weak topics",
-  "Analyze my weaknesses from quiz history",
-  "Give me a daily performance review",
-  "Create a daily habit to review 20 vocab words",
+  "Plan my day around tasks and weak topics",
+  "Analyze weaknesses from my quiz history",
+  "Give me today's performance review",
+  "Create a habit to revise 20 vocab words",
   "Build a 7-day SSC CGL revision plan",
+  "Summarize my highest-priority goals",
 ];
 
 function PendingActionCard({
@@ -68,14 +70,14 @@ function PendingActionCard({
       className={cn(
         "rounded-2xl border p-3.5 space-y-2.5",
         action.status === "pending" && isDestructive
-          ? "border-[var(--danger)]/50 bg-[var(--danger-soft)]/50"
+          ? "border-[var(--danger)]/45 bg-[var(--danger-soft)]/55"
           : action.status === "pending"
-          ? "border-[var(--accent)]/40 bg-[var(--accent-soft)]/40"
+          ? "border-[var(--accent)]/35 bg-[var(--accent-soft)]/45"
           : action.status === "confirmed"
-          ? "border-[var(--success)]/40 bg-[var(--success-soft)]/40"
+          ? "border-[var(--success)]/35 bg-[var(--success-soft)]/45"
           : action.status === "failed"
-          ? "border-[var(--danger)]/40 bg-[var(--danger-soft)]/30"
-          : "border-[var(--line)] bg-[var(--bg-canvas)]"
+          ? "border-[var(--danger)]/35 bg-[var(--danger-soft)]/35"
+          : "border-[var(--line)] bg-[var(--card-inset)]"
       )}
     >
       <div className="flex items-start justify-between gap-2">
@@ -231,94 +233,146 @@ export function MaxAIPage() {
 
   const aiStatus = statusQ.data;
   const messages = detailQ.data?.messages || [];
+  const recommendedModels = aiStatus?.recommended_models?.length
+    ? aiStatus.recommended_models
+    : ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
 
   return (
-    <div className="space-y-4">
-      {/* Honest Provider Status Banner */}
+    <div className="space-y-3">
+      {/* Compact single-row provider status bar (keeps prompts & composer above the fold on mobile) */}
       <SurfaceCard
         className={cn(
-          "p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+          "px-3.5 py-2.5 sm:px-4 sm:py-3",
           aiStatus?.configured
-            ? "border-[var(--success)]/30 bg-[var(--success-soft)]/40"
-            : "border-[var(--warning)]/40 bg-[var(--warning-soft)]/50"
+            ? "border-[var(--success)]/30 bg-[var(--success-soft)]/30"
+            : "border-[var(--warning)]/35 bg-[var(--warning-soft)]/35"
         )}
       >
-        <div className="flex items-start gap-2.5 min-w-0">
-          <Sparkles
-            className={cn(
-              "h-5 w-5 shrink-0 mt-0.5",
-              aiStatus?.configured ? "text-[var(--success)]" : "text-[var(--warning)]"
-            )}
-          />
-          <div className="space-y-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-bold text-[var(--ink)]">
-                MAX AI • {aiStatus?.provider || "FreeLLMAPI"}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span
+              className={cn(
+                "h-2 w-2 rounded-full shrink-0",
+                aiStatus?.configured ? "bg-[var(--success)]" : "bg-[var(--warning)]"
+              )}
+              aria-hidden="true"
+            />
+            <span className="text-xs sm:text-sm font-bold text-[var(--ink)] whitespace-nowrap">
+              <span className="sm:hidden">Gemini</span>
+              <span className="hidden sm:inline">{aiStatus?.provider || "Google Gemini"}</span>
+            </span>
+            <Badge tone={aiStatus?.configured ? "success" : "warning"}>
+              {aiStatus?.configured ? "Connected" : "Unconfigured"}
+            </Badge>
+            {aiStatus?.model && (
+              <span className="hidden md:inline text-[11px] text-[var(--ink-muted)] truncate">
+                {aiStatus.model}
               </span>
-              <Badge tone={aiStatus?.configured ? "success" : "warning"}>
-                {aiStatus?.configured ? "Connected" : "Not Configured"}
-              </Badge>
-            </div>
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-              {aiStatus?.message || "Checking backend AI provider status..."}
-            </p>
-            {!aiStatus?.configured && (
-              <p className="text-[11px] text-[var(--ink-muted)]">
-                No fake AI responses are ever shown. Configure{" "}
-                <code className="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)]">FREELLMAPI_BASE_URL</code>,{" "}
-                <code className="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)]">FREELLMAPI_API_KEY</code>, and{" "}
-                <code className="px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)]">FREELLMAPI_MODEL</code>{" "}
-                on the backend and restart.
-              </p>
             )}
           </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => statusQ.refetch()}
+              disabled={statusQ.isFetching}
+              className="h-8 px-2.5"
+              aria-label="Check provider status"
+            >
+              <RefreshCw className={cn("h-3.5 w-3.5", statusQ.isFetching && "animate-spin")} />
+              <span className="hidden sm:inline">Check</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setDrawerOpen(true)}
+              className="h-8 px-2.5"
+            >
+              <MessageSquare className="h-3.5 w-3.5" />
+              <span>
+                Chats{conversations.length > 0 ? ` (${conversations.length})` : ""}
+              </span>
+            </Button>
+          </div>
         </div>
-        <div className="flex gap-2 shrink-0">
-          <Button size="sm" variant="secondary" onClick={() => statusQ.refetch()}>
-            <RefreshCw className="h-3.5 w-3.5" /> Check
-          </Button>
-          <Button size="sm" variant="secondary" onClick={() => setDrawerOpen(true)}>
-            <MessageSquare className="h-3.5 w-3.5" /> Chats ({conversations.length})
-          </Button>
-        </div>
+
+        {!aiStatus?.configured && (
+          <details className="group mt-2 border-t border-[var(--line)] pt-2">
+            <summary className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--ink-muted)] cursor-pointer list-none select-none">
+              <span>Setup details — no fake responses are ever shown</span>
+              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 shrink-0" />
+            </summary>
+            <div className="mt-2 space-y-1.5 text-[11px] text-[var(--ink-muted)] leading-relaxed">
+              <p>{aiStatus?.message || "Set your server-side Gemini API key to activate MAX AI."}</p>
+              <p>
+                Configure{" "}
+                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--ink)]">
+                  GEMINI_API_KEY
+                </code>{" "}
+                and{" "}
+                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--ink)]">
+                  GEMINI_MODEL
+                </code>{" "}
+                (default:{" "}
+                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--ink)]">
+                  gemini-4-hydrogen
+                </code>
+                ) on the backend and restart. Keys remain strictly server-side.
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span>Recommended free-tier models:</span>
+                {recommendedModels.map((m) => (
+                  <code
+                    key={m}
+                    className="inline-block whitespace-nowrap px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--line)] text-[var(--ink)]"
+                  >
+                    {m}
+                  </code>
+                ))}
+              </div>
+            </div>
+          </details>
+        )}
       </SurfaceCard>
 
       {/* Main Chat Container */}
-      <SurfaceCard className="p-4 sm:p-5 flex flex-col min-h-[460px] max-h-[68dvh]">
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--line)]">
+      <SurfaceCard className="p-3.5 sm:p-5 flex flex-col min-h-[380px] sm:min-h-[460px] max-h-[calc(100dvh-230px)] lg:max-h-[calc(100dvh-180px)]">
+        <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[var(--line)]">
           <div className="min-w-0">
             <h2 className="text-sm font-bold text-[var(--ink)] truncate">
               {detailQ.data?.conversation.title || "Ask MAX"}
             </h2>
             <p className="text-[11px] text-[var(--ink-muted)]">
-              Mutating & delete actions always require your explicit confirmation.
+              Edits and deletions require your confirmation.
             </p>
           </div>
-          <Button size="sm" variant="soft" onClick={() => createConv.mutate()}>
+          <Button size="sm" variant="soft" onClick={() => createConv.mutate()} className="h-8 shrink-0">
             <Plus className="h-3.5 w-3.5" /> New
           </Button>
         </div>
 
-        {/* Messages */}
+        {/* Messages / Empty Welcome */}
         <div className="flex-1 overflow-y-auto space-y-3 pr-1">
           {messages.length === 0 ? (
-            <div className="py-6 text-center space-y-4">
-              <div className="mx-auto h-12 w-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
-                <Sparkles className="h-6 w-6" />
+            <div className="py-4 sm:py-8 space-y-4">
+              <div className="text-center space-y-2">
+                <div className="mx-auto h-11 w-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div className="space-y-0.5 max-w-md mx-auto">
+                  <h3 className="text-sm sm:text-base font-bold text-[var(--ink)]">How can MAX help today?</h3>
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    Ask for study plans, concept explanations, weakness analysis, or safe action proposals.
+                  </p>
+                </div>
               </div>
-              <div className="space-y-1 max-w-md mx-auto">
-                <h3 className="text-sm font-bold text-[var(--ink)]">How can MAX help today?</h3>
-                <p className="text-xs text-[var(--ink-muted)]">
-                  Ask for study plans, concept explanations, weakness analysis, or task/habit proposals.
-                </p>
-              </div>
-              <div className="flex flex-wrap justify-center gap-2 max-w-lg mx-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-w-3xl mx-auto">
                 {QUICK_PROMPTS.map((qp) => (
                   <button
                     key={qp}
                     type="button"
                     onClick={() => setInput(qp)}
-                    className="rounded-xl border border-[var(--line-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)] transition cursor-pointer"
+                    className="rounded-xl border border-[var(--line)] bg-[var(--card-inset)] px-3 py-2.5 text-left text-xs font-medium text-[var(--ink)] hover:border-[var(--accent)]/40 hover:bg-[var(--card-hover)] transition cursor-pointer"
                   >
                     {qp}
                   </button>
@@ -330,7 +384,7 @@ export function MaxAIPage() {
               <div
                 key={m.id}
                 className={cn(
-                  "flex flex-col gap-2 max-w-[92%] sm:max-w-[82%]",
+                  "flex flex-col gap-2 max-w-[92%] sm:max-w-[80%]",
                   m.role === "user" ? "ml-auto items-end" : "mr-auto items-start"
                 )}
               >
@@ -338,8 +392,8 @@ export function MaxAIPage() {
                   className={cn(
                     "rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed",
                     m.role === "user"
-                      ? "bg-[var(--accent)] text-white"
-                      : "bg-[var(--bg-canvas)] border border-[var(--line)] text-[var(--ink)]"
+                      ? "bg-[var(--accent)] text-white shadow-xs"
+                      : "bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink)]"
                   )}
                 >
                   {m.content}
@@ -359,7 +413,7 @@ export function MaxAIPage() {
         {chatError && (
           <div
             role="alert"
-            className="mt-3 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-3.5 py-2.5 text-xs font-semibold text-[var(--danger)]"
+            className="mt-2.5 rounded-xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-3.5 py-2 text-xs font-medium text-[var(--danger)]"
           >
             {chatError}
           </div>
@@ -372,7 +426,7 @@ export function MaxAIPage() {
             if (!input.trim() || sendMsg.isPending) return;
             sendMsg.mutate(input.trim());
           }}
-          className="mt-3 pt-3 border-t border-[var(--line)] flex gap-2"
+          className="mt-2.5 pt-2.5 border-t border-[var(--line)] flex items-center gap-2"
         >
           <Input
             value={input}
@@ -380,7 +434,7 @@ export function MaxAIPage() {
             placeholder={
               aiStatus?.configured
                 ? "Ask MAX to explain, plan, or prepare an action..."
-                : "FreeLLMAPI not configured — sending will report an honest error..."
+                : "Gemini not configured — sending reports an honest error..."
             }
           />
           <Button type="submit" disabled={sendMsg.isPending || !input.trim()} aria-label="Send message">
@@ -403,12 +457,16 @@ export function MaxAIPage() {
                 key={c.id}
                 className={cn(
                   "flex items-center justify-between gap-2 rounded-xl border p-3",
-                  selectedId === c.id ? "border-[var(--accent)] bg-[var(--accent-soft)]/50" : "border-[var(--line)]"
+                  selectedId === c.id ? "border-[var(--accent)]/50 bg-[var(--accent-soft)]/45" : "border-[var(--line)]"
                 )}
               >
                 <button
                   type="button"
-                  onClick={() => { setActiveId(c.id); setDrawerOpen(false); setChatError(""); }}
+                  onClick={() => {
+                    setActiveId(c.id);
+                    setDrawerOpen(false);
+                    setChatError("");
+                  }}
                   className="text-left text-xs font-semibold truncate flex-1 cursor-pointer"
                 >
                   {c.title}

@@ -32,11 +32,10 @@ class Settings(BaseSettings):
     csrf_header_name: str = "X-Requested-With"
     csrf_header_value: str = "rise-os"
 
-    # Modular FreeLLMAPI (OpenAI-compatible) server-side configuration
-    freellmapi_base_url: str = ""
-    freellmapi_api_key: str = ""
-    freellmapi_model: str = ""
-    freellmapi_timeout_seconds: float = 45.0
+    # Official Google Gemini API (server-side only; never exposed to browser)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-4-hydrogen"
+    gemini_timeout_seconds: float = 45.0
 
     # Sliding-window rate limits per client IP per minute
     rate_limit_auth_per_min: int = 30
@@ -60,7 +59,6 @@ class Settings(BaseSettings):
     def resolved_secret_key(self) -> str:
         if self.secret_key and self.secret_key.strip():
             return self.secret_key.strip()
-        # Local dev convenience: persist a random 0600 key inside data/ so restarts keep sessions valid
         key_file = self.db_file.parent / ".secret_key"
         key_file.parent.mkdir(parents=True, exist_ok=True)
         if key_file.exists():

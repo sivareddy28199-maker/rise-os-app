@@ -272,7 +272,7 @@ export function RoutinesPage() {
                 value={taskBucket}
                 onChange={(e) => setTaskBucket(e.target.value)}
                 aria-label="Filter tasks"
-                className="min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--card)] px-3 text-sm font-medium text-[var(--ink)]"
+                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[42px] rounded-xl border border-[var(--line-strong)] bg-[var(--card)] pl-3 text-sm font-medium text-[var(--ink)] cursor-pointer"
               >
                 <option value="all">All Tasks</option>
                 <option value="today">Today</option>
@@ -280,8 +280,8 @@ export function RoutinesPage() {
                 <option value="upcoming">Upcoming</option>
                 <option value="completed">Completed</option>
               </select>
-              <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
-                <Plus className="h-4 w-4" /> Task
+              <Button onClick={() => { setEditTask(null); setTaskOpen(true); }} className="shrink-0">
+                <Plus className="h-4 w-4" /> Add Task
               </Button>
             </div>
           </div>

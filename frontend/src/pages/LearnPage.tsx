@@ -289,10 +289,10 @@ export function LearnPage() {
       {/* SUBJECTS */}
       {tab === "subjects" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-xs text-[var(--ink-muted)]">SSC CGL Tier-I subjects & custom topics with mastery tracking.</p>
-            <Button size="sm" onClick={() => setNewSubjOpen(true)}>
-              <Plus className="h-3.5 w-3.5" /> Subject
+            <Button size="sm" onClick={() => setNewSubjOpen(true)} className="shrink-0">
+              <Plus className="h-3.5 w-3.5" /> Add Subject
             </Button>
           </div>
           {subjectsQ.isLoading ? (
@@ -308,7 +308,7 @@ export function LearnPage() {
                         style={{ backgroundColor: s.color }}
                       />
                       <div>
-                        <h3 className="text-sm font-bold text-[var(--ink)]">{s.name}</h3>
+                        <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">{s.name}</h3>
                         <p className="text-[11px] text-[var(--ink-muted)]">
                           {s.mastered_count}/{s.topic_count} mastered • {s.study_hours}h studied
                         </p>
@@ -318,19 +318,20 @@ export function LearnPage() {
                   </div>
                   <div className="divide-y divide-[var(--line)]">
                     {s.topics.map((t) => (
-                      <div key={t.id} className="py-2 flex items-center justify-between gap-2">
+                      <div key={t.id} className="py-1.5 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold text-[var(--ink)] truncate">{t.name}</div>
-                          <div className="text-[10px] text-[var(--ink-muted)]">
+                          <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">{t.name}</div>
+                          <div className="text-[11px] text-[var(--ink-subtle)]">
                             {t.attempts > 0 ? `${t.accuracy}% accuracy (${t.attempts} Q)` : "No attempts yet"}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={() => { setEditTopic(t); setTMastery(t.mastery_status); setTConf(t.confidence); }}
-                          className="cursor-pointer shrink-0"
+                          className="cursor-pointer shrink-0 min-h-[36px] inline-flex items-center px-1"
                         >
                           <Badge
+                            className="py-1 px-3"
                             tone={
                               t.mastery_status === "mastered"
                                 ? "success"

@@ -8,7 +8,7 @@ A complete, standalone, mobile-first installable **PWA** built with **React + Ty
 1. **Home** — Live greeting & date, transparent Daily Productivity Score (0–100), tasks, habits, priority goals, focus timer, quick actions, data-driven insight, and reminders.
 2. **Routines** — Tasks, daily/weekly/custom Routines checklists, Habits with 28-day history & daily/weekly streaks, Short/Long-term Goals with milestones, Calendar & Schedule view, and Reminders with snooze.
 3. **Learn** — SSC CGL Tier-I Subjects & topic mastery, Study Notes (CRUD + pin + AI summary preview), **100-question / 60-minute / +2, −0.5 SSC CGL Tier-I Full Mock** (plus 25-Q, 50-Q, Daily Quiz & custom Practice backed by 120 unique verified MCQs), separated **Current Affairs Log** vs **Curated Starter GK**, Spaced-Repetition Revision Planner, and persisted Study Timer.
-4. **MAX AI** — Modular server-side **FreeLLMAPI** adapter (honest `503` unconfigured status; never fakes AI responses) with **mandatory Confirm / Cancel safety cards** before any DB mutation or deletion.
+4. **MAX AI** — Official **Google Gemini API** (`google-genai` SDK, `GEMINI_API_KEY`, `GEMINI_MODEL`, defaulting to free-tier `gemini-4-hydrogen` with `store=False`) with honest `503` unconfigured status and **mandatory Confirm / Cancel safety cards** before any DB mutation or deletion.
 5. **Progress** — 7 / 14 / 30-day productivity reports, Recharts visualizations, 28-day habit heatmap, subject-wise accuracy, mock history, and real DB-derived insights.
 6. **Profile** — Custom daily targets, Light / Dark / System theme, Liquid Glass intensity, Android PWA install, notifications, MAX AI status, safe JSON export, scoped Reset, password change, and account deletion.
 

@@ -369,9 +369,9 @@ export interface AIStatus {
   configured: boolean;
   provider: string;
   model: string | null;
-  base_url_set: boolean;
   key_set: boolean;
   missing_env: string[];
+  recommended_models?: string[];
   message: string;
 }
 

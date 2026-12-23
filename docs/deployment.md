@@ -17,10 +17,10 @@ SECRET_KEY=<paste-generated-key>
 COOKIE_SECURE=true
 CORS_ORIGINS=https://rise.yourdomain.com
 
-# Optional — MAX AI stays honestly unconfigured until all three are set
-FREELLMAPI_BASE_URL=https://your-freellmapi-endpoint/v1
-FREELLMAPI_API_KEY=<your-server-only-key>
-FREELLMAPI_MODEL=<your-model-name>
+# Optional — MAX AI stays honestly unconfigured until GEMINI_API_KEY is set
+# Recommended free-tier models: gemini-4-hydrogen (default) or gemini-3.5-flash-lite
+GEMINI_API_KEY=<your-server-only-gemini-key>
+GEMINI_MODEL=gemini-4-hydrogen
 ```
 
 ## 2. Option A — VPS + Caddy (Recommended, Auto-HTTPS)

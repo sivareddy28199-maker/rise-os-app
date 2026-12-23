@@ -24,7 +24,7 @@ from app.schemas import (
     SummarizeNoteRequest,
 )
 from app.security import client_ip, get_current_user, rate_limiter
-from app.services.ai_provider import AIProviderError, FreeLLMAPIProvider, LLMProvider
+from app.services.ai_provider import AIProviderError, GeminiProvider, LLMProvider
 from app.services.max_agent import (
     ALLOWED_ACTION_TOOLS,
     build_system_prompt,
@@ -37,7 +37,7 @@ router = APIRouter(prefix="/api/ai", tags=["ai"])
 
 
 def get_ai_provider(settings: Settings = Depends(get_settings)) -> LLMProvider:
-    return FreeLLMAPIProvider(settings)
+    return GeminiProvider(settings)
 
 
 def _action_out(a: AIPendingAction) -> dict:
