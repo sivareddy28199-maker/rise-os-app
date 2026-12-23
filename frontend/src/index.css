@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
@@ -21,14 +22,14 @@
   --warning-soft: rgba(245, 158, 11, 0.14);
   --danger: #ef4444;
   --danger-soft: rgba(239, 68, 68, 0.12);
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-strong-bg: rgba(255, 255, 255, 0.84);
-  --glass-border: rgba(255, 255, 255, 0.88);
-  --glass-outer-ring: rgba(15, 23, 42, 0.08);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --glass-shadow: 0 10px 32px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-strong-bg: rgba(255, 255, 255, 0.91);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-outer-ring: rgba(15, 23, 42, 0.09);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-shadow: 0 10px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
   --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.03);
-  --glass-blur: 22px;
+  --glass-blur: 24px;
 }
 
 .dark {
@@ -52,12 +53,12 @@
   --warning-soft: rgba(251, 191, 36, 0.16);
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.16);
-  --glass-bg: rgba(18, 26, 44, 0.72);
-  --glass-strong-bg: rgba(20, 28, 47, 0.86);
+  --glass-bg: rgba(18, 26, 44, 0.78);
+  --glass-strong-bg: rgba(20, 28, 47, 0.92);
   --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-outer-ring: rgba(0, 0, 0, 0.35);
+  --glass-outer-ring: rgba(0, 0, 0, 0.40);
   --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
   --card-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 

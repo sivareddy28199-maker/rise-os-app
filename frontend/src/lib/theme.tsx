@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
 export type GlassMode = "standard" | "subtle" | "reduced";
@@ -43,15 +43,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("rise_glass", glassMode);
   }, [theme, resolvedTheme, glassMode]);
 
-  const setTheme = (t: ThemeMode) => setThemeState(t);
-  const setGlassMode = (g: GlassMode) => setGlassState(g);
-  const toggleQuick = () => setThemeState(resolvedTheme === "dark" ? "light" : "dark");
+  const setTheme = useCallback((t: ThemeMode) => setThemeState(t), []);
+  const setGlassMode = useCallback((g: GlassMode) => setGlassState(g), []);
+  const toggleQuick = useCallback(() => {
+    setThemeState((prev) => {
+      const currentDark = prev === "system" ? systemDark : prev === "dark";
+      return currentDark ? "light" : "dark";
+    });
+  }, [systemDark]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, glassMode, setTheme, setGlassMode, toggleQuick }}>
-      {children}
-    </ThemeContext.Provider>
+  const value = useMemo(
+    () => ({ theme, resolvedTheme, glassMode, setTheme, setGlassMode, toggleQuick }),
+    [theme, resolvedTheme, glassMode, setTheme, setGlassMode, toggleQuick]
   );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

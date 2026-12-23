@@ -54,7 +54,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       qc.clear();
     });
     return () => setUnauthorizedHandler(null);
-  }, [refreshProfile, qc]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const login = async (email: string, password: string) => {
     const data = await api.post<ProfilePayload>("/api/auth/login", { email, password });
