@@ -465,6 +465,8 @@ class ConversationUpdate(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
+    model: Literal["gemini-3.5-flash-lite", "gemini-4-hydrogen"] | None = None
+    effort: Literal["Quick", "Balanced", "Deep"] | None = None
 
 
 class SummarizeNoteRequest(BaseModel):

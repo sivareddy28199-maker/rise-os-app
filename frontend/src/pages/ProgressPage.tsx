@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -22,8 +20,8 @@ import {
   Clock,
   Flame,
   Target,
-  TrendingUp,
 } from "lucide-react";
+import ActivityRibbon, { type ActivityPoint } from "@/components/progress/ActivityRibbon";
 import {
   Badge,
   Button,
@@ -33,7 +31,7 @@ import {
   SurfaceCard,
 } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
-import { quizModeLabel } from "@/lib/format";
+import { formatShortDate, quizModeLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { AnalyticsPayload } from "@/types/api";
 
@@ -58,11 +56,37 @@ export function ProgressPage() {
     queryFn: () => api.get<AnalyticsPayload>(`/api/analytics?range=${range}`),
   });
 
+  const { scoreSeries, studySeries, habitSeries, taskSeries } = useMemo(() => {
+    const trend = data?.daily_trend ?? [];
+    return {
+      scoreSeries: trend.map<ActivityPoint>((d) => ({
+        label: formatShortDate(d.date),
+        value: d.score,
+        detail: `${d.tasks_completed} tasks • ${d.habits_completed} habits • ${d.study_minutes}m`,
+      })),
+      studySeries: trend.map<ActivityPoint>((d) => ({
+        label: formatShortDate(d.date),
+        value: d.study_minutes,
+        detail: `${d.quiz_answered} quiz Q • score ${d.score}`,
+      })),
+      habitSeries: trend.map<ActivityPoint>((d) => ({
+        label: formatShortDate(d.date),
+        value: d.habits_completed,
+        detail: `score ${d.score} • ${d.tasks_completed} tasks`,
+      })),
+      taskSeries: trend.map<ActivityPoint>((d) => ({
+        label: formatShortDate(d.date),
+        value: d.tasks_completed,
+        detail: `score ${d.score} • ${d.study_minutes}m study`,
+      })),
+    };
+  }, [data?.daily_trend]);
+
   if (isLoading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-14 w-64" />
-        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-64 w-full" />
         <Skeleton className="h-28 w-full" />
       </div>
     );
@@ -85,10 +109,44 @@ export function ProgressPage() {
   }));
   const hasStudy = chartData.some((d) => d.study_minutes > 0);
   const hasScore = chartData.some((d) => d.score > 0);
-
-  const rangeLabel = range === "daily" ? "7 Days" : range === "weekly" ? "14 Days" : "30 Days";
+  const windowLabel = range === "daily" ? "7D avg" : range === "weekly" ? "14D avg" : "30D avg";
 
   const subjectBarColors = ["#2575fc", "#0ea371", "#7c5dfa", "#f59e0b"];
+
+  const rangeToggle = (
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div className="flex items-center justify-center sm:justify-start gap-2 text-[11.5px] font-medium text-[var(--ink-subtle)]">
+        <span className="tabular-nums">
+          {formatShortDate(data.start_date)} → {formatShortDate(data.end_date)}
+        </span>
+        <span aria-hidden="true">•</span>
+        <span className="font-semibold text-[var(--ink-muted)] tabular-nums">
+          {windowLabel}: {kpis.avg_score}%
+        </span>
+      </div>
+      <div className="flex items-center justify-center gap-1.5">
+        {([
+          ["daily", "7D"],
+          ["weekly", "14D"],
+          ["monthly", "30D"],
+        ] as const).map(([val, label]) => (
+          <button
+            key={val}
+            type="button"
+            onClick={() => setRange(val)}
+            className={cn(
+              "min-w-[48px] h-8 px-3.5 rounded-full text-xs font-bold transition cursor-pointer",
+              range === val
+                ? "btn-rise-gradient text-white"
+                : "surface-inset text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="space-y-4">
@@ -117,81 +175,57 @@ export function ProgressPage() {
         ]}
       />
 
-      {/* Overall Productivity AreaChart Card (matches reference!) */}
-      {(section === "overview" || section === "tasks") && (
-        <SurfaceCard className="p-4 sm:p-5 space-y-3">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-[13px] font-semibold text-[var(--ink-muted)]">Overall Productivity</div>
-              <div className="flex items-baseline gap-2.5 mt-0.5">
-                <span className="text-[30px] sm:text-[34px] font-extrabold tabular-nums tracking-[-0.03em] text-[var(--ink)] leading-none">
-                  {kpis.avg_score}%
-                </span>
-                <span className="text-xs font-bold text-[#0ea371] inline-flex items-center gap-0.5">
-                  <TrendingUp className="h-3.5 w-3.5" /> {rangeLabel}
-                </span>
-              </div>
-            </div>
-            <span className="text-[11px] font-medium text-[var(--ink-subtle)]">
-              {data.start_date.slice(5)} → {data.end_date.slice(5)}
-            </span>
-          </div>
-
-          {!hasScore ? (
-            <p className="text-xs text-[var(--ink-muted)] py-12 text-center">
-              Complete a task, habit, study block, or quiz to populate your real productivity trend.
+      {/* Interactive ActivityRibbon driven by real daily_trend telemetry */}
+      {section === "overview" && (
+        <div className="space-y-2">
+          <ActivityRibbon
+            data={scoreSeries}
+            label="Overall Productivity"
+            unit="/ 100"
+            color="#7c5dfa"
+            maxScale={100}
+            height={128}
+            footer={rangeToggle}
+          />
+          {!hasScore && (
+            <p className="text-xs text-[var(--ink-muted)] px-1 text-center">
+              Complete a task, habit, study block, or quiz to populate your real productivity curve.
             </p>
-          ) : (
-            <div className="h-48 sm:h-56 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="riseAreaFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#2575fc" stopOpacity={0.30} />
-                      <stop offset="100%" stopColor="#7c5dfa" stopOpacity={0.02} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={tooltipStyle} />
-                  <Area
-                    type="monotone"
-                    dataKey="score"
-                    name="Score"
-                    stroke="#2575fc"
-                    strokeWidth={2.5}
-                    fill="url(#riseAreaFill)"
-                    activeDot={{ r: 5, strokeWidth: 2, stroke: "#ffffff", fill: "#2575fc" }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
           )}
+        </div>
+      )}
 
-          {/* Centered Timeframe Pills below chart (reference layout) */}
-          <div className="flex items-center justify-center gap-1.5 pt-1">
-            {([
-              ["daily", "7D"],
-              ["weekly", "14D"],
-              ["monthly", "30D"],
-            ] as const).map(([val, label]) => (
-              <button
-                key={val}
-                type="button"
-                onClick={() => setRange(val)}
-                className={cn(
-                  "min-w-[48px] h-8 px-3.5 rounded-full text-xs font-bold transition cursor-pointer",
-                  range === val
-                    ? "btn-rise-gradient text-white"
-                    : "surface-inset text-[var(--ink-muted)] hover:text-[var(--ink)]"
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </SurfaceCard>
+      {section === "study" && (
+        <ActivityRibbon
+          data={studySeries}
+          label="Daily Study Focus"
+          unit="min"
+          color="#2575fc"
+          height={128}
+          footer={rangeToggle}
+        />
+      )}
+
+      {section === "habits" && (
+        <ActivityRibbon
+          data={habitSeries}
+          label="Daily Habits Completed"
+          unit="habits"
+          color="#0ea371"
+          height={120}
+          footer={rangeToggle}
+        />
+      )}
+
+      {section === "tasks" && (
+        <ActivityRibbon
+          data={taskSeries}
+          label="Daily Tasks Completed"
+          unit="tasks"
+          color="#7c5dfa"
+          height={120}
+          footer={rangeToggle}
+        />
       )}
 
       {/* 3 Compact Highlight KPI Tiles (Study Hours / Tasks Done / Habit Streak) */}

@@ -191,8 +191,14 @@ async def chat_with_max(
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found.")
 
+    # Optional allow-listed model switch requested from MAX AI PromptBar
+    active_provider = provider
+    if payload.model and isinstance(provider, GeminiProvider):
+        override_settings = settings.model_copy(update={"gemini_model": payload.model})
+        active_provider = GeminiProvider(override_settings)
+
     # Fail honestly before persisting fake turns when provider is not configured
-    st = provider.status_info()
+    st = active_provider.status_info()
     if not st["configured"]:
         raise HTTPException(status_code=503, detail=st["message"])
 
@@ -202,13 +208,21 @@ async def chat_with_max(
         .order_by(AIMessage.created_at.asc())
         .all()
     )
-    llm_messages = [{"role": "system", "content": build_system_prompt(db, user)}]
+    sys_prompt = build_system_prompt(db, user)
+    if payload.effort == "Quick":
+        sys_prompt += "\n\nResponse style: Keep the reply concise (2–4 bullet points or 2 short sentences)."
+    elif payload.effort == "Deep":
+        sys_prompt += (
+            "\n\nResponse style: Give a thorough, structured, step-by-step explanation with examples "
+            "and practical tips where helpful."
+        )
+    llm_messages = [{"role": "system", "content": sys_prompt}]
     for m in history[-16:]:
         llm_messages.append({"role": m.role, "content": m.content})
     llm_messages.append({"role": "user", "content": payload.message.strip()})
 
     try:
-        result = await provider.complete(llm_messages, tools=ALLOWED_ACTION_TOOLS, temperature=0.3)
+        result = await active_provider.complete(llm_messages, tools=ALLOWED_ACTION_TOOLS, temperature=0.3)
     except AIProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

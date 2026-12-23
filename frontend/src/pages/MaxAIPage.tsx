@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -11,22 +11,34 @@ import {
   MessageSquare,
   Plus,
   RefreshCw,
-  Send,
   ShieldAlert,
   Trash2,
   XCircle,
 } from "lucide-react";
+import {
+  Calendar03Icon,
+  ChartLineData01Icon,
+  File02Icon,
+  Globe02Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
+import ElectricBorder from "@/components/max/ElectricBorder";
+import PromptBar, {
+  type PromptBarCommand,
+  type PromptBarModel,
+  type PromptBarSource,
+} from "@/components/max/PromptBar";
 import { MaxRobotMascot } from "@/components/ui/BrandArt";
 import {
   Badge,
   Button,
-  Input,
   ModalSheet,
   SurfaceCard,
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AIConversation, AIMessage, AIPendingAction, AIStatus } from "@/types/api";
 
@@ -37,6 +49,29 @@ const QUICK_PROMPTS = [
   { text: "Analyze my performance", icon: BarChart3, bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", color: "text-[#7c5dfa]" },
   { text: "Answer SSC CGL questions", icon: BookOpen, bg: "bg-[#fff1e6] dark:bg-[#ea580c]/20", color: "text-[#ea580c]" },
 ];
+
+const MAX_SOURCES: PromptBarSource[] = [
+  { key: "tasks", name: "Tasks", description: "Today's schedule & priorities", icon: Calendar03Icon },
+  { key: "habits", name: "Habits", description: "Active streaks & consistency", icon: Tick02Icon },
+  { key: "notes", name: "Notes", description: "Your saved study notes", icon: File02Icon },
+  { key: "weaknesses", name: "Weaknesses", description: "Quiz history & low-accuracy topics", icon: ChartLineData01Icon },
+  { key: "ssc", name: "SSC CGL", description: "Tier-I syllabus & strategy", icon: Globe02Icon },
+];
+
+const MAX_COMMANDS: PromptBarCommand[] = [
+  { key: "plan", name: "/plan", description: "Build a focused study schedule" },
+  { key: "review", name: "/review", description: "Daily productivity review" },
+  { key: "explain", name: "/explain", description: "Plain-English concept walkthrough" },
+  { key: "habit", name: "/habit", description: "Propose a new daily habit" },
+  { key: "quiz", name: "/quiz", description: "Practice SSC CGL questions" },
+];
+
+const MAX_MODELS: PromptBarModel[] = [
+  { key: "gemini-3.5-flash-lite", name: "Gemini 3.5 Lite", tag: "Default" },
+  { key: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "20/day" },
+];
+
+const MAX_EFFORTS = ["Quick", "Balanced", "Deep"];
 
 function PendingActionCard({
   action,
@@ -159,11 +194,14 @@ function PendingActionCard({
 
 export function MaxAIPage() {
   const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
   const qc = useQueryClient();
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [input, setInput] = useState("");
   const [chatError, setChatError] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [externalDraft, setExternalDraft] = useState<{ text: string; id: number } | null>(null);
+  const draftCounter = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const statusQ = useQuery({
     queryKey: ["ai-status"],
@@ -204,23 +242,49 @@ export function MaxAIPage() {
   });
 
   const sendMsg = useMutation({
-    mutationFn: async (text: string) => {
+    mutationFn: async ({
+      text,
+      model,
+      effort,
+    }: {
+      text: string;
+      model?: string;
+      effort?: string;
+    }) => {
       setChatError("");
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       let convId = selectedId;
       if (!convId) {
-        const created = await api.post<AIConversation>("/api/ai/conversations", { title: text.slice(0, 52) });
+        const created = await api.post<AIConversation>(
+          "/api/ai/conversations",
+          { title: text.slice(0, 52) },
+          { signal: controller.signal }
+        );
         convId = created.id;
         setActiveId(convId);
         qc.invalidateQueries({ queryKey: ["ai-conversations"] });
       }
-      return api.post(`/api/ai/conversations/${convId}/chat`, { message: text });
+      return api.post(
+        `/api/ai/conversations/${convId}/chat`,
+        {
+          message: text,
+          model: model || undefined,
+          effort: effort || undefined,
+        },
+        { signal: controller.signal }
+      );
     },
     onSuccess: () => {
-      setInput("");
+      abortRef.current = null;
       qc.invalidateQueries({ queryKey: ["ai-conversations"] });
       qc.invalidateQueries({ queryKey: ["ai-conversation"] });
     },
     onError: (e: Error) => {
+      abortRef.current = null;
+      if (e instanceof ApiError && e.detail === "Request cancelled.") return;
       setChatError(e instanceof ApiError ? e.detail : "MAX AI could not respond.");
     },
   });
@@ -236,12 +300,23 @@ export function MaxAIPage() {
     qc.invalidateQueries({ queryKey: ["analytics"] });
   };
 
+  const applyQuickPrompt = (text: string) => {
+    draftCounter.current += 1;
+    setExternalDraft({ text, id: draftCounter.current });
+  };
+
   const aiStatus = statusQ.data;
   const messages = detailQ.data?.messages || [];
   const firstName = user?.name?.split(" ")[0] || "there";
+  const isDark = resolvedTheme === "dark";
   const recommendedModels = aiStatus?.recommended_models?.length
     ? aiStatus.recommended_models
-    : ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
+    : ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
+
+  const defaultModelKey =
+    aiStatus?.model && MAX_MODELS.some((m) => m.key === aiStatus.model)
+      ? aiStatus.model
+      : MAX_MODELS[0].key;
 
   return (
     <div className="space-y-3">
@@ -313,7 +388,7 @@ export function MaxAIPage() {
                 </code>{" "}
                 (default:{" "}
                 <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]">
-                  gemini-4-hydrogen
+                  gemini-3.5-flash-lite
                 </code>
                 ) on the backend and restart.
               </p>
@@ -334,15 +409,15 @@ export function MaxAIPage() {
       )}
 
       {/* Main Conversational Surface */}
-      <div className="flex flex-col min-h-[430px] sm:min-h-[480px] max-h-[calc(100dvh-250px)] lg:max-h-[calc(100dvh-210px)]">
+      <div className="flex flex-col min-h-[450px] sm:min-h-[500px] max-h-[calc(100dvh-235px)] lg:max-h-[calc(100dvh-195px)]">
         {/* Messages / Mascot Welcome */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-0.5">
+        <div className="flex-1 overflow-y-auto space-y-3 pr-0.5 pb-2">
           {messages.length === 0 ? (
-            <div className="space-y-3.5 py-1">
+            <div className="space-y-3 py-1">
               {/* Mascot + Speech Bubble matching reference */}
               <div className="flex items-center gap-2.5 sm:gap-4 max-w-xl">
-                <MaxRobotMascot className="w-[78px] h-[78px] sm:w-24 sm:h-24 shrink-0 drop-shadow-[0_10px_22px_rgba(59,130,246,0.22)]" />
-                <div className="surface-card rounded-[24px] rounded-bl-lg px-4 py-3.5 sm:px-5 sm:py-4 flex-1 space-y-1">
+                <MaxRobotMascot className="w-[74px] h-[74px] sm:w-24 sm:h-24 shrink-0 drop-shadow-[0_10px_22px_rgba(59,130,246,0.22)]" />
+                <div className="surface-card rounded-[24px] rounded-bl-lg px-4 py-3 sm:px-5 sm:py-4 flex-1 space-y-0.5">
                   <div className="text-[16px] sm:text-[18px] font-extrabold text-[var(--ink)]">
                     Hello {firstName}!
                   </div>
@@ -352,13 +427,13 @@ export function MaxAIPage() {
                 </div>
               </div>
 
-              {/* Stacked Frosted Pill Prompt Chips (matching reference!) */}
+              {/* Stacked Frosted Pill Prompt Chips */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {QUICK_PROMPTS.map(({ text, icon: Icon, bg, color }) => (
                   <button
                     key={text}
                     type="button"
-                    onClick={() => setInput(text)}
+                    onClick={() => applyQuickPrompt(text)}
                     className="surface-card rounded-full px-3.5 py-2.5 flex items-center gap-3 text-left text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--card-hover)] hover:-translate-y-[1px] transition cursor-pointer"
                   >
                     <span className={cn("h-7 w-7 rounded-full flex items-center justify-center shrink-0", bg)}>
@@ -369,7 +444,7 @@ export function MaxAIPage() {
                 ))}
               </div>
               <p className="text-[11px] text-[var(--ink-subtle)] px-1">
-                Edits and deletions always require your explicit confirmation before saving.
+                Try <code className="font-semibold">@</code> for context, <code className="font-semibold">/</code> for commands. Edits &amp; deletes always need confirmation.
               </p>
             </div>
           ) : (
@@ -409,6 +484,11 @@ export function MaxAIPage() {
                   )}
                 </div>
               ))}
+              {sendMsg.isPending && (
+                <div className="mr-auto surface-card rounded-[22px] rounded-bl-md px-4 py-2.5 text-xs font-medium text-[var(--ink-muted)] animate-pulse">
+                  MAX is thinking…
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -416,40 +496,75 @@ export function MaxAIPage() {
         {chatError && (
           <div
             role="alert"
-            className="mt-2 rounded-2xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-3.5 py-2 text-xs font-medium text-[var(--danger)]"
+            className="mb-2 rounded-2xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-3.5 py-2 text-xs font-medium text-[var(--danger)]"
           >
             {chatError}
           </div>
         )}
 
-        {/* Pill Composer Bar (matches reference bottom input!) */}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!input.trim() || sendMsg.isPending) return;
-            sendMsg.mutate(input.trim());
-          }}
-          className="mt-3 flex items-center gap-2"
-        >
-          <Input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={
-              aiStatus?.configured
-                ? "Ask anything..."
-                : "Ask anything... (reports unconfigured error)"
-            }
-            className="rounded-full min-h-[46px] px-5 glass-chrome border-[var(--glass-border)] shadow-[0_6px_20px_rgba(59,112,224,0.10)]"
-          />
-          <button
-            type="submit"
-            disabled={sendMsg.isPending || !input.trim()}
-            aria-label="Send message"
-            className="h-[46px] w-[46px] rounded-full btn-rise-gradient text-white flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-95 transition"
+        {/* React Bits ElectricBorder + PromptBar Chat Composer */}
+        <div className="pt-2 pb-1">
+          <ElectricBorder
+            color={isDark ? "#60a5fa" : "#2575fc"}
+            glowColor={isDark ? "#905bff" : "#7c5dfa"}
+            speed={1.25}
+            chaos={0.45}
+            spread={0.45}
+            strands={3}
+            thickness={1.2}
+            glow={isDark ? 0.65 : 0.5}
+            intensity={isDark ? 0.85 : 0.72}
+            arcs={0.85}
+            flicker={0.4}
+            borderRadius={24}
+            offset={0}
+            active={true}
+            intro={true}
+            interactive={true}
+            cursorRadius={90}
+            theme={isDark ? "dark" : "light"}
+            className="w-full"
           >
-            <Send className="h-[18px] w-[18px]" />
-          </button>
-        </form>
+            <PromptBar
+              placeholder={
+                aiStatus?.configured
+                  ? "Ask MAX anything… (@ context, / commands)"
+                  : "Ask anything… (reports unconfigured error)"
+              }
+              sources={MAX_SOURCES}
+              commands={MAX_COMMANDS}
+              models={MAX_MODELS}
+              defaultModel={defaultModelKey}
+              efforts={MAX_EFFORTS}
+              defaultEffort="Balanced"
+              busy={sendMsg.isPending}
+              externalDraft={externalDraft}
+              onSend={(text, { model, effort }) => {
+                sendMsg.mutate({
+                  text,
+                  model: model?.key,
+                  effort,
+                });
+              }}
+              onStop={() => {
+                abortRef.current?.abort();
+                abortRef.current = null;
+              }}
+              background={isDark ? "rgba(18, 27, 50, 0.90)" : "rgba(255, 255, 255, 0.90)"}
+              color={isDark ? "#f1f5ff" : "#0f1c38"}
+              menuBackground={isDark ? "rgba(18, 27, 50, 0.96)" : "rgba(255, 255, 255, 0.97)"}
+              sparkColor={isDark ? "#905bff" : "#7c5dfa"}
+              sparkBoost={1}
+              width="100%"
+              radius={24}
+              maxRows={4}
+              morphDuration={240}
+              squash={0.12}
+              tilt={8}
+              pressScale={0.96}
+            />
+          </ElectricBorder>
+        </div>
       </div>
 
       {/* Conversations Drawer */}
