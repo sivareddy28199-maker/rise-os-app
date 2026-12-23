@@ -38,6 +38,18 @@ class FakeConfiguredProvider:
     async def complete(self, messages, tools=None, temperature=0.3) -> LLMResult:
         return LLMResult(content=self.reply, tool_calls=self.tool_calls, model="gemini-4-hydrogen", provider=self.name)
 
+    async def check_connection(self) -> dict:
+        return {
+            "ok": True,
+            "configured": True,
+            "connected": True,
+            "provider": self.name,
+            "model": "gemini-4-hydrogen",
+            "latency_ms": 12,
+            "reply_preview": "OK",
+            "message": "Connected (test).",
+        }
+
 
 def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
     _, tok = register_and_login(client, "ai0@example.com", "AI Zero")
@@ -49,6 +61,15 @@ def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
     assert "GEMINI_API_KEY" in body["missing_env"]
     assert "api_key" not in body
 
+    health = client.get("/api/ai/health", headers=auth_headers(tok))
+    assert health.status_code == 503
+    hbody = health.json()
+    assert hbody["ok"] is False
+    assert hbody["configured"] is False
+    assert hbody["connected"] is False
+    assert hbody["error_code"] == "unconfigured"
+    assert "api_key" not in hbody
+
     conv = client.post("/api/ai/conversations", json={"title": "Test"}, headers=auth_headers(tok)).json()
     chat = client.post(
         f"/api/ai/conversations/{conv['id']}/chat",
@@ -57,6 +78,25 @@ def test_ai_status_never_leaks_api_key_and_unconfigured_returns_503(client):
     )
     assert chat.status_code == 503
     assert "GEMINI_API_KEY" in chat.json()["detail"]
+
+
+def test_ai_health_requires_auth_and_reports_connected_without_key(app_ctx, client):
+    assert client.get("/api/ai/health").status_code == 401
+
+    _, tok = register_and_login(client, "aihealth@example.com", "AI Health")
+    app = app_ctx["app"]
+    app.dependency_overrides[get_ai_provider] = lambda: FakeConfiguredProvider(reply="OK")
+    try:
+        res = client.get("/api/ai/health", headers=auth_headers(tok))
+        assert res.status_code == 200
+        body = res.json()
+        assert body["ok"] is True
+        assert body["connected"] is True
+        assert body["model"] == "gemini-4-hydrogen"
+        assert "api_key" not in body
+        assert "GEMINI_API_KEY" not in str(body)
+    finally:
+        app.dependency_overrides.clear()
 
 
 def test_gemini_payload_and_tool_declaration_conversion():

@@ -73,6 +73,24 @@ def ai_status(provider: LLMProvider = Depends(get_ai_provider)):
     return provider.status_info()
 
 
+@router.get("/health")
+async def ai_health(
+    request: Request,
+    user: User = Depends(get_current_user),
+    provider: LLMProvider = Depends(get_ai_provider),
+    settings: Settings = Depends(get_settings),
+):
+    """Live connectivity check against Google Gemini without exposing GEMINI_API_KEY."""
+    from fastapi.responses import JSONResponse
+
+    rate_limiter.check(f"ai-health:{user.id}:{client_ip(request)}", min(settings.rate_limit_ai_per_min, 10))
+    result = await provider.check_connection()
+    if result["ok"]:
+        return result
+    http_status = 503 if not result["configured"] else result.pop("status_code", 502)
+    return JSONResponse(status_code=http_status, content=result)
+
+
 @router.get("/conversations")
 def list_conversations(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     convs = (

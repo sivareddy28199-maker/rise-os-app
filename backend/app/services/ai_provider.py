@@ -45,6 +45,8 @@ class LLMProvider(Protocol):
         temperature: float = 0.3,
     ) -> LLMResult: ...
 
+    async def check_connection(self) -> dict: ...
+
 
 FENCED_ACTIONS_RE = re.compile(
     r"```(?:json|rise_actions)\s*(\{[\s\S]*?\}|\[[\s\S]*?\])\s*```",
@@ -255,3 +257,52 @@ class GeminiProvider:
             model=getattr(interaction, "model", None) or self.model,
             provider=self.name,
         )
+
+    async def check_connection(self) -> dict:
+        """Send a minimal stateless probe to verify Gemini API connectivity without leaking the key."""
+        import time
+
+        if not self.is_configured:
+            st = self.status_info()
+            return {
+                "ok": False,
+                "configured": False,
+                "connected": False,
+                "provider": self.name,
+                "model": st["model"],
+                "latency_ms": None,
+                "error_code": "unconfigured",
+                "message": st["message"],
+            }
+
+        started = time.perf_counter()
+        try:
+            res = await self.complete(
+                [{"role": "user", "content": "Reply with exactly: OK"}],
+                tools=None,
+                temperature=0.0,
+            )
+        except AIProviderError as exc:
+            return {
+                "ok": False,
+                "configured": True,
+                "connected": False,
+                "provider": self.name,
+                "model": self.model,
+                "latency_ms": round((time.perf_counter() - started) * 1000),
+                "error_code": exc.code,
+                "message": exc.message,
+                "status_code": exc.status_code,
+            }
+
+        latency_ms = round((time.perf_counter() - started) * 1000)
+        return {
+            "ok": True,
+            "configured": True,
+            "connected": True,
+            "provider": self.name,
+            "model": res.model or self.model,
+            "latency_ms": latency_ms,
+            "reply_preview": (res.content or "").strip()[:32],
+            "message": f"Connected to {self.name} ({res.model or self.model}) in {latency_ms} ms.",
+        }
