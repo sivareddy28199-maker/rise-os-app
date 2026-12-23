@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   CheckCircle2,
+  ChevronRight,
   Clock,
   FileText,
   Pin,
@@ -19,6 +20,7 @@ import {
 import { toast } from "sonner";
 import { CurrentAffairsView } from "@/components/learn/CurrentAffairsView";
 import { QuestionBankManager } from "@/components/learn/QuestionBankManager";
+import { BooksStackArt, GradCapArt } from "@/components/ui/BrandArt";
 import {
   Badge,
   Button,
@@ -270,9 +272,38 @@ export function LearnPage() {
   );
 
   const remainingCountdown = Math.max(0, targetMins * 60 - elapsed);
+  const totalTopics = subjects.reduce((acc, s) => acc + s.topic_count, 0);
+  const totalMastered = subjects.reduce((acc, s) => acc + s.mastered_count, 0);
+  const learningPct = totalTopics > 0 ? Math.round((totalMastered / totalTopics) * 100) : 0;
+  const dueRevCount = (revQ.data?.revisions || []).filter((r) => r.status !== "completed").length;
+
+  const subjectStyles = [
+    { bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20", color: "text-[#2575fc]" },
+    { bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20", color: "text-[#0ea371]" },
+    { bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", color: "text-[#7c5dfa]" },
+    { bg: "bg-[#fff4e5] dark:bg-[#e08209]/20", color: "text-[#e08209]" },
+  ];
 
   return (
     <div className="space-y-4">
+      {/* Reference Header */}
+      <div className="flex items-center justify-between gap-3 px-0.5">
+        <div>
+          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+            Learn
+          </h2>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Learn • Practice • Revise</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => switchTab("notes")}
+          aria-label="Search notes"
+          className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] hover:scale-105 transition cursor-pointer shrink-0"
+        >
+          <Search className="h-[18px] w-[18px]" />
+        </button>
+      </div>
+
       <SegmentedTabs
         value={tab}
         onChange={switchTab}
@@ -281,7 +312,7 @@ export function LearnPage() {
           { value: "notes", label: "Notes" },
           { value: "practice", label: "Practice & Mock" },
           { value: "current_affairs", label: "Current Affairs" },
-          { value: "revision", label: "Revision" },
+          { value: "revision", label: "Revision", badge: dueRevCount },
           { value: "timer", label: "Timer" },
         ]}
       />
@@ -289,69 +320,155 @@ export function LearnPage() {
       {/* SUBJECTS */}
       {tab === "subjects" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-[var(--ink-muted)]">SSC CGL Tier-I subjects & custom topics with mastery tracking.</p>
-            <Button size="sm" onClick={() => setNewSubjOpen(true)} className="shrink-0">
+          {/* Your Learning Progress Hero Card */}
+          <button
+            type="button"
+            onClick={() => switchTab("practice")}
+            className="hero-glass-blue w-full rounded-[24px] p-4 sm:p-5 flex items-center gap-4 text-left cursor-pointer hover:brightness-[1.01] transition"
+          >
+            <BooksStackArt className="w-14 h-12 shrink-0" />
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="text-[12.5px] font-semibold text-[var(--ink-muted)]">Your Learning Progress</div>
+              <div className="flex items-baseline gap-2">
+                <span className="text-[22px] font-extrabold tabular-nums text-[var(--ink)] leading-none">
+                  {learningPct}%
+                </span>
+                <span className="text-xs font-medium text-[var(--ink-subtle)]">
+                  {totalMastered}/{totalTopics} topics mastered
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden max-w-sm">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#7c5dfa] transition-all"
+                  style={{ width: `${learningPct}%` }}
+                />
+              </div>
+            </div>
+            <ChevronRight className="h-5 w-5 text-[var(--ink-muted)] shrink-0" />
+          </button>
+
+          {/* Subjects Header */}
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">Subjects</h3>
+            <Button size="sm" variant="soft" onClick={() => setNewSubjOpen(true)} className="shrink-0">
               <Plus className="h-3.5 w-3.5" /> Add Subject
             </Button>
           </div>
+
           {subjectsQ.isLoading ? (
             <Skeleton className="h-52 w-full" />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {subjects.map((s) => (
-                <SurfaceCard key={s.id} className="space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className="h-3 w-3 rounded-full shrink-0"
-                        style={{ backgroundColor: s.color }}
-                      />
-                      <div>
-                        <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">{s.name}</h3>
-                        <p className="text-[11px] text-[var(--ink-muted)]">
-                          {s.mastered_count}/{s.topic_count} mastered • {s.study_hours}h studied
-                        </p>
-                      </div>
-                    </div>
-                    {s.is_system && <Badge tone="neutral">Core</Badge>}
-                  </div>
-                  <div className="divide-y divide-[var(--line)]">
-                    {s.topics.map((t) => (
-                      <div key={t.id} className="py-1.5 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">{t.name}</div>
-                          <div className="text-[11px] text-[var(--ink-subtle)]">
-                            {t.attempts > 0 ? `${t.accuracy}% accuracy (${t.attempts} Q)` : "No attempts yet"}
-                          </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {subjects.map((s, idx) => {
+                const st = subjectStyles[idx % subjectStyles.length];
+                const subjPct = s.topic_count > 0 ? Math.round((s.mastered_count / s.topic_count) * 100) : 0;
+                return (
+                  <SurfaceCard key={s.id} className="space-y-3 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={cn("h-10 w-10 rounded-2xl flex items-center justify-center shrink-0", st.bg)}>
+                          <BookOpen className={cn("h-5 w-5", st.color)} />
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => { setEditTopic(t); setTMastery(t.mastery_status); setTConf(t.confidence); }}
-                          className="cursor-pointer shrink-0 min-h-[36px] inline-flex items-center px-1"
-                        >
-                          <Badge
-                            className="py-1 px-3"
-                            tone={
-                              t.mastery_status === "mastered"
-                                ? "success"
-                                : t.mastery_status === "revising"
-                                ? "warning"
-                                : t.mastery_status === "learning"
-                                ? "accent"
-                                : "neutral"
-                            }
-                          >
-                            {t.mastery_status.replace("_", " ")}
-                          </Badge>
-                        </button>
+                        <div className="min-w-0">
+                          <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)] truncate">{s.name}</h3>
+                          <p className="text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
+                            {subjPct}% • {s.mastered_count}/{s.topic_count} mastered • {s.study_hours}h
+                          </p>
+                        </div>
                       </div>
-                    ))}
-                  </div>
-                </SurfaceCard>
-              ))}
+                      {s.is_system && <Badge tone="accent">Core</Badge>}
+                    </div>
+                    <div className="divide-y divide-[var(--line)]">
+                      {s.topics.map((t) => (
+                        <div key={t.id} className="py-1.5 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">{t.name}</div>
+                            <div className="text-[11px] text-[var(--ink-subtle)]">
+                              {t.attempts > 0 ? `${t.accuracy}% accuracy (${t.attempts} Q)` : "No attempts yet"}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => { setEditTopic(t); setTMastery(t.mastery_status); setTConf(t.confidence); }}
+                            className="cursor-pointer shrink-0 min-h-[36px] inline-flex items-center px-1"
+                          >
+                            <Badge
+                              className="py-1 px-3"
+                              tone={
+                                t.mastery_status === "mastered"
+                                  ? "success"
+                                  : t.mastery_status === "revising"
+                                  ? "warning"
+                                  : t.mastery_status === "learning"
+                                  ? "accent"
+                                  : "neutral"
+                              }
+                            >
+                              {t.mastery_status.replace("_", " ")}
+                            </Badge>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </SurfaceCard>
+                );
+              })}
             </div>
           )}
+
+          {/* Quick Access 3-Tile Row (Reference Layout) */}
+          <div className="space-y-2.5 pt-1">
+            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)] px-0.5">Quick Access</h3>
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => startQuiz.mutate("daily")}
+                disabled={startQuiz.isPending}
+                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+              >
+                <div className="h-9 w-9 rounded-2xl bg-[#fff4e5] dark:bg-[#e08209]/20 text-[#e08209] flex items-center justify-center">
+                  <Sparkles className="h-4.5 w-4.5" />
+                </div>
+                <div className="text-xs font-bold text-[var(--ink)]">Daily Quiz</div>
+                <div className="text-[10.5px] text-[var(--ink-subtle)]">10 Q • 10 min</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab("practice")}
+                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+              >
+                <div className="h-9 w-9 rounded-2xl bg-[#fff4e5] dark:bg-[#e08209]/20 text-[#d97706] flex items-center justify-center">
+                  <Trophy className="h-4.5 w-4.5" />
+                </div>
+                <div className="text-xs font-bold text-[var(--ink)]">Mock Test</div>
+                <div className="text-[10.5px] text-[var(--ink-subtle)]">100 Q • 60 min</div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab("revision")}
+                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+              >
+                <div className="h-9 w-9 rounded-2xl bg-[#e8f1ff] dark:bg-[#2575fc]/20 text-[#2575fc] flex items-center justify-center">
+                  <Clock className="h-4.5 w-4.5" />
+                </div>
+                <div className="text-xs font-bold text-[var(--ink)]">Revision Plan</div>
+                <div className="text-[10.5px] text-[var(--ink-subtle)]">{dueRevCount} due</div>
+              </button>
+            </div>
+          </div>
+
+          {/* Keep Learning Banner */}
+          <div className="hero-glass-blue rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <div className="text-[15px] font-extrabold text-[var(--ink)]">Keep Learning!</div>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">
+                Your hard work today builds a brighter tomorrow.
+              </p>
+            </div>
+            <GradCapArt className="w-14 h-12 shrink-0" />
+          </div>
         </div>
       )}
 

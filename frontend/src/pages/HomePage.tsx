@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
+  BookOpen,
   BookOpenCheck,
   Check,
   CheckCircle2,
@@ -18,10 +19,11 @@ import {
   Sparkles,
   Square,
   Target,
-  Timer,
+  TrendingUp,
   Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ScoreMountainArt } from "@/components/ui/BrandArt";
 import {
   Badge,
   Button,
@@ -65,6 +67,17 @@ export function HomePage() {
       api.patch(`/api/tasks/${id}`, { status: next }),
     onSuccess: invalidateAll,
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not update task."),
+  });
+
+  const markAllDone = useMutation({
+    mutationFn: async (ids: string[]) => {
+      await Promise.all(ids.map((id) => api.patch(`/api/tasks/${id}`, { status: "completed" })));
+    },
+    onSuccess: () => {
+      toast.success("All today's tasks marked complete.");
+      invalidateAll();
+    },
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not update tasks."),
   });
 
   const toggleHabit = useMutation({
@@ -136,246 +149,313 @@ export function HomePage() {
     100,
     Math.round(((dash.study_today_seconds + activeElapsed) / 60 / Math.max(1, dash.study_target_minutes)) * 100)
   );
-  const tasksPct = dash.tasks_today_total
-    ? Math.round((dash.tasks_today_completed / dash.tasks_today_total) * 100)
-    : 0;
   const habitsDoneCount = dash.habits.filter((h) => h.completed_today).length;
+  const pendingTaskIds = dash.tasks_today.filter((t) => t.status !== "completed").map((t) => t.id);
+
+  const scoreLabel =
+    dash.productivity_score >= 80
+      ? "Excellent!"
+      : dash.productivity_score >= 50
+      ? "On track!"
+      : dash.productivity_score > 0
+      ? "Good start!"
+      : "Let's begin!";
+
+  const scoreSub =
+    dash.productivity_score >= 80
+      ? "Keep going!"
+      : dash.current_streak > 0
+      ? `${dash.current_streak}d streak • Best ${dash.longest_streak}d`
+      : "Complete a task to build momentum";
+
+  const firstName = dash.user_name.split(" ")[0];
   const dateLabel = now.toLocaleDateString("en-IN", {
     weekday: "long",
     day: "numeric",
-    month: "long",
-  });
-  const clockLabel = now.toLocaleTimeString("en-IN", {
-    hour: "2-digit",
-    minute: "2-digit",
+    month: "short",
   });
 
   const quickActions = [
-    { label: "Add Task", icon: Plus, color: "text-[var(--accent)]", onClick: () => navigate("/routines?tab=tasks&new=1") },
-    { label: "Add Habit", icon: Repeat, color: "text-[var(--success)]", onClick: () => navigate("/routines?tab=habits&new=1") },
-    { label: "Add Note", icon: FilePlus2, color: "text-indigo-500", onClick: () => navigate("/learn?tab=notes&new=1") },
+    { label: "Add Task", icon: Plus, color: "text-[#2575fc]", bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20", onClick: () => navigate("/routines?tab=tasks&new=1") },
+    { label: "Add Habit", icon: Repeat, color: "text-[#0ea371]", bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20", onClick: () => navigate("/routines?tab=habits&new=1") },
+    { label: "Add Note", icon: FilePlus2, color: "text-[#7c5dfa]", bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", onClick: () => navigate("/learn?tab=notes&new=1") },
     {
       label: dash.active_session ? formatClock(activeElapsed) : "Focus",
       icon: dash.active_session ? Square : Play,
-      color: dash.active_session ? "text-[var(--danger)]" : "text-[var(--accent)]",
+      color: dash.active_session ? "text-[#e03c48]" : "text-[#2575fc]",
+      bg: dash.active_session ? "bg-[#fdecef] dark:bg-[#e03c48]/20" : "bg-[#e8f1ff] dark:bg-[#2575fc]/20",
       active: Boolean(dash.active_session),
       onClick: () => (dash.active_session ? stopTimer.mutate(dash.active_session.id) : startTimer.mutate()),
     },
-    { label: "Full Mock", icon: Trophy, color: "text-[var(--warning)]", onClick: () => navigate("/learn?tab=practice") },
-    { label: "Ask MAX", icon: Sparkles, color: "text-violet-500", onClick: () => navigate("/max") },
+    { label: "Full Mock", icon: Trophy, color: "text-[#e08209]", bg: "bg-[#fff4e5] dark:bg-[#e08209]/20", onClick: () => navigate("/learn?tab=practice") },
+    { label: "Ask MAX", icon: Sparkles, color: "text-[#7c5dfa]", bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", onClick: () => navigate("/max") },
+  ];
+
+  const overviewTiles = [
+    {
+      label: "Tasks",
+      value: `${dash.tasks_today_completed}/${dash.tasks_today_total}`,
+      icon: CheckCircle2,
+      iconBg: "bg-gradient-to-br from-[#34d399] to-[#0ea371]",
+      to: "/routines?tab=tasks",
+    },
+    {
+      label: "Habits",
+      value: `${habitsDoneCount}/${dash.habits.length}`,
+      icon: Repeat,
+      iconBg: "bg-gradient-to-br from-[#2dd4bf] to-[#0ea5e9]",
+      to: "/routines?tab=habits",
+    },
+    {
+      label: "Study",
+      value: formatDuration(dash.study_today_seconds + activeElapsed),
+      icon: Clock,
+      iconBg: "bg-gradient-to-br from-[#60a5fa] to-[#2575fc]",
+      to: "/learn?tab=timer",
+    },
+    {
+      label: "Goals",
+      value: String(dash.goals.length),
+      icon: Trophy,
+      iconBg: "bg-gradient-to-br from-[#fbbf24] to-[#f59e0b]",
+      to: "/routines?tab=goals",
+    },
   ];
 
   return (
     <div className="space-y-4">
-      {/* Unified Command Center Card: Greeting + Score + Integrated Quick Actions */}
-      <SurfaceCard className="p-5 sm:p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--ink-subtle)]">
-              <span>{dateLabel}</span>
-              <span>•</span>
-              <span className="tabular-nums">{clockLabel}</span>
-              {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
-            </div>
-            <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              {greetingForHour(now.getHours())}, {dash.user_name.split(" ")[0]}
-            </h2>
-            <p className="text-[13.5px] text-[var(--ink-muted)] leading-relaxed max-w-lg">
-              {dash.insight}
-            </p>
-          </div>
+      {/* Greeting Header directly on the luminous glass backdrop */}
+      <div className="flex items-start justify-between gap-3 px-0.5">
+        <div className="space-y-0.5 min-w-0">
+          <h2 className="text-[24px] sm:text-[28px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+            {greetingForHour(now.getHours())}, {firstName}!
+          </h2>
+          <p className="text-[13.5px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-1.5">
+            <span>Let&apos;s make today productive</span>
+            <span className="text-[var(--ink-subtle)]">• {dateLabel}</span>
+            {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate("/routines?tab=reminders")}
+          aria-label="Open reminders"
+          className="relative h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] hover:scale-105 transition cursor-pointer shrink-0"
+        >
+          <Bell className="h-[18px] w-[18px]" />
+          {dash.reminders.length > 0 && (
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--danger)] ring-2 ring-white" />
+          )}
+        </button>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => setScoreInfoOpen(true)}
-            className="surface-inset w-full sm:w-auto flex items-center justify-between sm:justify-start gap-4 rounded-2xl px-4 py-3 hover:border-[var(--line-strong)] transition cursor-pointer shrink-0"
-            aria-label="View daily productivity score breakdown"
-          >
-            <div className="flex items-center gap-3.5">
-              <ProgressRing value={dash.productivity_score} size={70} stroke={6.5}>
-                <span className="text-[17px] font-extrabold tabular-nums text-[var(--ink)] leading-none">
-                  {dash.productivity_score}
-                </span>
-                <span className="text-[9px] font-semibold uppercase tracking-wide text-[var(--ink-subtle)] mt-0.5">
-                  Score
+      {/* Hero: Your Productivity Score Card (with gradient ring & serene mountain art) */}
+      <button
+        type="button"
+        onClick={() => setScoreInfoOpen(true)}
+        className="hero-glass-blue w-full rounded-[26px] p-4 sm:p-5 text-left relative overflow-hidden cursor-pointer hover:brightness-[1.01] transition"
+        aria-label="View daily productivity score breakdown"
+      >
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <div className="space-y-2.5">
+            <div className="text-[13px] font-bold text-[var(--ink)]/90 flex items-center gap-1.5">
+              <span>Your Productivity Score</span>
+              <Info className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+            </div>
+            <div className="flex items-center gap-3.5 sm:gap-5">
+              <ProgressRing
+                value={dash.productivity_score}
+                size={84}
+                stroke={8}
+                gradient={["#10b981", "#2575fc"]}
+                trackColor="rgba(255,255,255,0.65)"
+              >
+                <span className="text-[20px] font-extrabold tabular-nums text-[var(--ink)] leading-none">
+                  {dash.productivity_score}%
                 </span>
               </ProgressRing>
-              <div className="text-left space-y-0.5">
-                <div className="flex items-center gap-1 text-[13px] font-bold text-[var(--ink)]">
-                  <span>Daily Score</span>
-                  <Info className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
+              <div className="space-y-0.5">
+                <div className="text-[18px] sm:text-[20px] font-extrabold text-[#0b8a60] dark:text-[#34d399] leading-tight">
+                  {scoreLabel}
                 </div>
-                <div className="flex items-center gap-1 text-xs font-semibold text-[var(--warning)]">
-                  <Flame className="h-3.5 w-3.5" />
-                  <span>{dash.current_streak}d streak • Best {dash.longest_streak}d</span>
+                <div className="text-[12.5px] font-medium text-[var(--ink-muted)]">{scoreSub}</div>
+                <div className="text-[11px] font-medium text-[var(--ink-subtle)] hidden sm:block max-w-xs line-clamp-1">
+                  {dash.insight}
                 </div>
-                <div className="text-[11px] text-[var(--ink-subtle)]">Tap for formula breakdown</div>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] sm:hidden shrink-0" />
+          </div>
+
+          <ScoreMountainArt className="block w-24 sm:w-40 h-20 sm:h-28 shrink-0 -mr-2 -mb-2 opacity-95" />
+        </div>
+      </button>
+
+      {/* Today's Overview — 4 Soft Frosted Glass Mini-Tiles (Reference layout!) */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">Today&apos;s Overview</h3>
+          <Link
+            to="/routines"
+            className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5"
+          >
+            View All <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-4 gap-2 sm:gap-3">
+          {overviewTiles.map(({ label, value, icon: Icon, iconBg, to }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => navigate(to)}
+              className="surface-card rounded-[20px] py-3 px-1.5 sm:p-4 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+            >
+              <div className={cn("h-9 w-9 sm:h-10 sm:w-10 rounded-full text-white flex items-center justify-center shadow-sm", iconBg)}>
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              </div>
+              <div className="text-[15px] sm:text-[18px] font-extrabold tabular-nums text-[var(--ink)] leading-tight">
+                {value}
+              </div>
+              <div className="text-[11px] font-medium text-[var(--ink-muted)] leading-none">{label}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Content Grid (items-start prevents stretching on desktop) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left: Today's Tasks + Study Progress Banner */}
+        <div className="lg:col-span-7 space-y-4">
+          <SurfaceCard className="p-4 sm:p-5 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">Today&apos;s Tasks</h3>
+              {pendingTaskIds.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => markAllDone.mutate(pendingTaskIds)}
+                  disabled={markAllDone.isPending}
+                  className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                >
+                  Mark All <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <Link
+                  to="/routines?tab=tasks"
+                  className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5"
+                >
+                  Manage <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+
+            {dash.tasks_today.length === 0 ? (
+              <div className="surface-inset rounded-2xl p-5 text-center space-y-2.5">
+                <p className="text-xs text-[var(--ink-muted)]">Nothing scheduled for today yet.</p>
+                <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=tasks&new=1")}>
+                  <Plus className="h-3.5 w-3.5" /> Add Task
+                </Button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-[var(--line)]">
+                {dash.tasks_today.slice(0, 6).map((t) => (
+                  <li key={t.id} className="flex items-center gap-3 py-2.5 hover:bg-[var(--card-hover)]/60 -mx-2 px-2 rounded-xl transition">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        toggleTask.mutate({
+                          id: t.id,
+                          next: t.status === "completed" ? "pending" : "completed",
+                        })
+                      }
+                      aria-label={t.status === "completed" ? "Mark task pending" : "Mark task complete"}
+                      className="shrink-0 cursor-pointer"
+                    >
+                      {t.status === "completed" ? (
+                        <span className="h-6 w-6 rounded-full bg-[#2575fc] text-white flex items-center justify-center shadow-xs">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        </span>
+                      ) : (
+                        <span className="h-6 w-6 rounded-full border-2 border-[var(--line-strong)] bg-[var(--card-solid)]/80 flex items-center justify-center" />
+                      )}
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <div
+                        className={cn(
+                          "text-[13.5px] font-semibold truncate text-[var(--ink)]",
+                          t.status === "completed" && "line-through text-[var(--ink-muted)]"
+                        )}
+                      >
+                        {t.title}
+                      </div>
+                      <div className="flex items-center gap-2 text-[11px] text-[var(--ink-subtle)]">
+                        {t.start_time && <span>{t.start_time}</span>}
+                        <span className="capitalize">{t.category}</span>
+                      </div>
+                    </div>
+                    <Badge tone={t.priority === "high" ? "danger" : t.priority === "medium" ? "warning" : "neutral"}>
+                      {t.priority}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SurfaceCard>
+
+          {/* Study Progress Banner (Matches Reference Bottom Card) */}
+          <button
+            type="button"
+            onClick={() => navigate("/learn")}
+            className="hero-glass-blue w-full rounded-[22px] p-4 flex items-center gap-3.5 text-left cursor-pointer hover:brightness-[1.01] transition"
+          >
+            <div className="h-11 w-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-[13px] font-bold text-[var(--ink)]">Study Progress</span>
+                  <span className="text-[16px] font-extrabold tabular-nums text-[var(--ink)]">{studyPct}%</span>
+                </div>
+                <span className="text-[11.5px] font-semibold text-[#0ea371] inline-flex items-center gap-1 shrink-0">
+                  {studyPct >= 100 ? "Target hit!" : "Keep it up!"} <TrendingUp className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#6366f1] transition-all"
+                  style={{ width: `${studyPct}%` }}
+                />
+              </div>
+            </div>
           </button>
         </div>
 
-        {/* Integrated Quick Actions (clean pill rail instead of 6 competing boxes) */}
-        <div className="pt-4 border-t border-[var(--line)]">
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
-            {quickActions.map(({ label, icon: Icon, color, active, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={onClick}
-                className={cn(
-                  "flex items-center justify-center gap-1.5 min-h-[42px] px-2.5 rounded-xl text-[12px] font-semibold transition cursor-pointer active:scale-[0.98]",
-                  active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30"
-                    : "surface-inset text-[var(--ink)] hover:border-[var(--line-strong)]"
-                )}
-              >
-                <Icon className={cn("h-4 w-4 shrink-0", color)} />
-                <span className="truncate">{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </SurfaceCard>
-
-      {/* Single Grouped KPI Strip (hairline dividers — zero box clutter) */}
-      <SurfaceCard className="p-0 overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--line)]">
-          <div className="p-4 space-y-2 border-r lg:border-r-0 border-[var(--line)]">
-            <div className="flex items-center justify-between text-[11.5px] font-medium text-[var(--ink-muted)]">
-              <span>Tasks Today</span>
-              <CheckCircle2 className="h-3.5 w-3.5 text-[var(--accent)]" />
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[22px] font-extrabold tabular-nums tracking-[-0.02em]">
-                {dash.tasks_today_completed}/{dash.tasks_today_total}
-              </span>
-              <span className="text-xs font-semibold text-[var(--ink-subtle)]">{tasksPct}%</span>
-            </div>
-            <div className="h-1 rounded-full bg-[var(--line)] overflow-hidden">
-              <div className="h-full bg-[var(--accent)] rounded-full transition-all" style={{ width: `${tasksPct}%` }} />
-            </div>
-          </div>
-
-          <div className="p-4 space-y-2">
-            <div className="flex items-center justify-between text-[11.5px] font-medium text-[var(--ink-muted)]">
-              <span>Habits</span>
-              <Flame className="h-3.5 w-3.5 text-[var(--success)]" />
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[22px] font-extrabold tabular-nums tracking-[-0.02em]">
-                {habitsDoneCount}/{dash.habits.length}
-              </span>
-              <span className="text-xs text-[var(--ink-subtle)]">done</span>
-            </div>
-            <div className="text-[11px] text-[var(--ink-muted)]">
-              Best streak: {dash.longest_streak}d
-            </div>
-          </div>
-
-          <div className="p-4 space-y-2 border-r lg:border-r-0 border-[var(--line)]">
-            <div className="flex items-center justify-between text-[11.5px] font-medium text-[var(--ink-muted)]">
-              <span>Study Focus</span>
-              <Timer className="h-3.5 w-3.5 text-indigo-500" />
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[22px] font-extrabold tabular-nums tracking-[-0.02em]">
-                {formatDuration(dash.study_today_seconds + activeElapsed)}
-              </span>
-              <span className="text-xs font-semibold text-[var(--ink-subtle)]">{studyPct}%</span>
-            </div>
-            <div className="text-[11px] text-[var(--ink-muted)]">
-              Target: {dash.study_target_minutes} min/day
-            </div>
-          </div>
-
-          <div className="p-4 space-y-2">
-            <div className="flex items-center justify-between text-[11.5px] font-medium text-[var(--ink-muted)]">
-              <span>Due Revisions</span>
-              <BookOpenCheck className="h-3.5 w-3.5 text-[var(--warning)]" />
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-[22px] font-extrabold tabular-nums tracking-[-0.02em]">
-                {dash.due_revisions_count}
-              </span>
-              <span className="text-xs text-[var(--ink-subtle)]">due</span>
-            </div>
-            <Link to="/learn?tab=revision" className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--accent)] hover:underline">
-              Open planner <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
-        </div>
-      </SurfaceCard>
-
-      {/* Two-Column Main Grid — items-start prevents awkward stretching */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Today's Tasks */}
-        <SurfaceCard className="lg:col-span-7 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">Today's Tasks</h3>
-            <Link to="/routines?tab=tasks" className="text-xs font-semibold text-[var(--accent)] hover:underline">
-              Manage all
-            </Link>
-          </div>
-          {dash.tasks_today.length === 0 ? (
-            <div className="surface-inset rounded-2xl p-5 text-center space-y-2.5">
-              <p className="text-xs text-[var(--ink-muted)]">Nothing scheduled for today yet.</p>
-              <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=tasks&new=1")}>
-                <Plus className="h-3.5 w-3.5" /> Add Task
-              </Button>
-            </div>
-          ) : (
-            <ul className="divide-y divide-[var(--line)] -mx-1">
-              {dash.tasks_today.slice(0, 6).map((t) => (
-                <li key={t.id} className="flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-[var(--card-hover)] transition">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toggleTask.mutate({
-                        id: t.id,
-                        next: t.status === "completed" ? "pending" : "completed",
-                      })
-                    }
-                    aria-label={t.status === "completed" ? "Mark task pending" : "Mark task complete"}
-                    className="shrink-0 cursor-pointer p-0.5"
-                  >
-                    {t.status === "completed" ? (
-                      <CheckCircle2 className="h-5 w-5 text-[var(--success)]" />
-                    ) : (
-                      <Circle className="h-5 w-5 text-[var(--ink-subtle)]" />
-                    )}
-                  </button>
-                  <div className="min-w-0 flex-1">
-                    <div
-                      className={cn(
-                        "text-[13.5px] font-semibold truncate",
-                        t.status === "completed" && "line-through text-[var(--ink-muted)]"
-                      )}
-                    >
-                      {t.title}
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] text-[var(--ink-subtle)]">
-                      {t.start_time && (
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3" /> {t.start_time}
-                        </span>
-                      )}
-                      <span className="capitalize">{t.category}</span>
-                    </div>
-                  </div>
-                  <Badge tone={t.priority === "high" ? "danger" : t.priority === "medium" ? "warning" : "neutral"}>
-                    {t.priority}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-        </SurfaceCard>
-
-        {/* Right Stack: Habits + Priority Goals */}
+        {/* Right Stack: Quick Actions + Habits + Priority Goals */}
         <div className="lg:col-span-5 space-y-4">
-          <SurfaceCard className="space-y-3">
+          <SurfaceCard className="p-4 space-y-3">
+            <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">Quick Actions</h3>
+            <div className="grid grid-cols-3 gap-2">
+              {quickActions.map(({ label, icon: Icon, color, bg, active, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onClick}
+                  className={cn(
+                    "flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl text-[11px] font-semibold transition cursor-pointer active:scale-[0.97]",
+                    active
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30"
+                      : "surface-inset text-[var(--ink)] hover:bg-[var(--card-hover)]"
+                  )}
+                >
+                  <span className={cn("h-8 w-8 rounded-full flex items-center justify-center", bg)}>
+                    <Icon className={cn("h-4 w-4", color)} />
+                  </span>
+                  <span className="truncate max-w-full">{label}</span>
+                </button>
+              ))}
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">Daily Habits</h3>
               <Link to="/routines?tab=habits" className="text-xs font-semibold text-[var(--accent)] hover:underline">
@@ -397,7 +477,7 @@ export function HomePage() {
                     type="button"
                     onClick={() => toggleHabit.mutate(h.id)}
                     className={cn(
-                      "inline-flex items-center gap-2 rounded-xl border px-3 py-2 min-h-[40px] text-xs font-semibold transition cursor-pointer active:scale-[0.98]",
+                      "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 min-h-[38px] text-xs font-semibold transition cursor-pointer active:scale-[0.98]",
                       h.completed_today
                         ? "bg-[var(--success-soft)] border-[var(--success)]/35 text-[var(--success)]"
                         : "bg-[var(--card-inset)] border-transparent text-[var(--ink)] hover:border-[var(--line-strong)]"
@@ -406,7 +486,8 @@ export function HomePage() {
                     {h.completed_today ? <Check className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5 opacity-40" />}
                     <span>{h.name}</span>
                     <span className="text-[10px] opacity-80 tabular-nums">
-                      {h.current_streak}{h.streak_unit === "weeks" ? "w" : "d"}
+                      {h.current_streak}
+                      {h.streak_unit === "weeks" ? "w" : "d"}
                     </span>
                   </button>
                 ))}
@@ -414,16 +495,22 @@ export function HomePage() {
             )}
           </SurfaceCard>
 
-          <SurfaceCard className="space-y-3">
+          <SurfaceCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">Priority Goals</h3>
+              <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5">
+                <BookOpenCheck className="h-4 w-4 text-[var(--warning)]" /> Priority Goals &amp; Revisions
+              </h3>
               <Link to="/routines?tab=goals" className="text-xs font-semibold text-[var(--accent)] hover:underline">
                 All goals
               </Link>
             </div>
             {dash.goals.length === 0 ? (
-              <div className="surface-inset rounded-2xl p-4 flex items-center justify-between gap-2">
-                <p className="text-xs text-[var(--ink-muted)]">No active goals yet.</p>
+              <div className="surface-inset rounded-2xl p-3.5 flex items-center justify-between gap-2">
+                <p className="text-xs text-[var(--ink-muted)]">
+                  {dash.due_revisions_count > 0
+                    ? `${dash.due_revisions_count} revision item(s) due today.`
+                    : "No active goals yet."}
+                </p>
                 <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=goals&new=1")}>
                   Add Goal
                 </Button>
@@ -442,12 +529,13 @@ export function HomePage() {
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-[var(--line)] overflow-hidden">
-                      <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${g.progress_pct}%` }} />
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#7c5dfa] transition-all"
+                        style={{ width: `${g.progress_pct}%` }}
+                      />
                     </div>
                     {g.deadline && (
-                      <div className="text-[10px] text-[var(--ink-subtle)]">
-                        Target: {formatShortDate(g.deadline)}
-                      </div>
+                      <div className="text-[10px] text-[var(--ink-subtle)]">Target: {formatShortDate(g.deadline)}</div>
                     )}
                   </div>
                 ))}
@@ -523,7 +611,7 @@ export function HomePage() {
                   </span>
                 </div>
                 <div className="h-2 rounded-full bg-[var(--line)] overflow-hidden">
-                  <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${pct}%` }} />
+                  <div className="h-full bg-gradient-to-r from-[#10b981] to-[#2575fc] rounded-full" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
@@ -532,7 +620,14 @@ export function HomePage() {
             <span>Total Score</span>
             <span className="text-[var(--accent)] tabular-nums">{dash.productivity_score} / 100</span>
           </div>
-          <Button variant="soft" className="w-full" onClick={() => { setScoreInfoOpen(false); navigate("/profile"); }}>
+          <Button
+            variant="soft"
+            className="w-full"
+            onClick={() => {
+              setScoreInfoOpen(false);
+              navigate("/profile");
+            }}
+          >
             Customize daily targets in Profile
           </Button>
         </div>

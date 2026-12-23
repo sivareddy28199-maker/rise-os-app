@@ -25,11 +25,13 @@ import {
   RoutineDialog,
   TaskDialog,
 } from "@/components/routines/RoutineDialogs";
+import { ChecklistArt } from "@/components/ui/BrandArt";
 import {
   Badge,
   Button,
   EmptyState,
   Input,
+  ProgressRing,
   SegmentedTabs,
   Skeleton,
   SurfaceCard,
@@ -236,32 +238,96 @@ export function RoutinesPage() {
   });
 
   const today = tasksQ.data?.today || new Date().toISOString().slice(0, 10);
+  const allTasks = tasksQ.data?.tasks || [];
+  const todayTasks = allTasks.filter((t) => t.scheduled_date === today || t.is_overdue);
+  const progressList = taskBucket === "today" ? allTasks : todayTasks.length > 0 ? todayTasks : allTasks;
+  const completedCount = progressList.filter((t) => t.status === "completed").length;
+  const totalCount = progressList.length;
+  const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  const primaryHabit = habitsQ.data?.habits?.[0];
+  const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const last7 = primaryHabit?.history?.slice(-7) || [];
+
+  const handleQuickAdd = () => {
+    if (tab === "tasks") { setEditTask(null); setTaskOpen(true); }
+    else if (tab === "routines") { setEditRoutine(null); setRoutineOpen(true); }
+    else if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
+    else if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
+    else if (tab === "reminders") { setEditRem(null); setRemOpen(true); }
+    else { setEditTask(null); setTaskOpen(true); }
+  };
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <SegmentedTabs
-          value={tab}
-          onChange={switchTab}
-          items={[
-            { value: "tasks", label: "Tasks" },
-            { value: "routines", label: "Routines" },
-            { value: "habits", label: "Habits" },
-            { value: "goals", label: "Goals" },
-            { value: "calendar", label: "Calendar" },
-            { value: "reminders", label: "Reminders" },
-          ]}
-        />
+      {/* Reference Header + Circular Blue FAB */}
+      <div className="flex items-center justify-between gap-3 px-0.5">
+        <div>
+          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+            Routines
+          </h2>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Plan • Track • Achieve</p>
+        </div>
+        <button
+          type="button"
+          onClick={handleQuickAdd}
+          aria-label={`Add new ${tab === "calendar" ? "task" : tab.replace(/s$/, "")}`}
+          className="h-10 w-10 rounded-full btn-rise-gradient text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition"
+        >
+          <Plus className="h-5 w-5" strokeWidth={2.5} />
+        </button>
       </div>
+
+      <SegmentedTabs
+        value={tab}
+        onChange={switchTab}
+        items={[
+          { value: "tasks", label: "Tasks" },
+          { value: "routines", label: "Routines" },
+          { value: "habits", label: "Habits" },
+          { value: "goals", label: "Goals" },
+          { value: "calendar", label: "Calendar" },
+          { value: "reminders", label: "Reminders" },
+        ]}
+      />
 
       {/* TASKS */}
       {tab === "tasks" && (
-        <div className="space-y-3">
+        <div className="space-y-4">
+          {/* Vibrant Blue Today's Progress Hero Banner */}
+          <div className="hero-solid-blue rounded-[26px] p-4 sm:p-5 text-white flex items-center justify-between gap-4 relative overflow-hidden">
+            <div className="space-y-2.5 z-10">
+              <div className="text-[13px] font-semibold text-white/90">Today&apos;s Progress</div>
+              <div className="flex items-center gap-4">
+                <ProgressRing
+                  value={progressPct}
+                  size={78}
+                  stroke={7}
+                  color="#ffffff"
+                  trackColor="rgba(255,255,255,0.28)"
+                >
+                  <span className="text-[19px] font-extrabold tabular-nums text-white leading-none">
+                    {progressPct}%
+                  </span>
+                </ProgressRing>
+                <div className="space-y-1">
+                  <div className="text-[15px] font-bold tabular-nums">
+                    {completedCount} of {totalCount} completed
+                  </div>
+                  <div className="text-xs font-medium text-white/85 flex items-center gap-1.5">
+                    <span>{progressPct >= 75 ? "On Track!" : totalCount === 0 ? "Plan your day" : "Keep Going!"}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ChecklistArt className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-95" />
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
+              <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
               <Input
-                className="pl-9"
+                className="pl-10 rounded-full"
                 placeholder="Search tasks..."
                 value={taskSearch}
                 onChange={(e) => setTaskSearch(e.target.value)}
@@ -272,7 +338,7 @@ export function RoutinesPage() {
                 value={taskBucket}
                 onChange={(e) => setTaskBucket(e.target.value)}
                 aria-label="Filter tasks"
-                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[42px] rounded-xl border border-[var(--line-strong)] bg-[var(--card)] pl-3 text-sm font-medium text-[var(--ink)] cursor-pointer"
+                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[42px] rounded-full border border-[var(--line-strong)] bg-[var(--card-solid)]/90 pl-4 text-sm font-medium text-[var(--ink)] cursor-pointer"
               >
                 <option value="all">All Tasks</option>
                 <option value="today">Today</option>
@@ -288,59 +354,122 @@ export function RoutinesPage() {
 
           {tasksQ.isLoading ? (
             <Skeleton className="h-40 w-full" />
-          ) : !tasksQ.data?.tasks.length ? (
+          ) : !allTasks.length ? (
             <EmptyState
               icon={<CheckCircle2 className="h-6 w-6" />}
               title="No tasks here yet"
               description="Add a task with priority, schedule time, and optional deadline."
-              action={<Button onClick={() => { setEditTask(null); setTaskOpen(true); }}><Plus className="h-4 w-4" /> Add Task</Button>}
+              action={
+                <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
+                  <Plus className="h-4 w-4" /> Add Task
+                </Button>
+              }
             />
           ) : (
-            <div className="space-y-2">
-              {tasksQ.data.tasks.map((t) => (
-                <SurfaceCard key={t.id} className="p-3.5 flex items-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => toggleTask.mutate(t)}
-                    aria-label="Toggle task completion"
-                    className="mt-0.5 cursor-pointer shrink-0"
-                  >
-                    {t.status === "completed" ? (
-                      <CheckCircle2 className="h-5 w-5 text-[var(--success)]" />
-                    ) : (
-                      <Circle className="h-5 w-5 text-[var(--ink-subtle)]" />
-                    )}
-                  </button>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className={cn("text-sm font-semibold", t.status === "completed" && "line-through text-[var(--ink-muted)]")}>
-                      {t.title}
-                    </div>
-                    {t.description && <p className="text-xs text-[var(--ink-muted)]">{t.description}</p>}
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <Badge tone={t.priority === "high" ? "danger" : t.priority === "medium" ? "warning" : "neutral"}>
-                        {t.priority}
-                      </Badge>
-                      <Badge tone="neutral">{t.category}</Badge>
-                      {t.is_overdue && <Badge tone="danger">Overdue</Badge>}
-                      <span className="text-[var(--ink-muted)] inline-flex items-center gap-1 ml-1">
-                        <Clock className="h-3 w-3" /> {formatShortDate(t.scheduled_date)}{t.start_time ? ` ${t.start_time}` : ""}
-                      </span>
-                      {t.due_date && (
-                        <span className="text-[var(--ink-subtle)]">Due {formatShortDate(t.due_date)}</span>
+            <SurfaceCard className="p-2 sm:p-3 space-y-2">
+              <ul className="divide-y divide-[var(--line)]">
+                {allTasks.map((t) => (
+                  <li key={t.id} className="p-2.5 sm:p-3 flex items-start gap-3 hover:bg-[var(--card-hover)]/60 rounded-2xl transition">
+                    <button
+                      type="button"
+                      onClick={() => toggleTask.mutate(t)}
+                      aria-label="Toggle task completion"
+                      className="mt-0.5 cursor-pointer shrink-0"
+                    >
+                      {t.status === "completed" ? (
+                        <span className="h-6 w-6 rounded-full bg-[#2575fc] text-white flex items-center justify-center shadow-xs">
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        </span>
+                      ) : (
+                        <span className="h-6 w-6 rounded-full border-2 border-[var(--line-strong)] bg-[var(--card-solid)]/80 block" />
                       )}
+                    </button>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className={cn("text-sm font-semibold text-[var(--ink)]", t.status === "completed" && "line-through text-[var(--ink-muted)]")}>
+                        {t.title}
+                      </div>
+                      {t.description && <p className="text-xs text-[var(--ink-muted)]">{t.description}</p>}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                        <Badge tone={t.priority === "high" ? "danger" : t.priority === "medium" ? "warning" : "neutral"}>
+                          {t.priority}
+                        </Badge>
+                        <Badge tone="neutral">{t.category}</Badge>
+                        {t.is_overdue && <Badge tone="danger">Overdue</Badge>}
+                        <span className="text-[var(--ink-muted)] inline-flex items-center gap-1 ml-1">
+                          <Clock className="h-3 w-3" /> {formatShortDate(t.scheduled_date)}{t.start_time ? ` ${t.start_time}` : ""}
+                        </span>
+                        {t.due_date && (
+                          <span className="text-[var(--ink-subtle)]">Due {formatShortDate(t.due_date)}</span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <Button size="icon" variant="ghost" onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" />
-                    </Button>
-                  </div>
-                </SurfaceCard>
-              ))}
-            </div>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <Button size="icon" variant="ghost" onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button size="icon" variant="ghost" onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
+                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => { setEditTask(null); setTaskOpen(true); }}
+                className="w-full min-h-[42px] rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-[var(--accent)]/18 transition cursor-pointer"
+              >
+                <Plus className="h-4 w-4" /> Add Task
+              </button>
+            </SurfaceCard>
+          )}
+
+          {/* Habit Tracker Weekly Preview Card (matches reference bottom card) */}
+          {primaryHabit && (
+            <SurfaceCard className="p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-[14px] font-bold text-[var(--ink)]">Habit Tracker</h3>
+                <button
+                  type="button"
+                  onClick={() => switchTab("habits")}
+                  className="text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+                >
+                  View All ›
+                </button>
+              </div>
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--ink)]">
+                <Flame className="h-4 w-4 text-[var(--warning)]" />
+                <span>{primaryHabit.current_streak} Day Streak</span>
+                <span className="text-xs font-medium text-[var(--ink-muted)] truncate">• {primaryHabit.name}</span>
+              </div>
+              <div className="grid grid-cols-7 gap-2 pt-1">
+                {weekDays.map((day, idx) => {
+                  const cell = last7[idx];
+                  const done = cell?.completed ?? false;
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      disabled={!cell}
+                      onClick={() => cell && toggleHabit.mutate({ id: primaryHabit.id, log_date: cell.date })}
+                      className="flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-default"
+                    >
+                      <span
+                        className={cn(
+                          "h-7 w-7 rounded-full flex items-center justify-center transition",
+                          done
+                            ? "bg-[#2575fc] text-white shadow-xs"
+                            : "border-2 border-[var(--line-strong)] bg-[var(--card-solid)]/80"
+                        )}
+                      >
+                        {done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      </span>
+                      <span className="text-[10.5px] font-medium text-[var(--ink-muted)]">{day}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </SurfaceCard>
           )}
         </div>
       )}
