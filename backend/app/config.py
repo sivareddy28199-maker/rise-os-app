@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     # Official Google Gemini API (server-side only; never exposed to browser)
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-4-hydrogen"
+    gemini_model: str = "gemini-3.5-flash-lite"
     gemini_timeout_seconds: float = 45.0
 
     # Sliding-window rate limits per client IP per minute

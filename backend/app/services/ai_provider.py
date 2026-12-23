@@ -8,7 +8,7 @@ from typing import Protocol
 
 from app.config import Settings
 
-DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 class AIProviderError(Exception):
@@ -142,7 +142,7 @@ class GeminiProvider:
                 "model": self.model or None,
                 "key_set": bool(self.api_key),
                 "missing_env": missing,
-                "recommended_models": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
+                "recommended_models": ["gemini-3.5-flash-lite", "gemini-4-hydrogen"],
                 "message": (
                     "Add GEMINI_API_KEY on the backend to connect MAX AI to Google Gemini "
                     f"(default model: {self.model or DEFAULT_GEMINI_MODEL})."
@@ -155,16 +155,20 @@ class GeminiProvider:
             "model": self.model,
             "key_set": True,
             "missing_env": [],
-            "recommended_models": ["gemini-4-hydrogen", "gemini-3.5-flash-lite"],
+            "recommended_models": ["gemini-3.5-flash-lite", "gemini-4-hydrogen"],
             "message": f"Connected to {self.name} ({self.model}).",
         }
 
     def _call_sync(self, messages: list[dict], tools: list[dict] | None, temperature: float):
         from google import genai
+        from google.genai import types
 
         client = genai.Client(
             api_key=self.api_key,
-            http_options={"timeout": self.timeout_ms},
+            http_options=types.HttpOptions(
+                timeout=self.timeout_ms,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
         )
         system_instruction, history_steps = _build_interaction_payload(messages)
         if not history_steps:
@@ -204,30 +208,52 @@ class GeminiProvider:
         except Exception as exc:
             err_str = str(exc)
             low = err_str.lower()
-            status_code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+            exc_name = type(exc).__name__.lower()
+            status_code = (
+                getattr(exc, "code", None)
+                or getattr(exc, "status_code", None)
+                or getattr(exc, "status", None)
+            )
 
-            if status_code in (401, 403) or "api key not valid" in low or "permission" in low or "unauthorized" in low:
+            if (
+                status_code in (401, 403)
+                or "authentication" in exc_name
+                or "permission" in exc_name
+                or "api key not valid" in low
+                or "permission" in low
+                or "unauthorized" in low
+            ):
                 raise AIProviderError(
                     code="auth_error",
                     message="Google Gemini rejected the API key. Check GEMINI_API_KEY on the backend.",
                     status_code=502,
                 ) from exc
-            if status_code == 429 or "resource_exhausted" in low or "quota" in low or "rate limit" in low:
+            if (
+                status_code == 429
+                or "ratelimit" in exc_name
+                or "resource_exhausted" in low
+                or "too_many_requests" in low
+                or "quota" in low
+                or "rate limit" in low
+            ):
                 raise AIProviderError(
                     code="rate_limited",
-                    message="Gemini rate limit or free-tier quota reached. Please wait a minute and try again.",
+                    message=(
+                        f"Gemini free-tier quota or rate limit reached for model '{self.model}'. "
+                        "Wait and retry, or switch GEMINI_MODEL to gemini-3.5-flash-lite."
+                    ),
                     status_code=429,
                 ) from exc
-            if "timeout" in low or "timed out" in low or "deadline" in low:
+            if "timeout" in exc_name or "timeout" in low or "timed out" in low or "deadline" in low:
                 raise AIProviderError(
                     code="timeout",
                     message="Google Gemini request timed out. Please try again.",
                     status_code=504,
                 ) from exc
-            if status_code == 404 or "not found" in low:
+            if status_code == 404 or "notfound" in exc_name or "not found" in low:
                 raise AIProviderError(
                     code="model_not_found",
-                    message=f"Gemini model '{self.model}' was not found. Use gemini-4-hydrogen or gemini-3.5-flash-lite.",
+                    message=f"Gemini model '{self.model}' was not found. Use gemini-3.5-flash-lite or gemini-4-hydrogen.",
                     status_code=502,
                 ) from exc
             raise AIProviderError(
