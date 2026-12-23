@@ -1,0 +1,98 @@
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { api, setUnauthorizedHandler } from "@/lib/api";
+import { useTheme } from "@/lib/theme";
+import type { ProfilePayload, User, UserTargets } from "@/types/api";
+
+interface AuthCtx {
+  user: User | null;
+  targets: UserTargets | null;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, password: string, timezone?: string) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
+  applyProfile: (p: ProfilePayload) => void;
+}
+
+const AuthContext = createContext<AuthCtx | null>(null);
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [targets, setTargets] = useState<UserTargets | null>(null);
+  const [loading, setLoading] = useState(true);
+  const qc = useQueryClient();
+  const { setTheme, setGlassMode } = useTheme();
+
+  const applyProfile = useCallback(
+    (p: ProfilePayload) => {
+      setUser(p.user);
+      setTargets(p.targets);
+      if (p.targets?.theme) setTheme(p.targets.theme);
+      if (p.targets?.glass_mode) setGlassMode(p.targets.glass_mode);
+    },
+    [setTheme, setGlassMode]
+  );
+
+  const refreshProfile = useCallback(async () => {
+    try {
+      const data = await api.get<ProfilePayload>("/api/auth/me");
+      applyProfile(data);
+    } catch {
+      setUser(null);
+      setTargets(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [applyProfile]);
+
+  useEffect(() => {
+    refreshProfile();
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setTargets(null);
+      qc.clear();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [refreshProfile, qc]);
+
+  const login = async (email: string, password: string) => {
+    const data = await api.post<ProfilePayload>("/api/auth/login", { email, password });
+    qc.clear();
+    applyProfile(data);
+  };
+
+  const register = async (name: string, email: string, password: string, timezone = "Asia/Kolkata") => {
+    const data = await api.post<ProfilePayload>("/api/auth/register", {
+      name,
+      email,
+      password,
+      timezone,
+    });
+    qc.clear();
+    applyProfile(data);
+  };
+
+  const logout = async () => {
+    try {
+      await api.post("/api/auth/logout");
+    } catch {
+      // Clear local state regardless
+    }
+    setUser(null);
+    setTargets(null);
+    qc.clear();
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, targets, loading, login, register, logout, refreshProfile, applyProfile }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}

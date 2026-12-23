@@ -1,0 +1,191 @@
+import React, { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, CheckCircle2, ChevronLeft, ChevronRight, Repeat, Target } from "lucide-react";
+import { Badge, Button, Skeleton, SurfaceCard } from "@/components/ui/primitives";
+import { api } from "@/lib/api";
+import { formatShortDate, WEEKDAYS } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import type { Goal, Reminder, Task } from "@/types/api";
+
+interface CalendarDay {
+  tasks: Task[];
+  goals: Goal[];
+  routines: { id: string; title: string; time_of_day: string; category: string }[];
+  reminders: Reminder[];
+}
+
+interface CalendarResponse {
+  month: string;
+  today: string;
+  days: Record<string, CalendarDay>;
+}
+
+export function CalendarScheduleView() {
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["calendar", month],
+    queryFn: () => api.get<CalendarResponse>(`/api/calendar?month=${month}`),
+  });
+
+  const shiftMonth = (delta: number) => {
+    const [y, m] = month.split("-").map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  };
+
+  const gridCells = useMemo(() => {
+    const [y, m] = month.split("-").map(Number);
+    const first = new Date(y, m - 1, 1);
+    const offset = (first.getDay() + 6) % 7; // Monday = 0
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const cells: (string | null)[] = Array(offset).fill(null);
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push(`${month}-${String(d).padStart(2, "0")}`);
+    }
+    return cells;
+  }, [month]);
+
+  const monthLabel = useMemo(() => {
+    const [y, m] = month.split("-").map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  }, [month]);
+
+  const activeDay = data?.days[selectedDate];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+      <SurfaceCard className="lg:col-span-3 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-[var(--ink)]">{monthLabel}</h3>
+          <div className="flex gap-1">
+            <Button size="icon" variant="ghost" onClick={() => shiftMonth(-1)} aria-label="Previous month">
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              size="sm"
+              variant="soft"
+              onClick={() => {
+                const t = data?.today || new Date().toISOString().slice(0, 10);
+                setMonth(t.slice(0, 7));
+                setSelectedDate(t);
+              }}
+            >
+              Today
+            </Button>
+            <Button size="icon" variant="ghost" onClick={() => shiftMonth(1)} aria-label="Next month">
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[var(--ink-muted)]">
+          {WEEKDAYS.map((w) => (
+            <div key={w} className="py-1">{w}</div>
+          ))}
+        </div>
+
+        {isLoading ? (
+          <Skeleton className="h-56 w-full" />
+        ) : (
+          <div className="grid grid-cols-7 gap-1">
+            {gridCells.map((iso, i) => {
+              if (!iso) return <div key={`empty-${i}`} />;
+              const info = data?.days[iso];
+              const isToday = iso === data?.today;
+              const isSel = iso === selectedDate;
+              const hasTask = Boolean(info?.tasks.length);
+              const hasGoal = Boolean(info?.goals.length);
+              const hasRem = Boolean(info?.reminders.length);
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  onClick={() => setSelectedDate(iso)}
+                  className={cn(
+                    "min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer border",
+                    isSel
+                      ? "bg-[var(--accent)] text-white border-[var(--accent)] font-bold"
+                      : isToday
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40 font-bold"
+                      : "border-transparent hover:bg-[var(--line)] text-[var(--ink)]"
+                  )}
+                >
+                  <span className="text-xs tabular-nums">{Number(iso.slice(8))}</span>
+                  <div className="flex gap-0.5 h-1.5">
+                    {hasTask && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white" : "bg-[var(--accent)]")} />}
+                    {hasGoal && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white/80" : "bg-[var(--success)]")} />}
+                    {hasRem && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-amber-200" : "bg-[var(--warning)]")} />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </SurfaceCard>
+
+      <SurfaceCard className="lg:col-span-2 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-[var(--ink)]">
+            {formatShortDate(selectedDate)}
+          </h3>
+          {selectedDate === data?.today && <Badge tone="accent">Today</Badge>}
+        </div>
+
+        {!activeDay ||
+        (!activeDay.tasks.length && !activeDay.goals.length && !activeDay.routines.length && !activeDay.reminders.length) ? (
+          <p className="text-xs text-[var(--ink-muted)] py-6 text-center">
+            Nothing scheduled on this day.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {activeDay.tasks.map((t) => (
+              <div key={t.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
+                <CheckCircle2
+                  className={cn(
+                    "h-4 w-4 mt-0.5 shrink-0",
+                    t.status === "completed" ? "text-[var(--success)]" : "text-[var(--accent)]"
+                  )}
+                />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{t.title}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">
+                    Task {t.start_time ? `• ${t.start_time}` : ""} • {t.priority}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {activeDay.routines.map((r) => (
+              <div key={r.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
+                <Repeat className="h-4 w-4 mt-0.5 text-indigo-500 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{r.title}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">Routine • {r.time_of_day}</div>
+                </div>
+              </div>
+            ))}
+            {activeDay.goals.map((g) => (
+              <div key={g.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
+                <Target className="h-4 w-4 mt-0.5 text-[var(--success)] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{g.title}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">Goal deadline • {g.progress_pct}%</div>
+                </div>
+              </div>
+            ))}
+            {activeDay.reminders.map((r) => (
+              <div key={r.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
+                <Bell className="h-4 w-4 mt-0.5 text-[var(--warning)] shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{r.title}</div>
+                  <div className="text-[11px] text-[var(--ink-muted)]">Reminder</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SurfaceCard>
+    </div>
+  );
+}

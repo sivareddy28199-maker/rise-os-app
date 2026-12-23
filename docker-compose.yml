@@ -1,0 +1,29 @@
+services:
+  rise-os:
+    build: .
+    container_name: rise-os
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - rise_os_data:/app/backend/data
+    environment:
+      RISE_DB_PATH: /app/backend/data/rise_os.db
+      FRONTEND_DIST_DIR: /app/frontend/dist
+      SECRET_KEY: ${SECRET_KEY:?Set a strong random SECRET_KEY in .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://your-domain.example}
+      FREELLMAPI_BASE_URL: ${FREELLMAPI_BASE_URL:-}
+      FREELLMAPI_API_KEY: ${FREELLMAPI_API_KEY:-}
+      FREELLMAPI_MODEL: ${FREELLMAPI_MODEL:-}
+      FREELLMAPI_TIMEOUT_SECONDS: ${FREELLMAPI_TIMEOUT_SECONDS:-45}
+      RATE_LIMIT_AUTH_PER_MIN: ${RATE_LIMIT_AUTH_PER_MIN:-30}
+      RATE_LIMIT_AI_PER_MIN: ${RATE_LIMIT_AI_PER_MIN:-20}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  rise_os_data:
