@@ -23,24 +23,26 @@ import {
   Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ScoreMountainArt } from "@/components/ui/BrandArt";
+import CometDial from "@/components/home/CometDial";
 import {
   Badge,
   Button,
   EmptyState,
   ModalSheet,
-  ProgressRing,
   Skeleton,
   SurfaceCard,
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
 import { formatClock, formatDuration, formatShortDate, greetingForHour } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { DashboardPayload } from "@/types/api";
 
 export function HomePage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const [now, setNow] = useState(() => new Date());
   const [scoreInfoOpen, setScoreInfoOpen] = useState(false);
 
@@ -249,46 +251,108 @@ export function HomePage() {
         </button>
       </div>
 
-      {/* Hero: Your Productivity Score Card (with gradient ring & serene mountain art) */}
-      <button
-        type="button"
-        onClick={() => setScoreInfoOpen(true)}
-        className="hero-glass-blue w-full rounded-[26px] p-4 sm:p-5 text-left relative overflow-hidden cursor-pointer hover:brightness-[1.01] transition"
-        aria-label="View daily productivity score breakdown"
-      >
-        <div className="relative z-10 flex items-center justify-between gap-3">
-          <div className="space-y-2.5">
-            <div className="text-[13px] font-bold text-[var(--ink)]/90 flex items-center gap-1.5">
-              <span>Your Productivity Score</span>
-              <Info className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />
-            </div>
-            <div className="flex items-center gap-3.5 sm:gap-5">
-              <ProgressRing
-                value={dash.productivity_score}
-                size={84}
-                stroke={8}
-                gradient={["#10b981", "#2575fc"]}
-                trackColor="rgba(255,255,255,0.65)"
-              >
-                <span className="text-[20px] font-extrabold tabular-nums text-[var(--ink)] leading-none">
-                  {dash.productivity_score}%
-                </span>
-              </ProgressRing>
-              <div className="space-y-0.5">
-                <div className="text-[18px] sm:text-[20px] font-extrabold text-[#0b8a60] dark:text-[#34d399] leading-tight">
-                  {scoreLabel}
+      {/* Hero: Auto-tracking CometDial Productivity Score Card */}
+      {(() => {
+        const dialAccent =
+          dash.productivity_score >= 80
+            ? isDark ? "#34d399" : "#0ea371"
+            : dash.productivity_score >= 50
+            ? isDark ? "#60a5fa" : "#2575fc"
+            : dash.productivity_score > 0
+            ? isDark ? "#a78bfa" : "#7c5dfa"
+            : isDark ? "#94a3b8" : "#64748b";
+        const dialInk = isDark ? "#f1f5ff" : "#0f1c38";
+        const pillars = [
+          { label: "Tasks", comp: dash.score_breakdown.tasks, bar: "from-[#34d399] to-[#0ea371]" },
+          { label: "Habits", comp: dash.score_breakdown.habits, bar: "from-[#2dd4bf] to-[#0ea5e9]" },
+          { label: "Study", comp: dash.score_breakdown.study, bar: "from-[#60a5fa] to-[#2575fc]" },
+          { label: "Quiz", comp: dash.score_breakdown.quiz, bar: "from-[#a78bfa] to-[#7c5dfa]" },
+        ];
+        return (
+          <button
+            type="button"
+            onClick={() => setScoreInfoOpen(true)}
+            className="hero-glass-blue w-full rounded-[26px] p-4 sm:p-5 text-left relative overflow-hidden cursor-pointer hover:brightness-[1.01] transition"
+            aria-label="View daily productivity score breakdown"
+          >
+            <div className="relative z-10 flex items-center gap-3.5 sm:gap-6">
+              <div className="shrink-0 -my-1">
+                <CometDial
+                  value={dash.productivity_score}
+                  min={0}
+                  max={100}
+                  step={1}
+                  unit="%"
+                  caption="Score"
+                  label="Daily Productivity Score"
+                  accent={dialAccent}
+                  ink={dialInk}
+                  size={136}
+                  sweep={300}
+                  thickness={6.5}
+                  speed={25}
+                  tapBounce={0.2}
+                  flickBounce={0.1}
+                  momentum={1}
+                  cometReach={160}
+                  cometWidth={10}
+                  readOnly
+                  animateFromZero
+                />
+              </div>
+
+              <div className="min-w-0 flex-1 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[12px] sm:text-[13px] font-bold text-[var(--ink)]/90 flex items-center gap-1.5 min-w-0">
+                    <span className="truncate">Productivity Score</span>
+                    <Info className="h-3.5 w-3.5 text-[var(--ink-subtle)] shrink-0" />
+                  </div>
+                  <span className="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--card-solid)]/80 border border-[var(--line)] text-[var(--ink-muted)] shrink-0">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dialAccent }} />
+                    Live
+                  </span>
                 </div>
-                <div className="text-[12.5px] font-medium text-[var(--ink-muted)]">{scoreSub}</div>
-                <div className="text-[11px] font-medium text-[var(--ink-subtle)] hidden sm:block max-w-xs line-clamp-1">
+
+                <div className="space-y-0.5">
+                  <div
+                    className="text-[18px] sm:text-[22px] font-extrabold leading-tight tracking-[-0.02em]"
+                    style={{ color: dialAccent }}
+                  >
+                    {scoreLabel}
+                  </div>
+                  <div className="text-[12px] font-medium text-[var(--ink-muted)] truncate">{scoreSub}</div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-0.5">
+                  {pillars.map(({ label, comp, bar }) => {
+                    const pct = comp.max_points ? Math.min(100, Math.round((comp.points / comp.max_points) * 100)) : 0;
+                    return (
+                      <div key={label} className="space-y-0.5 min-w-0">
+                        <div className="flex items-center justify-between text-[10.5px] leading-none">
+                          <span className="font-semibold text-[var(--ink-muted)]">{label}</span>
+                          <span className="font-bold tabular-nums text-[var(--ink)]">
+                            {comp.points}/{comp.max_points}
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden">
+                          <div
+                            className={cn("h-full rounded-full bg-gradient-to-r transition-all duration-500", bar)}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="text-[11px] font-medium text-[var(--ink-subtle)] hidden sm:block line-clamp-1">
                   {dash.insight}
                 </div>
               </div>
             </div>
-          </div>
-
-          <ScoreMountainArt className="block w-24 sm:w-40 h-20 sm:h-28 shrink-0 -mr-2 -mb-2 opacity-95" />
-        </div>
-      </button>
+          </button>
+        );
+      })()}
 
       {/* Today's Overview — 4 Soft Frosted Glass Mini-Tiles (Reference layout!) */}
       <div className="space-y-2.5">
