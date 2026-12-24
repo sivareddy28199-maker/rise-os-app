@@ -238,17 +238,13 @@ export function HomePage() {
             {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => navigate("/routines?tab=reminders")}
-          aria-label="Open reminders"
-          className="relative h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] hover:scale-105 transition cursor-pointer shrink-0"
+        <div
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-3 min-h-[34px] text-xs font-bold tabular-nums shrink-0"
+          title="Current active streak"
         >
-          <Bell className="h-[18px] w-[18px]" />
-          {dash.reminders.length > 0 && (
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-[var(--danger)] ring-2 ring-white" />
-          )}
-        </button>
+          <Flame className="h-3.5 w-3.5" />
+          <span>{dash.current_streak}d</span>
+        </div>
       </div>
 
       {/* Hero: Auto-tracking CometDial Productivity Score Card */}
