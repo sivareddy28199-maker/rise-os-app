@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { CurrentAffairsView } from "@/components/learn/CurrentAffairsView";
 import { QuestionBankManager } from "@/components/learn/QuestionBankManager";
 import { BooksStackArt, GradCapArt } from "@/components/ui/BrandArt";
+import SlideCommit from "@/components/ui/SlideCommit";
 import {
   Badge,
   Button,
@@ -36,12 +37,15 @@ import {
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
 import { formatClock, formatDuration, formatShortDate, quizModeLabel } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { Note, QuizAttempt, QuizMode, RevisionItem, StudySession, Subject, Topic } from "@/types/api";
 
 type LearnTab = "subjects" | "notes" | "practice" | "current_affairs" | "revision" | "timer";
 
 export function LearnPage() {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -157,7 +161,7 @@ export function LearnPage() {
   const createSubject = useMutation({
     mutationFn: () =>
       api.post("/api/learn/subjects", { name: subjName.trim(), short_name: subjShort.trim() || subjName.trim().slice(0, 8) }),
-    onSuccess: () => { toast.success("Subject added."); setNewSubjOpen(false); setSubjName(""); setSubjShort(""); qc.invalidateQueries({ queryKey: ["subjects"] }); },
+    onSuccess: () => { toast.success("Subject added."); setSubjName(""); setSubjShort(""); qc.invalidateQueries({ queryKey: ["subjects"] }); },
     onError: onErr,
   });
   const saveMastery = useMutation({
@@ -176,7 +180,11 @@ export function LearnPage() {
       };
       return editNote ? api.patch(`/api/learn/notes/${editNote.id}`, body) : api.post("/api/learn/notes", body);
     },
-    onSuccess: () => { toast.success("Note saved."); setNoteOpen(false); qc.invalidateQueries({ queryKey: ["notes"] }); },
+    onSuccess: () => {
+      toast.success(editNote ? "Note updated." : "Note saved.");
+      if (editNote) setNoteOpen(false);
+      qc.invalidateQueries({ queryKey: ["notes"] });
+    },
     onError: onErr,
   });
   const delNote = useMutation({
@@ -794,12 +802,35 @@ export function LearnPage() {
 
       {/* Modals */}
       <ModalSheet open={newSubjOpen} onClose={() => setNewSubjOpen(false)} title="Add Custom Subject">
-        <form onSubmit={(e) => { e.preventDefault(); if (subjName.trim()) createSubject.mutate(); }} className="space-y-4">
-          <Field label="Subject Name"><Input value={subjName} onChange={(e) => setSubjName(e.target.value)} required /></Field>
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+          <Field label="Subject Name"><Input value={subjName} onChange={(e) => setSubjName(e.target.value)} required placeholder="e.g., Computer Awareness" /></Field>
           <Field label="Short Name"><Input value={subjShort} onChange={(e) => setSubjShort(e.target.value)} placeholder="e.g., Comp" /></Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setNewSubjOpen(false)}>Cancel</Button>
-            <Button type="submit">Add Subject</Button>
+          <div className="space-y-2 pt-2">
+            <SlideCommit
+              label="Slide to add subject"
+              doneLabel="Subject added"
+              errorLabel="Add a name first"
+              handleColor="#2575fc"
+              trackColor={isDark ? "rgba(96, 165, 250, 0.16)" : "rgba(37, 117, 252, 0.11)"}
+              labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
+              successColor={isDark ? "#10b981" : "#0ea371"}
+              dangerColor={isDark ? "#f43f5e" : "#e03c48"}
+              holdMs={950}
+              onConfirm={async () => {
+                if (!subjName.trim()) throw new Error("Subject name is required.");
+                return await createSubject.mutateAsync();
+              }}
+              onDone={() => window.setTimeout(() => setNewSubjOpen(false), 650)}
+            />
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setNewSubjOpen(false)}
+                className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-3 py-1.5 rounded-full cursor-pointer transition"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         </form>
       </ModalSheet>
@@ -825,7 +856,7 @@ export function LearnPage() {
       </ModalSheet>
 
       <ModalSheet open={noteOpen} onClose={() => setNoteOpen(false)} title={editNote ? "Edit Note" : "New Study Note"}>
-        <form onSubmit={(e) => { e.preventDefault(); if (nTitle.trim()) saveNote.mutate(); }} className="space-y-4">
+        <form onSubmit={(e) => { e.preventDefault(); if (editNote && nTitle.trim()) saveNote.mutate(); }} className="space-y-4">
           <Field label="Title"><Input value={nTitle} onChange={(e) => setNTitle(e.target.value)} required /></Field>
           <Field label="Subject (optional)">
             <Select value={nSubj} onChange={(e) => setNSubj(e.target.value)}>
@@ -835,10 +866,40 @@ export function LearnPage() {
           </Field>
           <Field label="Content"><Textarea className="min-h-[160px]" value={nContent} onChange={(e) => setNContent(e.target.value)} required /></Field>
           <Field label="Tags (comma-separated)"><Input value={nTags} onChange={(e) => setNTags(e.target.value)} placeholder="formula, polity, revision" /></Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setNoteOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={saveNote.isPending}>Save Note</Button>
-          </div>
+          {editNote ? (
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" onClick={() => setNoteOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={saveNote.isPending}>Save Note</Button>
+            </div>
+          ) : (
+            <div className="space-y-2 pt-1">
+              <SlideCommit
+                label="Slide to save note"
+                doneLabel="Note saved"
+                errorLabel="Add title & content"
+                handleColor="#7c5dfa"
+                trackColor={isDark ? "rgba(167, 139, 250, 0.16)" : "rgba(124, 93, 250, 0.12)"}
+                labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
+                successColor={isDark ? "#10b981" : "#0ea371"}
+                dangerColor={isDark ? "#f43f5e" : "#e03c48"}
+                holdMs={950}
+                onConfirm={async () => {
+                  if (!nTitle.trim() || !nContent.trim()) throw new Error("Title and content are required.");
+                  return await saveNote.mutateAsync();
+                }}
+                onDone={() => window.setTimeout(() => setNoteOpen(false), 650)}
+              />
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setNoteOpen(false)}
+                  className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-3 py-1.5 rounded-full cursor-pointer transition"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
         </form>
       </ModalSheet>
 

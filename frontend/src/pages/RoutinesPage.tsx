@@ -138,7 +138,11 @@ export function RoutinesPage() {
   const saveTask = useMutation({
     mutationFn: (d: Record<string, unknown>) =>
       editTask ? api.patch(`/api/tasks/${editTask.id}`, d) : api.post("/api/tasks", d),
-    onSuccess: () => { toast.success(editTask ? "Task updated." : "Task created."); setTaskOpen(false); refresh(); },
+    onSuccess: () => {
+      toast.success(editTask ? "Task updated." : "Task created.");
+      if (editTask) setTaskOpen(false);
+      refresh();
+    },
     onError: onErr,
   });
   const delTask = useMutation({
@@ -156,7 +160,11 @@ export function RoutinesPage() {
   const saveRoutine = useMutation({
     mutationFn: (d: Record<string, unknown>) =>
       editRoutine ? api.patch(`/api/routines/${editRoutine.id}`, d) : api.post("/api/routines", d),
-    onSuccess: () => { toast.success("Routine saved."); setRoutineOpen(false); refresh(); },
+    onSuccess: () => {
+      toast.success(editRoutine ? "Routine updated." : "Routine created.");
+      if (editRoutine) setRoutineOpen(false);
+      refresh();
+    },
     onError: onErr,
   });
   const delRoutine = useMutation({
@@ -179,7 +187,11 @@ export function RoutinesPage() {
   const saveHabit = useMutation({
     mutationFn: (d: Record<string, unknown>) =>
       editHabit ? api.patch(`/api/habits/${editHabit.id}`, d) : api.post("/api/habits", d),
-    onSuccess: () => { toast.success("Habit saved."); setHabitOpen(false); refresh(); },
+    onSuccess: () => {
+      toast.success(editHabit ? "Habit updated." : "Habit created.");
+      if (editHabit) setHabitOpen(false);
+      refresh();
+    },
     onError: onErr,
   });
   const delHabit = useMutation({
@@ -197,7 +209,11 @@ export function RoutinesPage() {
   const saveGoal = useMutation({
     mutationFn: (d: Record<string, unknown>) =>
       editGoal ? api.patch(`/api/goals/${editGoal.id}`, d) : api.post("/api/goals", d),
-    onSuccess: () => { toast.success("Goal saved."); setGoalOpen(false); refresh(); },
+    onSuccess: () => {
+      toast.success(editGoal ? "Goal updated." : "Goal created.");
+      if (editGoal) setGoalOpen(false);
+      refresh();
+    },
     onError: onErr,
   });
   const delGoal = useMutation({
@@ -217,7 +233,11 @@ export function RoutinesPage() {
   const saveRem = useMutation({
     mutationFn: (d: Record<string, unknown>) =>
       editRem ? api.patch(`/api/reminders/${editRem.id}`, d) : api.post("/api/reminders", d),
-    onSuccess: () => { toast.success("Reminder saved."); setRemOpen(false); refresh(); },
+    onSuccess: () => {
+      toast.success(editRem ? "Reminder updated." : "Reminder saved.");
+      if (editRem) setRemOpen(false);
+      refresh();
+    },
     onError: onErr,
   });
   const delRem = useMutation({
@@ -775,11 +795,11 @@ export function RoutinesPage() {
       )}
 
       {/* Dialogs */}
-      <TaskDialog open={taskOpen} onClose={() => setTaskOpen(false)} initial={editTask} today={today} onSave={(d) => saveTask.mutate(d)} saving={saveTask.isPending} />
-      <RoutineDialog open={routineOpen} onClose={() => setRoutineOpen(false)} initial={editRoutine} onSave={(d) => saveRoutine.mutate(d)} saving={saveRoutine.isPending} />
-      <HabitDialog open={habitOpen} onClose={() => setHabitOpen(false)} initial={editHabit} onSave={(d) => saveHabit.mutate(d)} saving={saveHabit.isPending} />
-      <GoalDialog open={goalOpen} onClose={() => setGoalOpen(false)} initial={editGoal} onSave={(d) => saveGoal.mutate(d)} saving={saveGoal.isPending} />
-      <ReminderDialog open={remOpen} onClose={() => setRemOpen(false)} initial={editRem} onSave={(d) => saveRem.mutate(d)} saving={saveRem.isPending} />
+      <TaskDialog open={taskOpen} onClose={() => setTaskOpen(false)} initial={editTask} today={today} onSave={(d) => saveTask.mutateAsync(d)} saving={saveTask.isPending} />
+      <RoutineDialog open={routineOpen} onClose={() => setRoutineOpen(false)} initial={editRoutine} onSave={(d) => saveRoutine.mutateAsync(d)} saving={saveRoutine.isPending} />
+      <HabitDialog open={habitOpen} onClose={() => setHabitOpen(false)} initial={editHabit} onSave={(d) => saveHabit.mutateAsync(d)} saving={saveHabit.isPending} />
+      <GoalDialog open={goalOpen} onClose={() => setGoalOpen(false)} initial={editGoal} onSave={(d) => saveGoal.mutateAsync(d)} saving={saveGoal.isPending} />
+      <ReminderDialog open={remOpen} onClose={() => setRemOpen(false)} initial={editRem} onSave={(d) => saveRem.mutateAsync(d)} saving={saveRem.isPending} />
     </div>
   );
 }

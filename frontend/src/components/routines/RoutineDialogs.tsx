@@ -1,8 +1,81 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import SlideCommit from "@/components/ui/SlideCommit";
 import { Button, Field, Input, ModalSheet, Select, Textarea } from "@/components/ui/primitives";
 import { WEEKDAYS } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
 import type { Goal, Habit, Priority, Reminder, Routine, Task, TaskCategory } from "@/types/api";
+
+function useDelayedClose(onClose: () => void, open: boolean) {
+  const tRef = useRef<number>(0);
+  useEffect(() => {
+    if (!open && tRef.current) {
+      window.clearTimeout(tRef.current);
+      tRef.current = 0;
+    }
+    return () => {
+      if (tRef.current) window.clearTimeout(tRef.current);
+    };
+  }, [open]);
+  return (delay = 650) => {
+    if (tRef.current) window.clearTimeout(tRef.current);
+    tRef.current = window.setTimeout(() => {
+      tRef.current = 0;
+      onClose();
+    }, delay);
+  };
+}
+
+function CommitActions({
+  label,
+  doneLabel,
+  errorLabel,
+  handleColor,
+  trackLight,
+  trackDark,
+  onConfirm,
+  onDone,
+  onClose,
+}: {
+  label: string;
+  doneLabel: string;
+  errorLabel: string;
+  handleColor: string;
+  trackLight: string;
+  trackDark: string;
+  onConfirm: () => Promise<unknown>;
+  onDone: () => void;
+  onClose: () => void;
+}) {
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
+  return (
+    <div className="space-y-2 pt-2">
+      <SlideCommit
+        label={label}
+        doneLabel={doneLabel}
+        errorLabel={errorLabel}
+        handleColor={handleColor}
+        trackColor={isDark ? trackDark : trackLight}
+        labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
+        successColor={isDark ? "#10b981" : "#0ea371"}
+        dangerColor={isDark ? "#f43f5e" : "#e03c48"}
+        holdMs={950}
+        onConfirm={onConfirm}
+        onDone={onDone}
+      />
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={onClose}
+          className="text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] px-3 py-1.5 rounded-full cursor-pointer transition"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* Task Dialog                                                                */
@@ -19,7 +92,7 @@ export function TaskDialog({
   onClose: () => void;
   initial: Task | null;
   today: string;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
   saving?: boolean;
 }) {
   const [title, setTitle] = useState("");
@@ -30,6 +103,7 @@ export function TaskDialog({
   const [priority, setPriority] = useState<Priority>("medium");
   const [category, setCategory] = useState<TaskCategory>("study");
   const [err, setErr] = useState("");
+  const scheduleClose = useDelayedClose(onClose, open);
 
   useEffect(() => {
     if (!open) return;
@@ -43,13 +117,13 @@ export function TaskDialog({
     setErr("");
   }, [open, initial, today]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndSave = async () => {
     if (!title.trim()) {
       setErr("Task title is required.");
-      return;
+      throw new Error("Task title is required.");
     }
-    onSave({
+    setErr("");
+    return await onSave({
       title: title.trim(),
       description: description.trim(),
       scheduled_date: scheduledDate || today,
@@ -58,6 +132,12 @@ export function TaskDialog({
       priority,
       category,
     });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!initial) return;
+    validateAndSave().catch(() => {});
   };
 
   return (
@@ -98,10 +178,24 @@ export function TaskDialog({
             <option value="other">Other</option>
           </Select>
         </Field>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving..." : initial ? "Save Changes" : "Create Task"}</Button>
-        </div>
+        {initial ? (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Changes"}</Button>
+          </div>
+        ) : (
+          <CommitActions
+            label="Slide to create task"
+            doneLabel="Task created"
+            errorLabel="Add a title first"
+            handleColor="#2575fc"
+            trackLight="rgba(37, 117, 252, 0.11)"
+            trackDark="rgba(96, 165, 250, 0.16)"
+            onConfirm={validateAndSave}
+            onDone={() => scheduleClose(650)}
+            onClose={onClose}
+          />
+        )}
       </form>
     </ModalSheet>
   );
@@ -120,7 +214,7 @@ export function RoutineDialog({
   open: boolean;
   onClose: () => void;
   initial: Routine | null;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
   saving?: boolean;
 }) {
   const [title, setTitle] = useState("");
@@ -132,6 +226,7 @@ export function RoutineDialog({
   const [category, setCategory] = useState("study");
   const [items, setItems] = useState<string[]>([""]);
   const [err, setErr] = useState("");
+  const scheduleClose = useDelayedClose(onClose, open);
 
   useEffect(() => {
     if (!open) return;
@@ -150,13 +245,13 @@ export function RoutineDialog({
     setDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d].sort()));
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndSave = async () => {
     if (!title.trim()) {
       setErr("Routine title is required.");
-      return;
+      throw new Error("Routine title is required.");
     }
-    onSave({
+    setErr("");
+    return await onSave({
       title: title.trim(),
       description: description.trim(),
       frequency,
@@ -166,6 +261,12 @@ export function RoutineDialog({
       category,
       checklist_items: items.map((i) => i.trim()).filter(Boolean),
     });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!initial) return;
+    validateAndSave().catch(() => {});
   };
 
   return (
@@ -238,10 +339,24 @@ export function RoutineDialog({
             </div>
           ))}
         </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving..." : initial ? "Save Routine" : "Create Routine"}</Button>
-        </div>
+        {initial ? (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Routine"}</Button>
+          </div>
+        ) : (
+          <CommitActions
+            label="Slide to create routine"
+            doneLabel="Routine created"
+            errorLabel="Add a title first"
+            handleColor="#6366f1"
+            trackLight="rgba(99, 102, 241, 0.11)"
+            trackDark="rgba(129, 140, 248, 0.16)"
+            onConfirm={validateAndSave}
+            onDone={() => scheduleClose(650)}
+            onClose={onClose}
+          />
+        )}
       </form>
     </ModalSheet>
   );
@@ -262,7 +377,7 @@ export function HabitDialog({
   open: boolean;
   onClose: () => void;
   initial: Habit | null;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
   saving?: boolean;
 }) {
   const [name, setName] = useState("");
@@ -271,6 +386,7 @@ export function HabitDialog({
   const [targetPerWeek, setTargetPerWeek] = useState(7);
   const [color, setColor] = useState("#007aff");
   const [err, setErr] = useState("");
+  const scheduleClose = useDelayedClose(onClose, open);
 
   useEffect(() => {
     if (!open) return;
@@ -282,13 +398,19 @@ export function HabitDialog({
     setErr("");
   }, [open, initial]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndSave = async () => {
     if (!name.trim()) {
       setErr("Habit name is required.");
-      return;
+      throw new Error("Habit name is required.");
     }
-    onSave({ name: name.trim(), description: description.trim(), category, target_per_week: targetPerWeek, color });
+    setErr("");
+    return await onSave({ name: name.trim(), description: description.trim(), category, target_per_week: targetPerWeek, color });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!initial) return;
+    validateAndSave().catch(() => {});
   };
 
   return (
@@ -332,10 +454,24 @@ export function HabitDialog({
             ))}
           </div>
         </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving..." : initial ? "Save Habit" : "Create Habit"}</Button>
-        </div>
+        {initial ? (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Habit"}</Button>
+          </div>
+        ) : (
+          <CommitActions
+            label="Slide to create habit"
+            doneLabel="Habit created"
+            errorLabel="Add a name first"
+            handleColor="#0ea371"
+            trackLight="rgba(14, 163, 113, 0.11)"
+            trackDark="rgba(52, 211, 153, 0.16)"
+            onConfirm={validateAndSave}
+            onDone={() => scheduleClose(650)}
+            onClose={onClose}
+          />
+        )}
       </form>
     </ModalSheet>
   );
@@ -354,7 +490,7 @@ export function GoalDialog({
   open: boolean;
   onClose: () => void;
   initial: Goal | null;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
   saving?: boolean;
 }) {
   const [title, setTitle] = useState("");
@@ -368,6 +504,7 @@ export function GoalDialog({
   const [milestones, setMilestones] = useState<{ id: string; title: string; done: boolean }[]>([]);
   const [newMilestone, setNewMilestone] = useState("");
   const [err, setErr] = useState("");
+  const scheduleClose = useDelayedClose(onClose, open);
 
   useEffect(() => {
     if (!open) return;
@@ -390,13 +527,13 @@ export function GoalDialog({
     setNewMilestone("");
   };
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndSave = async () => {
     if (!title.trim()) {
       setErr("Goal title is required.");
-      return;
+      throw new Error("Goal title is required.");
     }
-    onSave({
+    setErr("");
+    return await onSave({
       title: title.trim(),
       description: description.trim(),
       horizon,
@@ -407,6 +544,12 @@ export function GoalDialog({
       priority,
       milestones,
     });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!initial) return;
+    validateAndSave().catch(() => {});
   };
 
   return (
@@ -474,10 +617,24 @@ export function GoalDialog({
             </div>
           ))}
         </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving..." : initial ? "Save Goal" : "Create Goal"}</Button>
-        </div>
+        {initial ? (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Goal"}</Button>
+          </div>
+        ) : (
+          <CommitActions
+            label="Slide to create goal"
+            doneLabel="Goal created"
+            errorLabel="Add a title first"
+            handleColor="#f59e0b"
+            trackLight="rgba(245, 158, 11, 0.13)"
+            trackDark="rgba(251, 191, 36, 0.16)"
+            onConfirm={validateAndSave}
+            onDone={() => scheduleClose(650)}
+            onClose={onClose}
+          />
+        )}
       </form>
     </ModalSheet>
   );
@@ -496,7 +653,7 @@ export function ReminderDialog({
   open: boolean;
   onClose: () => void;
   initial: Reminder | null;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
   saving?: boolean;
 }) {
   const [title, setTitle] = useState("");
@@ -504,6 +661,7 @@ export function ReminderDialog({
   const [when, setWhen] = useState("");
   const [repeatRule, setRepeatRule] = useState<"none" | "daily" | "weekly">("none");
   const [err, setErr] = useState("");
+  const scheduleClose = useDelayedClose(onClose, open);
 
   useEffect(() => {
     if (!open) return;
@@ -522,22 +680,28 @@ export function ReminderDialog({
     setErr("");
   }, [open, initial]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const validateAndSave = async () => {
     if (!title.trim()) {
       setErr("Reminder title is required.");
-      return;
+      throw new Error("Reminder title is required.");
     }
     if (!when) {
       setErr("Please pick a date and time.");
-      return;
+      throw new Error("Please pick a date and time.");
     }
-    onSave({
+    setErr("");
+    return await onSave({
       title: title.trim(),
       message: message.trim(),
       remind_at: new Date(when).toISOString(),
       repeat_rule: repeatRule,
     });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!initial) return;
+    validateAndSave().catch(() => {});
   };
 
   return (
@@ -561,10 +725,24 @@ export function ReminderDialog({
             </Select>
           </Field>
         </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Reminder"}</Button>
-        </div>
+        {initial ? (
+          <div className="flex justify-end gap-2 pt-2">
+            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Reminder"}</Button>
+          </div>
+        ) : (
+          <CommitActions
+            label="Slide to save reminder"
+            doneLabel="Reminder saved"
+            errorLabel="Add title & time"
+            handleColor="#7c5dfa"
+            trackLight="rgba(124, 93, 250, 0.12)"
+            trackDark="rgba(167, 139, 250, 0.16)"
+            onConfirm={validateAndSave}
+            onDone={() => scheduleClose(650)}
+            onClose={onClose}
+          />
+        )}
       </form>
     </ModalSheet>
   );
