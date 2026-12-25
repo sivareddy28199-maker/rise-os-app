@@ -68,7 +68,7 @@ export function AppShell() {
                 )
               }
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={2.0} />
+              <Icon className="h-[20px] w-[20px]" strokeWidth={2.0} />
               <span>{label}</span>
             </NavLink>
           ))}
@@ -94,7 +94,7 @@ export function AppShell() {
         {!online && (
           <div className="px-3 sm:px-5 lg:pr-6 pt-3">
             <div className="max-w-[1040px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-[var(--warning)]">
-              <WifiOff className="h-4 w-4 shrink-0" />
+              <WifiOff className="h-[18px] w-[18px] shrink-0" />
               <span>Offline — viewing cached content. Saving changes requires internet.</span>
             </div>
           </div>
@@ -118,14 +118,14 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-[20px] text-[10.5px] font-medium transition-all select-none",
+                  "flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-[20px] text-[10.5px] font-medium transition-all select-none",
                   isActive
                     ? "bg-[var(--accent-soft)] text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
                     : "text-[var(--ink-muted)] active:scale-95"
                 )
               }
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={2.0} />
+              <Icon className="h-[20px] w-[20px]" strokeWidth={2.0} />
               <span className="leading-tight tracking-[-0.005em] truncate max-w-full px-0.5">{label}</span>
             </NavLink>
           ))}

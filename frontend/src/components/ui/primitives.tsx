@@ -305,7 +305,7 @@ export function ModalSheet({
             {subtitle && <p className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5 leading-relaxed">{subtitle}</p>}
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close modal">
-            <X className="h-4 w-4" />
+            <X className="h-[18px] w-[18px]" />
           </Button>
         </div>
         <div className="overflow-y-auto px-5 py-4 flex-1 bg-[var(--card-solid)]">{children}</div>

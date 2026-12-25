@@ -218,7 +218,7 @@ export function ProfilePage() {
           className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-4 min-h-[40px] text-[14px] font-bold tabular-nums shrink-0"
           title="Current active streak"
         >
-          <Flame className="h-[17px] w-[17px]" />
+          <Flame className="h-[19px] w-[19px]" />
           <span>{dashQ.data?.current_streak ?? 0}d</span>
         </div>
       </div>
@@ -250,14 +250,14 @@ export function ProfilePage() {
                   className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
-                      <Icon className={`h-4 w-4 ${color}`} />
+                    <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
+                      <Icon className={`h-[19px] w-[19px] ${color}`} />
                     </span>
                     <span className="text-[14px] font-semibold text-[var(--ink)] truncate">{label}</span>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0 text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
                     <span>{value}</span>
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="h-[18px] w-[18px]" />
                   </span>
                 </button>
               ))}
@@ -271,7 +271,7 @@ export function ProfilePage() {
           onClick={logout}
           className="w-full min-h-[46px] rounded-full bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
         >
-          <LogOut className="h-4 w-4" /> Sign Out
+          <LogOut className="h-[18px] w-[18px]" /> Sign Out
         </button>
       </div>
 

@@ -1,0 +1,106 @@
+@property --ai-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes ai-gradient-spin {
+  to {
+    --ai-angle: 360deg;
+  }
+}
+
+.ai-glow-card {
+  --ai-card-radius: 26px;
+  --ai-border-size: 1.75px;
+  --ai-glow-opacity: 0.22;
+  --ai-glow-focus-opacity: 0.36;
+  --ai-ring-opacity: 0.78;
+  --ai-gradient: conic-gradient(
+    from var(--ai-angle),
+    #4285f4 0deg,
+    #7c5dfa 90deg,
+    #ec4899 180deg,
+    #22d3ee 270deg,
+    #4285f4 360deg
+  );
+
+  position: relative;
+  border-radius: var(--ai-card-radius);
+  padding: var(--ai-border-size);
+  isolation: isolate;
+}
+
+.ai-glow-card[data-theme='dark'] {
+  --ai-glow-opacity: 0.3;
+  --ai-glow-focus-opacity: 0.46;
+  --ai-ring-opacity: 0.9;
+  --ai-gradient: conic-gradient(
+    from var(--ai-angle),
+    #60a5fa 0deg,
+    #a78bfa 95deg,
+    #f472b6 185deg,
+    #38bdf8 275deg,
+    #60a5fa 360deg
+  );
+}
+
+/* Soft ambient halo behind the composer */
+.ai-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--ai-gradient);
+  filter: blur(15px);
+  opacity: var(--ai-glow-opacity);
+  animation: ai-gradient-spin 7s linear infinite;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+/* Crisp continuously rotating gradient border */
+.ai-glow-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ai-gradient);
+  opacity: var(--ai-ring-opacity);
+  animation: ai-gradient-spin 7s linear infinite;
+  transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.ai-glow-card:focus-within::before,
+.ai-glow-card[data-active='true']::before {
+  opacity: var(--ai-glow-focus-opacity);
+}
+
+.ai-glow-card:focus-within::after,
+.ai-glow-card[data-active='true']::after {
+  opacity: 1;
+}
+
+.ai-glow-card__inner {
+  position: relative;
+  border-radius: calc(var(--ai-card-radius) - var(--ai-border-size));
+  width: 100%;
+}
+
+/* Fallback for browsers without @property support */
+@supports not (background: conic-gradient(from 0deg, red, blue)) {
+  .ai-glow-card::before,
+  .ai-glow-card::after {
+    background: linear-gradient(125deg, #4285f4, #7c5dfa, #ec4899, #22d3ee);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-glow-card::before,
+  .ai-glow-card::after {
+    animation: none;
+  }
+}

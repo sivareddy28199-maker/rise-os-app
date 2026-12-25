@@ -345,7 +345,7 @@ export function RoutinesPage() {
 
           <div className="flex flex-col sm:flex-row gap-2.5">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
+              <Search className="h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
               <Input
                 className="pl-10 rounded-full"
                 placeholder="Search tasks..."
@@ -367,7 +367,7 @@ export function RoutinesPage() {
                 <option value="completed">Completed</option>
               </select>
               <Button onClick={() => { setEditTask(null); setTaskOpen(true); }} className="shrink-0">
-                <Plus className="h-4 w-4" /> Add Task
+                <Plus className="h-[18px] w-[18px]" /> Add Task
               </Button>
             </div>
           </div>
@@ -381,7 +381,7 @@ export function RoutinesPage() {
               description="Add a task with priority, schedule time, and optional deadline."
               action={
                 <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
-                  <Plus className="h-4 w-4" /> Add Task
+                  <Plus className="h-[18px] w-[18px]" /> Add Task
                 </Button>
               }
             />
@@ -425,10 +425,10 @@ export function RoutinesPage() {
                     </div>
                     <div className="flex items-center gap-0.5 shrink-0">
                       <Button size="icon" variant="ghost" onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-[18px] w-[18px]" />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                       </Button>
                     </div>
                   </li>
@@ -439,7 +439,7 @@ export function RoutinesPage() {
                 onClick={() => { setEditTask(null); setTaskOpen(true); }}
                 className="w-full min-h-[42px] rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-[var(--accent)]/18 transition cursor-pointer"
               >
-                <Plus className="h-4 w-4" /> Add Task
+                <Plus className="h-[18px] w-[18px]" /> Add Task
               </button>
             </SurfaceCard>
           )}
@@ -458,7 +458,7 @@ export function RoutinesPage() {
                 </button>
               </div>
               <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
-                <Flame className="h-4 w-4 text-[var(--warning)]" />
+                <Flame className="h-[18px] w-[18px] text-[var(--warning)]" />
                 <span>{primaryHabit.current_streak} Day Streak</span>
                 <span className="text-xs font-medium text-[var(--ink-muted)] truncate">• {primaryHabit.name}</span>
               </div>
@@ -500,7 +500,7 @@ export function RoutinesPage() {
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">Structured daily, weekly, and custom checklists.</p>
             <Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}>
-              <Plus className="h-4 w-4" /> Routine
+              <Plus className="h-[18px] w-[18px]" /> Routine
             </Button>
           </div>
           {routinesQ.isLoading ? (
@@ -510,7 +510,7 @@ export function RoutinesPage() {
               icon={<Repeat className="h-6 w-6" />}
               title="Build your first routine"
               description="Create repeatable morning, study, or evening routines with step-by-step checklists."
-              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-4 w-4" /> Add Routine</Button>}
+              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Routine</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -544,9 +544,9 @@ export function RoutinesPage() {
                               className="w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--line)]/50 cursor-pointer"
                             >
                               {checked ? (
-                                <CheckCircle2 className="h-4 w-4 text-[var(--success)] shrink-0" />
+                                <CheckCircle2 className="h-[18px] w-[18px] text-[var(--success)] shrink-0" />
                               ) : (
-                                <Circle className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+                                <Circle className="h-[18px] w-[18px] text-[var(--ink-subtle)] shrink-0" />
                               )}
                               <span className={cn("text-xs", checked && "line-through text-[var(--ink-muted)]")}>{step}</span>
                             </button>
@@ -557,14 +557,14 @@ export function RoutinesPage() {
                   )}
                   <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
                     <Button size="sm" variant="soft" onClick={() => routineToTask.mutate(r.id)}>
-                      <CalendarPlus className="h-3.5 w-3.5" /> Add to Today
+                      <CalendarPlus className="h-4 w-4" /> Add to Today
                     </Button>
                     <div className="flex gap-1">
                       <Button size="icon" variant="ghost" onClick={() => { setEditRoutine(r); setRoutineOpen(true); }} aria-label="Edit routine">
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-[18px] w-[18px]" />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delRoutine.mutate(r.id)} aria-label="Delete routine">
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                       </Button>
                     </div>
                   </div>
@@ -581,7 +581,7 @@ export function RoutinesPage() {
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">28-day consistency tracking with daily and weekly streaks.</p>
             <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}>
-              <Plus className="h-4 w-4" /> Habit
+              <Plus className="h-[18px] w-[18px]" /> Habit
             </Button>
           </div>
           {habitsQ.isLoading ? (
@@ -591,7 +591,7 @@ export function RoutinesPage() {
               icon={<Flame className="h-6 w-6" />}
               title="No habits tracked yet"
               description="Create daily or weekly habits to build unstoppable momentum."
-              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-4 w-4" /> Add Habit</Button>}
+              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Habit</Button>}
             />
           ) : (
             <div className="space-y-3">
@@ -626,10 +626,10 @@ export function RoutinesPage() {
                     </div>
                     <div className="flex gap-1 shrink-0">
                       <Button size="icon" variant="ghost" onClick={() => { setEditHabit(h); setHabitOpen(true); }} aria-label="Edit habit">
-                        <Pencil className="h-4 w-4" />
+                        <Pencil className="h-[18px] w-[18px]" />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delHabit.mutate(h.id)} aria-label="Delete habit">
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                       </Button>
                     </div>
                   </div>
@@ -669,7 +669,7 @@ export function RoutinesPage() {
               ))}
             </div>
             <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}>
-              <Plus className="h-4 w-4" /> Goal
+              <Plus className="h-[18px] w-[18px]" /> Goal
             </Button>
           </div>
           {goalsQ.isLoading ? (
@@ -679,7 +679,7 @@ export function RoutinesPage() {
               icon={<Target className="h-6 w-6" />}
               title="No goals yet"
               description="Define measurable short-term and long-term goals with milestones and deadlines."
-              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-4 w-4" /> Add Goal</Button>}
+              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Goal</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -713,7 +713,7 @@ export function RoutinesPage() {
                             onClick={() => toggleMilestone.mutate({ g, mid: m.id })}
                             className="flex items-center gap-2 text-xs py-1 cursor-pointer w-full text-left"
                           >
-                            {m.done ? <CheckCircle2 className="h-3.5 w-3.5 text-[var(--success)]" /> : <Circle className="h-3.5 w-3.5 text-[var(--ink-subtle)]" />}
+                            {m.done ? <CheckCircle2 className="h-4 w-4 text-[var(--success)]" /> : <Circle className="h-4 w-4 text-[var(--ink-subtle)]" />}
                             <span className={cn(m.done && "line-through text-[var(--ink-muted)]")}>{m.title}</span>
                           </button>
                         </li>
@@ -722,10 +722,10 @@ export function RoutinesPage() {
                   )}
                   <div className="flex justify-end gap-1 pt-2 border-t border-[var(--line)]">
                     <Button size="icon" variant="ghost" onClick={() => { setEditGoal(g); setGoalOpen(true); }} aria-label="Edit goal">
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-[18px] w-[18px]" />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => delGoal.mutate(g.id)} aria-label="Delete goal">
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                     </Button>
                   </div>
                 </SurfaceCard>
@@ -744,7 +744,7 @@ export function RoutinesPage() {
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">In-app scheduled reminders with snooze and repeat rules.</p>
             <Button onClick={() => { setEditRem(null); setRemOpen(true); }}>
-              <Plus className="h-4 w-4" /> Reminder
+              <Plus className="h-[18px] w-[18px]" /> Reminder
             </Button>
           </div>
           {remsQ.isLoading ? (
@@ -754,7 +754,7 @@ export function RoutinesPage() {
               icon={<Bell className="h-6 w-6" />}
               title="No reminders scheduled"
               description="Add reminders for mock tests, revision sessions, or daily check-ins."
-              action={<Button onClick={() => { setEditRem(null); setRemOpen(true); }}><Plus className="h-4 w-4" /> Add Reminder</Button>}
+              action={<Button onClick={() => { setEditRem(null); setRemOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Reminder</Button>}
             />
           ) : (
             <div className="space-y-2">
@@ -781,10 +781,10 @@ export function RoutinesPage() {
                       {r.dismissed ? "Restore" : "Dismiss"}
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => { setEditRem(r); setRemOpen(true); }} aria-label="Edit reminder">
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-[18px] w-[18px]" />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => delRem.mutate(r.id)} aria-label="Delete reminder">
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                     </Button>
                   </div>
                 </SurfaceCard>

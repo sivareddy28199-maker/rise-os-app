@@ -232,7 +232,7 @@ export function ProgressPage() {
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Clock className="h-3.5 w-3.5 text-[#2575fc] shrink-0" />
+            <Clock className="h-4 w-4 text-[#2575fc] shrink-0" />
             <span className="truncate">Study Hours</span>
           </div>
           <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
@@ -243,7 +243,7 @@ export function ProgressPage() {
 
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <CheckCircle2 className="h-3.5 w-3.5 text-[#0ea371] shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-[#0ea371] shrink-0" />
             <span className="truncate">Tasks Done</span>
           </div>
           <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
@@ -257,7 +257,7 @@ export function ProgressPage() {
 
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Flame className="h-3.5 w-3.5 text-[#e08209] shrink-0" />
+            <Flame className="h-4 w-4 text-[#e08209] shrink-0" />
             <span className="truncate">Habit Streak</span>
           </div>
           <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
@@ -280,7 +280,7 @@ export function ProgressPage() {
                 onClick={() => navigate("/learn")}
                 className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
               >
-                View Details <ChevronRight className="h-3.5 w-3.5" />
+                View Details <ChevronRight className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-3">
@@ -369,7 +369,7 @@ export function ProgressPage() {
         {(section === "overview" || section === "tasks" || section === "study") && (
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
             <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-              <Target className="h-4 w-4 text-[#0ea371]" /> Goals &amp; Mock History
+              <Target className="h-[18px] w-[18px] text-[#0ea371]" /> Goals &amp; Mock History
             </h3>
             <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
               <div>
@@ -385,7 +385,7 @@ export function ProgressPage() {
                 {data.mock_history.slice(-5).reverse().map((m) => (
                   <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-start gap-2 min-w-0">
-                      <Award className="h-3.5 w-3.5 text-[var(--warning)] shrink-0 mt-0.5" />
+                      <Award className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" />
                       <div className="min-w-0">
                         <div className="font-semibold text-[var(--ink)] truncate">{quizModeLabel(m.mode)}</div>
                         <div className="text-[10.5px] text-[var(--ink-subtle)]">{m.date}</div>
@@ -408,7 +408,7 @@ export function ProgressPage() {
       {section === "overview" && data.insights.length > 0 && (
         <SurfaceCard className="space-y-3 p-4 sm:p-5">
           <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-            <AlertTriangle className="h-4 w-4 text-[var(--warning)]" /> Actionable Insights
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--warning)]" /> Actionable Insights
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {data.insights.map((ins, i) => (

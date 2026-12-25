@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
-  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   ChevronRight,
@@ -17,7 +16,6 @@ import {
   Sparkles,
   Square,
   Target,
-  TrendingUp,
   Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -121,10 +119,6 @@ export function HomePage() {
   const activeElapsed = dash.active_session
     ? Math.max(0, Math.floor((now.getTime() - new Date(dash.active_session.started_at).getTime()) / 1000))
     : 0;
-  const studyPct = Math.min(
-    100,
-    Math.round(((dash.study_today_seconds + activeElapsed) / 60 / Math.max(1, dash.study_target_minutes)) * 100)
-  );
   const habitsDoneCount = dash.habits.filter((h) => h.completed_today).length;
 
   const firstName = dash.user_name.split(" ")[0];
@@ -199,7 +193,7 @@ export function HomePage() {
           className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-4 min-h-[40px] text-[14px] font-bold tabular-nums shrink-0"
           title="Current active streak"
         >
-          <Flame className="h-[17px] w-[17px]" />
+          <Flame className="h-[19px] w-[19px]" />
           <span>{dash.current_streak}d</span>
         </div>
       </div>
@@ -258,7 +252,7 @@ export function HomePage() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-[12px] sm:text-[13px] font-bold text-[var(--ink)]/90 flex items-center gap-1.5 min-w-0">
                     <span className="truncate">Productivity Score</span>
-                    <Info className="h-3.5 w-3.5 text-[var(--ink-subtle)] shrink-0" />
+                    <Info className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
                   </div>
                   <span className="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--card-solid)]/80 border border-[var(--line)] text-[var(--ink-muted)] shrink-0">
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dialAccent }} />
@@ -305,7 +299,7 @@ export function HomePage() {
             to="/routines"
             className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5"
           >
-            View All <ChevronRight className="h-3.5 w-3.5" />
+            View All <ChevronRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -316,8 +310,8 @@ export function HomePage() {
               onClick={() => navigate(to)}
               className="surface-card rounded-[20px] py-3 px-1.5 sm:p-4 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
             >
-              <div className={cn("h-9 w-9 sm:h-10 sm:w-10 rounded-full text-white flex items-center justify-center shadow-sm", iconBg)}>
-                <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              <div className={cn("h-10 w-10 sm:h-11 sm:w-11 rounded-full text-white flex items-center justify-center shadow-sm", iconBg)}>
+                <Icon className="h-5 w-5" strokeWidth={2.2} />
               </div>
               <div className="text-[15px] sm:text-[18px] font-bold tabular-nums text-[var(--ink)] leading-tight">
                 {value}
@@ -328,41 +322,13 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Balanced Compact Grid: Study Progress + Priority Goals & Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        <div className="lg:col-span-6 space-y-3.5">
-          {/* Study Progress Banner */}
-          <button
-            type="button"
-            onClick={() => navigate("/learn")}
-            className="hero-glass-blue w-full rounded-[22px] p-4 flex items-center gap-3.5 text-left cursor-pointer hover:brightness-[1.01] transition"
-          >
-            <div className="h-11 w-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[13px] font-bold text-[var(--ink)]">Study Progress</span>
-                  <span className="text-[16px] font-bold tabular-nums text-[var(--ink)]">{studyPct}%</span>
-                </div>
-                <span className="text-[11.5px] font-semibold text-[#0ea371] inline-flex items-center gap-1 shrink-0">
-                  {studyPct >= 100 ? "Target hit!" : "Keep it up!"} <TrendingUp className="h-3.5 w-3.5" />
-                </span>
-              </div>
-              <div className="h-2 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#6366f1] transition-all"
-                  style={{ width: `${studyPct}%` }}
-                />
-              </div>
-            </div>
-          </button>
-
-          <SurfaceCard className="p-4 space-y-3">
+      {/* Balanced Compact Grid: Priority Goals & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div className="lg:col-span-6">
+          <SurfaceCard className="p-4 space-y-3 h-full">
             <div className="flex items-center justify-between">
               <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5">
-                <BookOpenCheck className="h-4 w-4 text-[var(--warning)]" /> Priority Goals &amp; Revisions
+                <BookOpenCheck className="h-[18px] w-[18px] text-[var(--warning)]" /> Priority Goals &amp; Revisions
               </h3>
               <Link to="/routines?tab=goals" className="text-xs font-semibold text-[var(--accent)] hover:underline">
                 All goals
@@ -385,7 +351,7 @@ export function HomePage() {
                   <div key={g.id} className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[var(--ink)] flex items-center gap-1.5 truncate">
-                        <Target className="h-3.5 w-3.5 text-[var(--accent)] shrink-0" />
+                        <Target className="h-4 w-4 text-[var(--accent)] shrink-0" />
                         <span className="truncate">{g.title}</span>
                       </span>
                       <span className="text-[11px] font-bold tabular-nums text-[var(--ink-muted)] shrink-0">
@@ -409,7 +375,7 @@ export function HomePage() {
         </div>
 
         <div className="lg:col-span-6">
-          <SurfaceCard className="p-4 space-y-3">
+          <SurfaceCard className="p-4 space-y-3 h-full">
             <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)]">Quick Actions</h3>
             <div className="grid grid-cols-3 gap-2">
               {quickActions.map(({ label, icon: Icon, color, bg, active, onClick }) => (
@@ -424,8 +390,8 @@ export function HomePage() {
                       : "surface-inset text-[var(--ink)] hover:bg-[var(--card-hover)]"
                   )}
                 >
-                  <span className={cn("h-8 w-8 rounded-full flex items-center justify-center", bg)}>
-                    <Icon className={cn("h-4 w-4", color)} />
+                  <span className={cn("h-9 w-9 rounded-full flex items-center justify-center", bg)}>
+                    <Icon className={cn("h-[18px] w-[18px]", color)} />
                   </span>
                   <span className="truncate max-w-full">{label}</span>
                 </button>
@@ -440,7 +406,7 @@ export function HomePage() {
         <SurfaceCard className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-[14px] font-semibold flex items-center gap-1.5">
-              <Bell className="h-4 w-4 text-[var(--warning)]" /> Upcoming Reminders
+              <Bell className="h-[18px] w-[18px] text-[var(--warning)]" /> Upcoming Reminders
             </h3>
             <Link to="/routines?tab=reminders" className="text-xs font-semibold text-[var(--accent)] hover:underline">
               Manage

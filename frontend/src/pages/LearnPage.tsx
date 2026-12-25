@@ -359,7 +359,7 @@ export function LearnPage() {
           <div className="flex items-center justify-between gap-2 px-0.5">
             <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">Subjects</h3>
             <Button size="sm" variant="soft" onClick={() => setNewSubjOpen(true)} className="shrink-0">
-              <Plus className="h-3.5 w-3.5" /> Add Subject
+              <Plus className="h-4 w-4" /> Add Subject
             </Button>
           </div>
 
@@ -485,11 +485,11 @@ export function LearnPage() {
         <div className="space-y-3">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
+              <Search className="h-[18px] w-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
               <Input className="pl-9" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
             </div>
             <Button onClick={() => { setEditNote(null); setNTitle(""); setNContent(""); setNTags(""); setNSubj(""); setNoteOpen(true); }}>
-              <Plus className="h-4 w-4" /> Note
+              <Plus className="h-[18px] w-[18px]" /> Note
             </Button>
           </div>
           {notesQ.isLoading ? (
@@ -499,7 +499,7 @@ export function LearnPage() {
               icon={<FileText className="h-6 w-6" />}
               title="No study notes yet"
               description="Capture formulas, vocabulary, and revision summaries tied to subjects."
-              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-4 w-4" /> Add Note</Button>}
+              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Note</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -508,7 +508,7 @@ export function LearnPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[var(--ink)]">{n.title}</h3>
                     <button type="button" onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="cursor-pointer">
-                      <Pin className={cn("h-4 w-4", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
+                      <Pin className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
                     </button>
                   </div>
                   <p className="text-xs text-[var(--ink-muted)] whitespace-pre-wrap line-clamp-4">{n.content}</p>
@@ -522,14 +522,14 @@ export function LearnPage() {
                   </div>
                   <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
                     <Button size="sm" variant="soft" onClick={() => summarizeNote.mutate(n.id)} disabled={summarizeNote.isPending}>
-                      <Sparkles className="h-3.5 w-3.5" /> Summarize
+                      <Sparkles className="h-4 w-4" /> Summarize
                     </Button>
                     <div className="flex gap-1">
                       <Button size="sm" variant="ghost" onClick={() => { setEditNote(n); setNTitle(n.title); setNContent(n.content); setNTags(n.tags.join(", ")); setNSubj(n.subject_id || ""); setNoteOpen(true); }}>
                         Edit
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delNote.mutate(n.id)} aria-label="Delete note">
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                       </Button>
                     </div>
                   </div>
@@ -557,7 +557,7 @@ export function LearnPage() {
                 </p>
               </div>
               <Button size="lg" onClick={() => startQuiz.mutate("mock_100")} disabled={startQuiz.isPending} className="shrink-0">
-                <Trophy className="h-4 w-4" /> Start Full Mock
+                <Trophy className="h-[18px] w-[18px]" /> Start Full Mock
               </Button>
             </div>
           </SurfaceCard>
@@ -669,7 +669,7 @@ export function LearnPage() {
                 placeholder="Add a topic or formula to revise (e.g., Articles 12–35)"
               />
               <Button type="submit" disabled={addRevision.isPending}>
-                <Plus className="h-4 w-4" /> Add
+                <Plus className="h-[18px] w-[18px]" /> Add
               </Button>
             </form>
           </SurfaceCard>
@@ -701,11 +701,11 @@ export function LearnPage() {
                   <div className="flex items-center gap-1.5 shrink-0">
                     {r.status === "pending" && (
                       <Button size="sm" variant="soft" onClick={() => completeRevision.mutate(r.id)}>
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Mark Reviewed
+                        <CheckCircle2 className="h-4 w-4" /> Mark Reviewed
                       </Button>
                     )}
                     <Button size="icon" variant="ghost" onClick={() => deleteRevision.mutate(r.id)} aria-label="Delete revision">
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                     </Button>
                   </div>
                 </SurfaceCard>
@@ -755,11 +755,11 @@ export function LearnPage() {
             <div>
               {activeSession ? (
                 <Button size="lg" variant="danger" onClick={() => stopTimer.mutate(activeSession.id)} disabled={stopTimer.isPending}>
-                  <Square className="h-4 w-4" /> Stop & Save Session
+                  <Square className="h-[18px] w-[18px]" /> Stop & Save Session
                 </Button>
               ) : (
                 <Button size="lg" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
-                  <Play className="h-4 w-4" /> Start Focus Session
+                  <Play className="h-[18px] w-[18px]" /> Start Focus Session
                 </Button>
               )}
             </div>
@@ -779,7 +779,7 @@ export function LearnPage() {
                       <div key={s.id} className="py-2.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-2">
-                            <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
+                            <Clock className="h-4 w-4 text-[var(--accent)]" />
                             <span className="capitalize">{s.session_type}</span>
                             {subj && <Badge tone="neutral">{subj.short_name}</Badge>}
                           </div>
@@ -789,7 +789,7 @@ export function LearnPage() {
                           </div>
                         </div>
                         <Button size="icon" variant="ghost" onClick={() => delSession.mutate(s.id)} aria-label="Delete session">
-                          <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                          <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
                         </Button>
                       </div>
                     );

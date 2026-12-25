@@ -28,7 +28,7 @@ import './PromptBar.css';
 const ARROW_UP = [12, 4, 19, 11, 12.35, 4.35, 12.35, 20, 11.65, 20, 11.65, 4.35, 5, 11];
 const SQUARE = [12, 6, 18, 6, 18, 12, 18, 18, 6, 18, 6, 12, 6, 6];
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
-const LINE = 22;
+const LINE = 23;
 const LIGHT_DURATION = 340;
 
 export interface PromptBarSource {
@@ -51,6 +51,12 @@ export interface PromptBarModel {
   tag?: string;
 }
 
+export interface PromptBarAttachment {
+  id: string;
+  name: string;
+  sizeLabel?: string;
+}
+
 export interface PromptBarProps {
   placeholder?: string;
   sources?: PromptBarSource[];
@@ -66,9 +72,14 @@ export interface PromptBarProps {
     meta: { attachments: string[]; model?: PromptBarModel; effort: string }
   ) => void;
   onStop?: () => void;
-  onAttach?: () => string | string[] | Promise<string | string[]>;
+  onAttach?: () => void | string | string[] | Promise<string | string[] | void>;
+  attachedFiles?: PromptBarAttachment[];
+  onRemoveAttachment?: (id: string) => void;
   onDictate?: () => string | Promise<string>;
+  listening?: boolean;
+  onToggleDictate?: () => void;
   externalDraft?: { text: string; id: number } | null;
+  appendDraft?: { text: string; id: number } | null;
   background?: string;
   color?: string;
   menuBackground?: string;
@@ -240,8 +251,13 @@ export default function PromptBar({
   onSend,
   onStop,
   onAttach,
+  attachedFiles,
+  onRemoveAttachment,
   onDictate,
+  listening: controlledListening,
+  onToggleDictate,
   externalDraft = null,
+  appendDraft = null,
   background = '#19191b',
   color = '#fafafa',
   menuBackground = '#19191b',
@@ -249,7 +265,7 @@ export default function PromptBar({
   sparkBoost = 1,
   width = '100%',
   radius = 24,
-  maxRows = 5,
+  maxRows = 6,
   morphDuration = 240,
   squash = 0.12,
   tilt = 8,
@@ -270,9 +286,10 @@ export default function PromptBar({
     onStop?: PromptBarProps['onStop'];
     onAttach?: PromptBarProps['onAttach'];
     onDictate?: PromptBarProps['onDictate'];
+    onToggleDictate?: PromptBarProps['onToggleDictate'];
     onEffortChange?: PromptBarProps['onEffortChange'];
   }>({});
-  latest.current = { onSend, onStop, onAttach, onDictate, onEffortChange };
+  latest.current = { onSend, onStop, onAttach, onDictate, onToggleDictate, onEffortChange };
 
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState<string[]>([]);
@@ -286,8 +303,9 @@ export default function PromptBar({
   });
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState(0);
-  const [listening, setListening] = useState(false);
+  const [internalListening, setInternalListening] = useState(false);
   const [pressed, setPressed] = useState(false);
+  const listening = controlledListening ?? internalListening;
 
   // Sync quick prompt selections from parent cleanly
   useEffect(() => {
@@ -299,6 +317,14 @@ export default function PromptBar({
     setEffortOpen(false);
     inputRef.current?.focus({ preventScroll: true });
   }, [externalDraft?.id]);
+
+  // Append dictated transcript without overwriting existing text
+  useEffect(() => {
+    if (!appendDraft?.text) return;
+    setDraft(d => (d.trim() ? `${d.trimEnd()} ${appendDraft.text}` : appendDraft.text));
+    setDismissed(true);
+    inputRef.current?.focus({ preventScroll: true });
+  }, [appendDraft?.id]);
 
   // Keep selected model synced when defaultModel changes initially
   useEffect(() => {
@@ -319,7 +345,8 @@ export default function PromptBar({
     return [];
   }, [open, query, sources, commands, models]);
   const cursor = Math.min(active, Math.max(0, list.length - 1));
-  const canSend = draft.trim().length > 0 || attachments.length > 0;
+  const totalAttachments = (attachedFiles?.length ?? 0) + attachments.length;
+  const canSend = draft.trim().length > 0 || totalAttachments > 0;
   const armed = busy || canSend;
   const effortIndex = Math.min(selection, Math.max(0, efforts.length - 1));
   const level = efforts[effortIndex] ?? '';
@@ -531,11 +558,19 @@ export default function PromptBar({
     }
     const head = token ? draft.slice(0, token.start) : draft;
     if ('attach' in row && row.attach) {
-      setDraft(head);
-      Promise.resolve(latest.current.onAttach?.()).then(files => {
-        if (!files) return;
-        setAttachments(a => [...a, ...(Array.isArray(files) ? files : [files])]);
-      });
+      // Preserve existing typed prompt text and invoke file picker synchronously for mobile browser support
+      const result = latest.current.onAttach?.();
+      if (result && typeof (result as Promise<unknown>).then === 'function') {
+        (result as Promise<string | string[] | void>).then(files => {
+          if (!files) return;
+          setAttachments(a => [...a, ...(Array.isArray(files) ? files : [files])]);
+        });
+      } else if (typeof result === 'string' || Array.isArray(result)) {
+        setAttachments(a => [...a, ...(Array.isArray(result) ? result : [result])]);
+      }
+      setPlusOpen(false);
+      setDismissed(true);
+      return;
     } else if (open === 'at') {
       setDraft(`${head}@${row.name} `);
     } else {
@@ -548,7 +583,11 @@ export default function PromptBar({
 
   const send = () => {
     if (!canSend || busy) return;
-    latest.current.onSend?.(draft.trim(), { attachments, model, effort: level });
+    latest.current.onSend?.(draft.trim(), {
+      attachments: [...(attachedFiles?.map(f => f.name) ?? []), ...attachments],
+      model,
+      effort: level,
+    });
     setDraft('');
     setAttachments([]);
     setDismissed(false);
@@ -559,22 +598,26 @@ export default function PromptBar({
   const toggleListen = () => {
     closeMenus();
     setDismissed(true);
+    if (latest.current.onToggleDictate) {
+      latest.current.onToggleDictate();
+      return;
+    }
     if (listening) {
       dictation.current += 1;
-      setListening(false);
+      setInternalListening(false);
       return;
     }
     const seq = ++dictation.current;
-    setListening(true);
+    setInternalListening(true);
     Promise.resolve(latest.current.onDictate?.()).then(
       text => {
         if (seq !== dictation.current) return;
-        setListening(false);
+        setInternalListening(false);
         if (text) setDraft(d => (d.trim() ? `${d.trimEnd()} ${text}` : text));
         focusInput();
       },
       () => {
-        if (seq === dictation.current) setListening(false);
+        if (seq === dictation.current) setInternalListening(false);
       }
     );
   };
@@ -719,7 +762,7 @@ export default function PromptBar({
                 >
                   {open === 'at' && 'icon' in row ? (
                     <span className="prompt-bar__row-icon">
-                      {renderIcon((row as PromptBarSource).icon, 15)}
+                      {renderIcon((row as PromptBarSource).icon, 18)}
                     </span>
                   ) : null}
                   <span className="prompt-bar__row-name">{row.name}</span>
@@ -730,7 +773,7 @@ export default function PromptBar({
                     <>
                       {'tag' in row && row.tag ? <span className="prompt-bar__row-tag">{row.tag}</span> : null}
                       <span className="prompt-bar__row-check" data-on={row.key === model?.key ? '' : undefined}>
-                        <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.5} />
+                        <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.5} />
                       </span>
                     </>
                   ) : null}
@@ -760,11 +803,31 @@ export default function PromptBar({
           data-on={maxed ? '' : undefined}
           aria-hidden="true"
         />
-        {attachments.length > 0 ? (
+        {(attachedFiles?.length ?? 0) > 0 || attachments.length > 0 ? (
           <div className="prompt-bar__chips">
+            {attachedFiles?.map(file => (
+              <span key={file.id} className="prompt-bar__chip">
+                <HugeiconsIcon icon={File02Icon} size={14} strokeWidth={2} />
+                <span className="prompt-bar__chip-name">
+                  {file.name}
+                  {file.sizeLabel ? ` · ${file.sizeLabel}` : ''}
+                </span>
+                <button
+                  type="button"
+                  className="prompt-bar__chip-x"
+                  aria-label={`Remove ${file.name}`}
+                  onClick={() => {
+                    onRemoveAttachment?.(file.id);
+                    focusInput();
+                  }}
+                >
+                  <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.5} />
+                </button>
+              </span>
+            ))}
             {attachments.map((file, i) => (
               <span key={`${file}-${i}`} className="prompt-bar__chip">
-                <HugeiconsIcon icon={File02Icon} size={12} strokeWidth={2} />
+                <HugeiconsIcon icon={File02Icon} size={14} strokeWidth={2} />
                 <span className="prompt-bar__chip-name">{file}</span>
                 <button
                   type="button"
@@ -775,7 +838,7 @@ export default function PromptBar({
                     focusInput();
                   }}
                 >
-                  <HugeiconsIcon icon={Cancel01Icon} size={10} strokeWidth={2.5} />
+                  <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.5} />
                 </button>
               </span>
             ))}
@@ -787,7 +850,7 @@ export default function PromptBar({
           className="prompt-bar__input"
           rows={1}
           value={draft}
-          placeholder={listening ? 'Listening…' : placeholder}
+          placeholder={listening ? 'Listening… speak now' : placeholder}
           aria-label="Prompt"
           aria-autocomplete="list"
           aria-controls={open ? menuId : undefined}
@@ -806,7 +869,7 @@ export default function PromptBar({
           <button
             type="button"
             className="prompt-bar__tool"
-            aria-label="Add context sources"
+            aria-label="Attach files and context sources"
             aria-haspopup="listbox"
             aria-expanded={plusOpen}
             data-on={plusOpen ? '' : undefined}
@@ -820,7 +883,7 @@ export default function PromptBar({
               focusInput();
             }}
           >
-            <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
+            <HugeiconsIcon icon={PlusSignIcon} size={22} strokeWidth={2} />
           </button>
           {models.length > 0 && model ? (
             <button
@@ -843,7 +906,7 @@ export default function PromptBar({
               }}
             >
               <span>{model.name}</span>
-              <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
+              <HugeiconsIcon icon={ArrowDown01Icon} size={15} strokeWidth={2} />
             </button>
           ) : null}
           {efforts.length > 0 ? (
@@ -869,11 +932,12 @@ export default function PromptBar({
             </button>
           ) : null}
           <span className="prompt-bar__spacer" />
-          {onDictate ? (
+          {onDictate || onToggleDictate ? (
             <button
               type="button"
               className="prompt-bar__tool"
-              aria-label={listening ? 'Stop dictation' : 'Dictate'}
+              aria-label={listening ? 'Stop voice input' : 'Voice input'}
+              title={listening ? 'Stop voice input' : 'Voice input'}
               aria-pressed={listening}
               data-on={listening ? '' : undefined}
               onMouseDown={e => e.preventDefault()}
@@ -886,7 +950,7 @@ export default function PromptBar({
                   <i />
                 </span>
               ) : (
-                <HugeiconsIcon icon={Mic01Icon} size={19} strokeWidth={2} />
+                <HugeiconsIcon icon={Mic01Icon} size={21} strokeWidth={2} />
               )}
             </button>
           ) : null}
