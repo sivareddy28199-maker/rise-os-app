@@ -108,7 +108,7 @@ export function AppShell() {
       {/* Mobile Floating Liquid Glass Bottom Dock */}
       <nav
         aria-label="Bottom navigation"
-        className="lg:hidden fixed left-2 right-2 sm:left-3 sm:right-3 dock-bottom z-30 glass-dock rounded-[26px] px-1.5 py-1.5"
+        className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-[26px] px-1.5 py-1.5"
       >
         <div className="grid grid-cols-6 gap-0.5">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
