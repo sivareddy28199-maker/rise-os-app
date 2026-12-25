@@ -283,7 +283,7 @@ export function RoutinesPage() {
       {/* Reference Header + Circular Blue FAB */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             Routines
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Plan • Track • Achieve</p>
@@ -326,7 +326,7 @@ export function RoutinesPage() {
                   color="#ffffff"
                   trackColor="rgba(255,255,255,0.28)"
                 >
-                  <span className="text-[19px] font-extrabold tabular-nums text-white leading-none">
+                  <span className="text-[19px] font-bold tabular-nums text-white leading-none">
                     {progressPct}%
                   </span>
                 </ProgressRing>
@@ -448,7 +448,7 @@ export function RoutinesPage() {
           {primaryHabit && (
             <SurfaceCard className="p-4 sm:p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-bold text-[var(--ink)]">Habit Tracker</h3>
+                <h3 className="text-[14px] font-semibold text-[var(--ink)]">Habit Tracker</h3>
                 <button
                   type="button"
                   onClick={() => switchTab("habits")}
@@ -457,7 +457,7 @@ export function RoutinesPage() {
                   View All ›
                 </button>
               </div>
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--ink)]">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
                 <Flame className="h-4 w-4 text-[var(--warning)]" />
                 <span>{primaryHabit.current_streak} Day Streak</span>
                 <span className="text-xs font-medium text-[var(--ink-muted)] truncate">• {primaryHabit.name}</span>
@@ -518,7 +518,7 @@ export function RoutinesPage() {
                 <SurfaceCard key={r.id} className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[var(--ink)]">{r.title}</h3>
+                      <h3 className="text-sm font-semibold text-[var(--ink)]">{r.title}</h3>
                       <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] mt-0.5">
                         <span className="capitalize">{r.frequency}</span>
                         <span>• {r.time_of_day}</span>
@@ -614,9 +614,9 @@ export function RoutinesPage() {
                         <Check className="h-5 w-5" />
                       </button>
                       <div className="min-w-0">
-                        <div className="text-sm font-bold text-[var(--ink)] truncate">{h.name}</div>
-                        <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)]">
-                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--warning)]">
+                        <div className="text-sm font-semibold text-[var(--ink)] truncate">{h.name}</div>
+                        <div className="flex items-center gap-2 text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-medium text-[var(--warning)]">
                             <Flame className="h-3 w-3" /> {h.current_streak} {h.streak_unit}
                           </span>
                           <span>Best: {h.longest_streak} {h.streak_unit}</span>
@@ -687,14 +687,14 @@ export function RoutinesPage() {
                 <SurfaceCard key={g.id} className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="text-sm font-bold text-[var(--ink)]">{g.title}</h3>
+                      <h3 className="text-sm font-semibold text-[var(--ink)]">{g.title}</h3>
                       <div className="flex items-center gap-1.5 mt-1">
                         <Badge tone={g.status === "completed" ? "success" : "accent"}>{g.status}</Badge>
                         <Badge tone="neutral">{g.horizon === "short_term" ? "Short-term" : "Long-term"}</Badge>
                         {g.deadline && <span className="text-[11px] text-[var(--ink-muted)]">Due {formatShortDate(g.deadline)}</span>}
                       </div>
                     </div>
-                    <span className="text-sm font-extrabold tabular-nums text-[var(--accent)]">{g.progress_pct}%</span>
+                    <span className="text-sm font-bold tabular-nums text-[var(--accent)]">{g.progress_pct}%</span>
                   </div>
                   <div className="space-y-1">
                     <div className="h-2 rounded-full bg-[var(--line)] overflow-hidden">

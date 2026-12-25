@@ -69,9 +69,9 @@ export function Button({
       "bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/20 hover:opacity-90 active:scale-[0.98]",
   };
   const sizes: Record<ButtonSize, string> = {
-    sm: "min-h-[36px] px-3 text-xs font-semibold rounded-full gap-1.5",
-    md: "min-h-[40px] px-4 text-sm font-semibold rounded-full gap-1.5",
-    lg: "min-h-[46px] px-5 text-sm font-semibold rounded-full gap-2",
+    sm: "min-h-[36px] px-3 text-[12.5px] font-medium tracking-[-0.005em] rounded-full gap-1.5",
+    md: "min-h-[40px] px-4 text-[14px] font-medium tracking-[-0.008em] rounded-full gap-1.5",
+    lg: "min-h-[46px] px-5 text-[14.5px] font-medium tracking-[-0.008em] rounded-full gap-2",
     icon: "min-h-[38px] min-w-[38px] p-2 rounded-full justify-center",
   };
   return (
@@ -103,16 +103,16 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="text-xs font-semibold text-[var(--ink-muted)] tracking-[0.01em]">{label}</span>
+      <span className="text-[12.5px] font-medium text-[var(--ink-muted)] leading-snug">{label}</span>
       {children}
-      {error && <span className="block text-xs text-[var(--danger)]">{error}</span>}
-      {hint && !error && <span className="block text-[11px] text-[var(--ink-subtle)]">{hint}</span>}
+      {error && <span className="block text-xs font-normal text-[var(--danger)] leading-relaxed">{error}</span>}
+      {hint && !error && <span className="block text-[11.5px] font-normal text-[var(--ink-subtle)] leading-relaxed">{hint}</span>}
     </label>
   );
 }
 
 const inputBase =
-  "w-full min-h-[42px] rounded-2xl border border-[var(--line-strong)] bg-[var(--card-solid)]/90 px-3.5 py-2 text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition";
+  "w-full min-h-[42px] rounded-2xl border border-[var(--line-strong)] bg-[var(--card-solid)]/90 px-3.5 py-2 text-[14.5px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -123,7 +123,7 @@ Input.displayName = "Input";
 
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(
   ({ className, ...props }, ref) => (
-    <textarea ref={ref} {...props} className={cn(inputBase, "min-h-[96px] py-2.5 resize-y", className)} />
+    <textarea ref={ref} {...props} className={cn(inputBase, "min-h-[96px] py-2.5 resize-y leading-relaxed", className)} />
   )
 );
 Textarea.displayName = "Textarea";
@@ -158,7 +158,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium leading-snug tabular-nums whitespace-nowrap",
         map[tone],
         className
       )}
@@ -224,7 +224,7 @@ export function SegmentedTabs<T extends string>({
               aria-selected={active}
               onClick={() => onChange(item.value)}
               className={cn(
-                "relative inline-flex items-center justify-center gap-1.5 min-h-[36px] px-4 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer flex-shrink-0",
+                "relative inline-flex items-center justify-center gap-1.5 min-h-[36px] px-4 rounded-full text-[12.5px] sm:text-[13px] font-medium tracking-[-0.005em] whitespace-nowrap transition-all cursor-pointer flex-shrink-0",
                 fullWidth && "flex-1",
                 active
                   ? "btn-rise-gradient text-white"
@@ -235,7 +235,7 @@ export function SegmentedTabs<T extends string>({
               {item.badge !== undefined && item.badge > 0 && (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 text-[10px] font-bold",
+                    "rounded-full px-1.5 text-[10.5px] font-semibold tabular-nums",
                     active ? "bg-white/25 text-white" : "bg-[var(--accent-soft)] text-[var(--accent)]"
                   )}
                 >
@@ -301,8 +301,8 @@ export function ModalSheet({
         <div className="sm:hidden w-10 h-1 rounded-full bg-[var(--line-strong)] mx-auto mt-2.5" />
         <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] px-5 py-3.5">
           <div>
-            <h2 className="text-[15.5px] font-bold tracking-[-0.01em] text-[var(--ink)]">{title}</h2>
-            {subtitle && <p className="text-xs text-[var(--ink-muted)] mt-0.5">{subtitle}</p>}
+            <h2 className="text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ink)]">{title}</h2>
+            {subtitle && <p className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5 leading-relaxed">{subtitle}</p>}
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close modal">
             <X className="h-4 w-4" />
@@ -396,8 +396,8 @@ export function EmptyState({
         {icon}
       </div>
       <div className="space-y-1 max-w-sm">
-        <h3 className="text-sm font-bold text-[var(--ink)]">{title}</h3>
-        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{description}</p>
+        <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{title}</h3>
+        <p className="text-[13px] font-normal text-[var(--ink-muted)] leading-relaxed">{description}</p>
       </div>
       {action && <div className="mt-1.5">{action}</div>}
     </div>

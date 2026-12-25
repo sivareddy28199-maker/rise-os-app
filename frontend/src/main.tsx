@@ -5,6 +5,7 @@ import { Toaster } from "sonner";
 import { App } from "@/App";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider } from "@/lib/theme";
+import "@fontsource-variable/inter";
 import "@/index.css";
 
 const queryClient = new QueryClient({

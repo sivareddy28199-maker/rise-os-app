@@ -68,7 +68,7 @@ export function AuthPage() {
             </svg>
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--ink)]">RISE OS</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">RISE OS</h1>
             <p className="text-sm text-[var(--ink-muted)] mt-1">
               One app. One system. Complete control over personal growth.
             </p>

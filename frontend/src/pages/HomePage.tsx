@@ -186,7 +186,7 @@ export function HomePage() {
       {/* Greeting Header directly on the luminous glass backdrop */}
       <div className="flex items-start justify-between gap-3 px-0.5">
         <div className="space-y-0.5 min-w-0">
-          <h2 className="text-[24px] sm:text-[28px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             {greetingForHour(now.getHours())}, {firstName}!
           </h2>
           <p className="text-[13.5px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-1.5">
@@ -300,7 +300,7 @@ export function HomePage() {
       {/* Today's Overview — 4 Soft Frosted Glass Mini-Tiles (Reference layout!) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">Today&apos;s Overview</h3>
+          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">Today&apos;s Overview</h3>
           <Link
             to="/routines"
             className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5"
@@ -319,7 +319,7 @@ export function HomePage() {
               <div className={cn("h-9 w-9 sm:h-10 sm:w-10 rounded-full text-white flex items-center justify-center shadow-sm", iconBg)}>
                 <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
               </div>
-              <div className="text-[15px] sm:text-[18px] font-extrabold tabular-nums text-[var(--ink)] leading-tight">
+              <div className="text-[15px] sm:text-[18px] font-bold tabular-nums text-[var(--ink)] leading-tight">
                 {value}
               </div>
               <div className="text-[11px] font-medium text-[var(--ink-muted)] leading-none">{label}</div>
@@ -344,7 +344,7 @@ export function HomePage() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-baseline gap-2">
                   <span className="text-[13px] font-bold text-[var(--ink)]">Study Progress</span>
-                  <span className="text-[16px] font-extrabold tabular-nums text-[var(--ink)]">{studyPct}%</span>
+                  <span className="text-[16px] font-bold tabular-nums text-[var(--ink)]">{studyPct}%</span>
                 </div>
                 <span className="text-[11.5px] font-semibold text-[#0ea371] inline-flex items-center gap-1 shrink-0">
                   {studyPct >= 100 ? "Target hit!" : "Keep it up!"} <TrendingUp className="h-3.5 w-3.5" />
@@ -361,7 +361,7 @@ export function HomePage() {
 
           <SurfaceCard className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5">
+              <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5">
                 <BookOpenCheck className="h-4 w-4 text-[var(--warning)]" /> Priority Goals &amp; Revisions
               </h3>
               <Link to="/routines?tab=goals" className="text-xs font-semibold text-[var(--accent)] hover:underline">
@@ -410,7 +410,7 @@ export function HomePage() {
 
         <div className="lg:col-span-6">
           <SurfaceCard className="p-4 space-y-3">
-            <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)]">Quick Actions</h3>
+            <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)]">Quick Actions</h3>
             <div className="grid grid-cols-3 gap-2">
               {quickActions.map(({ label, icon: Icon, color, bg, active, onClick }) => (
                 <button
@@ -439,7 +439,7 @@ export function HomePage() {
       {dash.reminders.length > 0 && (
         <SurfaceCard className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-bold flex items-center gap-1.5">
+            <h3 className="text-[14px] font-semibold flex items-center gap-1.5">
               <Bell className="h-4 w-4 text-[var(--warning)]" /> Upcoming Reminders
             </h3>
             <Link to="/routines?tab=reminders" className="text-xs font-semibold text-[var(--accent)] hover:underline">

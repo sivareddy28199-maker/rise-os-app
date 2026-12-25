@@ -167,7 +167,7 @@ export function QuizPage() {
         <div className="flex items-center gap-2 shrink-0">
           <div
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-3 min-h-[38px] text-xs font-extrabold tabular-nums",
+              "inline-flex items-center gap-1.5 rounded-xl px-3 min-h-[38px] text-xs font-bold tabular-nums",
               timeLeft !== null && timeLeft < 300
                 ? "bg-[var(--danger-soft)] text-[var(--danger)]"
                 : "bg-[var(--accent-soft)] text-[var(--accent)]"
@@ -320,15 +320,15 @@ export function QuizPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5 text-center">
             <div className="rounded-xl bg-[var(--success-soft)] p-3">
-              <div className="text-lg font-extrabold text-[var(--success)] tabular-nums">{answeredCount}</div>
+              <div className="text-lg font-bold text-[var(--success)] tabular-nums">{answeredCount}</div>
               <div className="text-[11px]">Answered</div>
             </div>
             <div className="rounded-xl bg-[var(--warning-soft)] p-3">
-              <div className="text-lg font-extrabold text-[var(--warning)] tabular-nums">{marked.length}</div>
+              <div className="text-lg font-bold text-[var(--warning)] tabular-nums">{marked.length}</div>
               <div className="text-[11px]">Marked</div>
             </div>
             <div className="rounded-xl bg-[var(--line)] p-3">
-              <div className="text-lg font-extrabold text-[var(--ink-muted)] tabular-nums">{questions.length - answeredCount}</div>
+              <div className="text-lg font-bold text-[var(--ink-muted)] tabular-nums">{questions.length - answeredCount}</div>
               <div className="text-[11px]">Unanswered</div>
             </div>
           </div>

@@ -323,7 +323,7 @@ export function MaxAIPage() {
       {/* Reference Header */}
       <div className="flex items-start justify-between gap-2 px-0.5">
         <div>
-          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             MAX AI
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Your Personal AI Assistant</p>
@@ -418,7 +418,7 @@ export function MaxAIPage() {
               <div className="flex items-center gap-2.5 sm:gap-4 max-w-xl">
                 <MaxRobotMascot className="w-[74px] h-[74px] sm:w-24 sm:h-24 shrink-0 drop-shadow-[0_10px_22px_rgba(59,130,246,0.22)]" />
                 <div className="surface-card rounded-[24px] rounded-bl-lg px-4 py-3 sm:px-5 sm:py-4 flex-1 space-y-0.5">
-                  <div className="text-[16px] sm:text-[18px] font-extrabold text-[var(--ink)]">
+                  <div className="text-[16px] sm:text-[18px] font-bold text-[var(--ink)]">
                     Hello {firstName}!
                   </div>
                   <p className="text-[12.5px] sm:text-[13.5px] text-[var(--ink-muted)] leading-snug">

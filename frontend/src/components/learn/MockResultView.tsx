@@ -20,7 +20,7 @@ export function MockResultView({ attempt }: { attempt: QuizAttempt }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <Badge tone="accent">{quizModeLabel(attempt.mode)}</Badge>
-            <h2 className="text-2xl font-extrabold text-[var(--ink)] tabular-nums">
+            <h2 className="text-2xl font-bold text-[var(--ink)] tabular-nums">
               {attempt.score} / {attempt.max_score} marks
             </h2>
             <p className="text-xs text-[var(--ink-muted)]">
@@ -39,15 +39,15 @@ export function MockResultView({ attempt }: { attempt: QuizAttempt }) {
 
         <div className="grid grid-cols-3 gap-2.5">
           <div className="rounded-xl bg-[var(--success-soft)] p-3 text-center">
-            <div className="text-lg font-extrabold text-[var(--success)] tabular-nums">{attempt.correct_count}</div>
+            <div className="text-lg font-bold text-[var(--success)] tabular-nums">{attempt.correct_count}</div>
             <div className="text-[11px] font-semibold text-[var(--success)]">Correct</div>
           </div>
           <div className="rounded-xl bg-[var(--danger-soft)] p-3 text-center">
-            <div className="text-lg font-extrabold text-[var(--danger)] tabular-nums">{attempt.wrong_count}</div>
+            <div className="text-lg font-bold text-[var(--danger)] tabular-nums">{attempt.wrong_count}</div>
             <div className="text-[11px] font-semibold text-[var(--danger)]">Wrong</div>
           </div>
           <div className="rounded-xl bg-[var(--line)] p-3 text-center">
-            <div className="text-lg font-extrabold text-[var(--ink-muted)] tabular-nums">{attempt.skipped_count}</div>
+            <div className="text-lg font-bold text-[var(--ink-muted)] tabular-nums">{attempt.skipped_count}</div>
             <div className="text-[11px] font-semibold text-[var(--ink-muted)]">Skipped</div>
           </div>
         </div>
@@ -55,7 +55,7 @@ export function MockResultView({ attempt }: { attempt: QuizAttempt }) {
 
       {attempt.section_breakdown && attempt.section_breakdown.length > 0 && (
         <SurfaceCard className="space-y-3">
-          <h3 className="text-sm font-bold text-[var(--ink)]">Section-Wise Breakdown</h3>
+          <h3 className="text-sm font-semibold text-[var(--ink)]">Section-Wise Breakdown</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {attempt.section_breakdown.map((sec) => {
               const sp = sec.max_score ? Math.round((Math.max(0, sec.score) / sec.max_score) * 100) : 0;
@@ -82,7 +82,7 @@ export function MockResultView({ attempt }: { attempt: QuizAttempt }) {
 
       {/* Detailed Answer Review */}
       <SurfaceCard className="space-y-3">
-        <h3 className="text-sm font-bold text-[var(--ink)]">Answer Review & Explanations</h3>
+        <h3 className="text-sm font-semibold text-[var(--ink)]">Answer Review & Explanations</h3>
         <div className="space-y-3">
           {(attempt.questions || []).map((q, idx) => {
             const sel = q.selected_index;

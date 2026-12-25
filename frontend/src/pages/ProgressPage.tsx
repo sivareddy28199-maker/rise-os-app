@@ -153,7 +153,7 @@ export function ProgressPage() {
       {/* Reference Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             Progress
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Track • Analyze • Improve</p>
@@ -231,39 +231,39 @@ export function ProgressPage() {
       {/* 3 Compact Highlight KPI Tiles (Study Hours / Tasks Done / Habit Streak) */}
       <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
             <Clock className="h-3.5 w-3.5 text-[#2575fc] shrink-0" />
             <span className="truncate">Study Hours</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-extrabold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.study_hours}h
           </div>
-          <div className="text-[10.5px] font-medium text-[var(--ink-subtle)] truncate">Logged focus</div>
+          <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">Logged focus</div>
         </SurfaceCard>
 
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
             <CheckCircle2 className="h-3.5 w-3.5 text-[#0ea371] shrink-0" />
             <span className="truncate">Tasks Done</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-extrabold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.tasks_completed}
-            <span className="text-xs font-semibold text-[var(--ink-subtle)]">/{kpis.tasks_total}</span>
+            <span className="text-xs font-medium text-[var(--ink-subtle)]">/{kpis.tasks_total}</span>
           </div>
-          <div className="text-[10.5px] font-medium text-[var(--ink-subtle)] truncate">
+          <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
             {kpis.task_completion_rate}% rate
           </div>
         </SurfaceCard>
 
         <SurfaceCard className="p-3 sm:p-4 space-y-1">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-muted)]">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
             <Flame className="h-3.5 w-3.5 text-[#e08209] shrink-0" />
             <span className="truncate">Habit Streak</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-extrabold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.current_streak}d
           </div>
-          <div className="text-[10.5px] font-medium text-[var(--ink-subtle)] truncate">
+          <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
             Best: {kpis.longest_streak}d
           </div>
         </SurfaceCard>
@@ -274,7 +274,7 @@ export function ProgressPage() {
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="space-y-3.5 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold text-[var(--ink)]">Subject Performance</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Subject Performance</h3>
               <button
                 type="button"
                 onClick={() => navigate("/learn")}
@@ -315,7 +315,7 @@ export function ProgressPage() {
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold text-[var(--ink)]">Daily Study Minutes</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Daily Study Minutes</h3>
               <span className="text-[11px] text-[var(--ink-subtle)]">Focus timer logs</span>
             </div>
             {!hasStudy ? (
@@ -344,7 +344,7 @@ export function ProgressPage() {
         {(section === "overview" || section === "habits") && (
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold text-[var(--ink)]">28-Day Habit Heatmap</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)]">28-Day Habit Heatmap</h3>
               <Badge tone="success">{kpis.habit_consistency_rate}% consistency</Badge>
             </div>
             <div className="grid grid-cols-7 gap-1.5">
@@ -368,7 +368,7 @@ export function ProgressPage() {
 
         {(section === "overview" || section === "tasks" || section === "study") && (
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
-            <h3 className="text-[15px] font-bold flex items-center gap-1.5 text-[var(--ink)]">
+            <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
               <Target className="h-4 w-4 text-[#0ea371]" /> Goals &amp; Mock History
             </h3>
             <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
@@ -407,7 +407,7 @@ export function ProgressPage() {
       {/* Actionable Insights */}
       {section === "overview" && data.insights.length > 0 && (
         <SurfaceCard className="space-y-3 p-4 sm:p-5">
-          <h3 className="text-[15px] font-bold flex items-center gap-1.5 text-[var(--ink)]">
+          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
             <AlertTriangle className="h-4 w-4 text-[var(--warning)]" /> Actionable Insights
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

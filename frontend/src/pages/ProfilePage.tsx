@@ -241,7 +241,7 @@ export function ProfilePage() {
       {/* Reference Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             Profile
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Your Account &amp; Settings</p>
@@ -261,11 +261,11 @@ export function ProfilePage() {
         {/* Left: User Identity Banner + Personal Settings Grouped List + Sign Out */}
         <div className="lg:col-span-7 space-y-4">
           <div className="hero-glass-blue rounded-[26px] p-4 sm:p-5 flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl btn-rise-gradient text-white text-xl font-extrabold flex items-center justify-center shrink-0">
+            <div className="h-16 w-16 rounded-2xl btn-rise-gradient text-white text-xl font-bold flex items-center justify-center shrink-0">
               {user?.avatar_initials || "RO"}
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <h3 className="text-[18px] sm:text-[20px] font-extrabold tracking-[-0.02em] text-[var(--ink)] truncate">
+              <h3 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
                 {user?.name}
               </h3>
               <p className="text-xs font-medium text-[var(--ink-muted)] truncate">{user?.email}</p>
@@ -274,7 +274,7 @@ export function ProfilePage() {
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-[14px] font-bold text-[var(--ink)] px-1">Personal Settings</h3>
+            <h3 className="text-[14px] font-semibold text-[var(--ink)] px-1">Personal Settings</h3>
             <SurfaceCard className="p-0 overflow-hidden">
               <div className="divide-y divide-[var(--line)]">
                 {settingRows.map(({ label, value, icon: Icon, bg, color, onClick }) => (
@@ -314,7 +314,7 @@ export function ProfilePage() {
         <div className="lg:col-span-5 space-y-4">
           <SurfaceCard className="space-y-2.5 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[14px] font-bold flex items-center gap-1.5 text-[var(--ink)]">
+              <h3 className="text-[14px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
                 <Sparkles className="h-4 w-4 text-[var(--accent-purple)]" /> MAX AI Provider
               </h3>
               <Button size="sm" variant="ghost" onClick={() => aiQ.refetch()} className="h-8 px-2.5">
@@ -365,7 +365,7 @@ export function ProfilePage() {
           </SurfaceCard>
 
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
-            <h3 className="text-[14px] font-bold flex items-center gap-1.5 text-[var(--ink)]">
+            <h3 className="text-[14px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
               <ShieldCheck className="h-4 w-4 text-[#0ea371]" /> Data Protection &amp; Account
             </h3>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed">

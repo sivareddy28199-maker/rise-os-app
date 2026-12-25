@@ -190,7 +190,7 @@ export function CurrentAffairsView() {
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm font-bold text-[var(--ink)]">{a.title}</h3>
+                <h3 className="text-sm font-semibold text-[var(--ink)]">{a.title}</h3>
                 <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{a.summary}</p>
               </div>
               <div className="pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-2">

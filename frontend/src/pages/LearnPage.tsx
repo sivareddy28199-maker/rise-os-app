@@ -297,7 +297,7 @@ export function LearnPage() {
       {/* Reference Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
-          <h2 className="text-[24px] sm:text-[26px] font-extrabold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             Learn
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Learn • Practice • Revise</p>
@@ -338,7 +338,7 @@ export function LearnPage() {
             <div className="flex-1 min-w-0 space-y-1.5">
               <div className="text-[12.5px] font-semibold text-[var(--ink-muted)]">Your Learning Progress</div>
               <div className="flex items-baseline gap-2">
-                <span className="text-[22px] font-extrabold tabular-nums text-[var(--ink)] leading-none">
+                <span className="text-[22px] font-bold tabular-nums text-[var(--ink)] leading-none">
                   {learningPct}%
                 </span>
                 <span className="text-xs font-medium text-[var(--ink-subtle)]">
@@ -357,7 +357,7 @@ export function LearnPage() {
 
           {/* Subjects Header */}
           <div className="flex items-center justify-between gap-2 px-0.5">
-            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)]">Subjects</h3>
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">Subjects</h3>
             <Button size="sm" variant="soft" onClick={() => setNewSubjOpen(true)} className="shrink-0">
               <Plus className="h-3.5 w-3.5" /> Add Subject
             </Button>
@@ -378,7 +378,7 @@ export function LearnPage() {
                           <BookOpen className={cn("h-5 w-5", st.color)} />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-[14px] font-bold tracking-[-0.01em] text-[var(--ink)] truncate">{s.name}</h3>
+                          <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] truncate">{s.name}</h3>
                           <p className="text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
                             {subjPct}% • {s.mastered_count}/{s.topic_count} mastered • {s.study_hours}h
                           </p>
@@ -426,7 +426,7 @@ export function LearnPage() {
 
           {/* Quick Access 3-Tile Row (Reference Layout) */}
           <div className="space-y-2.5 pt-1">
-            <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[var(--ink)] px-0.5">Quick Access</h3>
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] px-0.5">Quick Access</h3>
             <div className="grid grid-cols-3 gap-2.5">
               <button
                 type="button"
@@ -470,7 +470,7 @@ export function LearnPage() {
           {/* Keep Learning Banner */}
           <div className="hero-glass-blue rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-4">
             <div className="space-y-0.5">
-              <div className="text-[15px] font-extrabold text-[var(--ink)]">Keep Learning!</div>
+              <div className="text-[15px] font-bold text-[var(--ink)]">Keep Learning!</div>
               <p className="text-xs font-medium text-[var(--ink-muted)]">
                 Your hard work today builds a brighter tomorrow.
               </p>
@@ -506,7 +506,7 @@ export function LearnPage() {
               {filteredNotes.map((n) => (
                 <SurfaceCard key={n.id} className="space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[var(--ink)]">{n.title}</h3>
+                    <h3 className="text-sm font-semibold text-[var(--ink)]">{n.title}</h3>
                     <button type="button" onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="cursor-pointer">
                       <Pin className={cn("h-4 w-4", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
                     </button>
@@ -551,7 +551,7 @@ export function LearnPage() {
                   <Badge tone="accent">SSC CGL Tier-I</Badge>
                   <Badge tone="warning">+2 / −0.5 Marking</Badge>
                 </div>
-                <h3 className="text-lg font-extrabold text-[var(--ink)]">Full Tier-I Mock Test (100 Questions)</h3>
+                <h3 className="text-lg font-semibold text-[var(--ink)]">Full Tier-I Mock Test (100 Questions)</h3>
                 <p className="text-xs text-[var(--ink-muted)] max-w-xl">
                   25 Quant • 25 Reasoning • 25 English • 25 General Awareness • 60 minutes countdown • Max score 200 • Section switcher & full explanation review.
                 </p>
@@ -654,7 +654,7 @@ export function LearnPage() {
       {tab === "revision" && (
         <div className="space-y-4">
           <SurfaceCard className="space-y-3">
-            <h3 className="text-sm font-bold">Spaced-Repetition Revision Queue (1d → 3d → 7d → 14d → 30d)</h3>
+            <h3 className="text-sm font-semibold">Spaced-Repetition Revision Queue (1d → 3d → 7d → 14d → 30d)</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -728,7 +728,7 @@ export function LearnPage() {
               </Button>
             </div>
 
-            <div className="text-5xl sm:text-6xl font-extrabold tabular-nums tracking-tight text-[var(--ink)]">
+            <div className="text-5xl sm:text-6xl font-bold tabular-nums tracking-tight text-[var(--ink)]">
               {activeSession
                 ? formatClock(timerMode === "pomodoro" ? remainingCountdown : elapsed)
                 : formatClock(timerMode === "pomodoro" ? targetMins * 60 : 0)}
@@ -778,12 +778,12 @@ export function LearnPage() {
                     return (
                       <div key={s.id} className="py-2.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-[var(--ink)] flex items-center gap-2">
+                          <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-2">
                             <Clock className="h-3.5 w-3.5 text-[var(--accent)]" />
                             <span className="capitalize">{s.session_type}</span>
                             {subj && <Badge tone="neutral">{subj.short_name}</Badge>}
                           </div>
-                          <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+                          <div className="text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums mt-0.5">
                             {formatShortDate(s.local_date)} • {formatDuration(s.duration_seconds)}
                             {s.notes ? ` • ${s.notes}` : ""}
                           </div>

@@ -58,7 +58,7 @@ export function CalendarScheduleView() {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
       <SurfaceCard className="lg:col-span-3 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[var(--ink)]">{monthLabel}</h3>
+          <h3 className="text-sm font-semibold text-[var(--ink)]">{monthLabel}</h3>
           <div className="flex gap-1">
             <Button size="icon" variant="ghost" onClick={() => shiftMonth(-1)} aria-label="Previous month">
               <ChevronLeft className="h-4 w-4" />
@@ -127,7 +127,7 @@ export function CalendarScheduleView() {
 
       <SurfaceCard className="lg:col-span-2 space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[var(--ink)]">
+          <h3 className="text-sm font-semibold text-[var(--ink)]">
             {formatShortDate(selectedDate)}
           </h3>
           {selectedDate === data?.today && <Badge tone="accent">Today</Badge>}
@@ -170,7 +170,7 @@ export function CalendarScheduleView() {
                 <Target className="h-4 w-4 mt-0.5 text-[var(--success)] shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-[var(--ink)] truncate">{g.title}</div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">Goal deadline • {g.progress_pct}%</div>
+                  <div className="text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">Goal deadline • {g.progress_pct}%</div>
                 </div>
               </div>
             ))}

@@ -48,8 +48,8 @@ export function AppShell() {
         <div className="flex items-center gap-3 px-2 py-2 mb-5">
           <RiseLogoMark size={38} />
           <div className="leading-tight">
-            <div className="text-[16px] font-extrabold tracking-[-0.025em] text-[var(--ink)]">RISE OS</div>
-            <div className="text-[10.5px] font-medium text-[var(--ink-subtle)]">Personal Growth OS</div>
+            <div className="text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">RISE OS</div>
+            <div className="text-[11px] font-normal text-[var(--ink-subtle)]">Personal Growth OS</div>
           </div>
         </div>
 
@@ -61,14 +61,14 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 px-3.5 min-h-[44px] rounded-2xl text-[13.5px] font-semibold transition-all",
+                  "flex items-center gap-3 px-3.5 min-h-[44px] rounded-2xl text-[14px] font-medium tracking-[-0.008em] transition-all",
                   isActive
                     ? "bg-[var(--card-solid)] text-[var(--accent)] shadow-[0_4px_14px_rgba(37,117,252,0.14)] border border-[var(--glass-border)]"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-solid)]/55"
                 )
               }
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+              <Icon className="h-[18px] w-[18px]" strokeWidth={2.0} />
               <span>{label}</span>
             </NavLink>
           ))}
@@ -79,12 +79,12 @@ export function AppShell() {
           onClick={() => navigate("/profile")}
           className="mt-3 pt-3.5 border-t border-[var(--line)] flex items-center gap-2.5 px-2 text-left cursor-pointer hover:opacity-85 transition"
         >
-          <div className="h-9 w-9 rounded-xl btn-rise-gradient text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+          <div className="h-9 w-9 rounded-xl btn-rise-gradient text-white text-xs font-semibold flex items-center justify-center shrink-0">
             {user?.avatar_initials || "RO"}
           </div>
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-xs font-bold truncate text-[var(--ink)]">{user?.name}</div>
-            <div className="text-[10px] text-[var(--ink-subtle)] truncate">{user?.email}</div>
+          <div className="min-w-0 flex-1 leading-snug">
+            <div className="text-[13px] font-semibold truncate text-[var(--ink)]">{user?.name}</div>
+            <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{user?.email}</div>
           </div>
         </button>
       </aside>
@@ -118,15 +118,15 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-[20px] text-[10px] font-semibold transition-all select-none",
+                  "flex flex-col items-center justify-center gap-0.5 min-h-[48px] rounded-[20px] text-[10.5px] font-medium transition-all select-none",
                   isActive
                     ? "bg-[var(--accent-soft)] text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
                     : "text-[var(--ink-muted)] active:scale-95"
                 )
               }
             >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={2.15} />
-              <span className="leading-none tracking-[-0.01em] truncate max-w-full px-0.5">{label}</span>
+              <Icon className="h-[18px] w-[18px]" strokeWidth={2.0} />
+              <span className="leading-tight tracking-[-0.005em] truncate max-w-full px-0.5">{label}</span>
             </NavLink>
           ))}
         </div>
