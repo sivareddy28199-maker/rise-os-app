@@ -2,19 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Bell,
-  ChevronDown,
   ChevronRight,
-  Database,
-  Download,
+  Flame,
   Lock,
   LogOut,
   Palette,
-  RefreshCw,
   RotateCcw,
-  Settings,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
   Target,
   Trash2,
   UserPen,
@@ -31,14 +25,12 @@ import {
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { usePWAInstall } from "@/lib/pwa";
 import { useTheme, type GlassMode, type ThemeMode } from "@/lib/theme";
-import type { AIStatus, ProfilePayload } from "@/types/api";
+import type { DashboardPayload, ProfilePayload } from "@/types/api";
 
 export function ProfilePage() {
   const { user, targets, applyProfile, logout } = useAuth();
   const { setTheme, setGlassMode } = useTheme();
-  const { canInstall, isInstalled, promptInstall } = usePWAInstall();
 
   const [name, setName] = useState(user?.name || "");
   const [bio, setBio] = useState(user?.bio || "");
@@ -56,11 +48,12 @@ export function ProfilePage() {
     typeof Notification !== "undefined" ? Notification.permission : "unsupported"
   );
 
-  // Settings modal sheets
+  // Settings screens (modal sheets)
   const [editOpen, setEditOpen] = useState(false);
   const [targetsOpen, setTargetsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [securityOpen, setSecurityOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [curPw, setCurPw] = useState("");
   const [newPw, setNewPw] = useState("");
@@ -88,9 +81,11 @@ export function ProfilePage() {
     }
   }, [user, targets]);
 
-  const aiQ = useQuery({
-    queryKey: ["ai-status"],
-    queryFn: () => api.get<AIStatus>("/api/ai/status"),
+  const dashQ = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<DashboardPayload>("/api/dashboard"),
+    enabled: Boolean(user),
+    staleTime: 30_000,
   });
 
   const saveProfile = useMutation({
@@ -137,6 +132,7 @@ export function ProfilePage() {
     onSuccess: () => {
       toast.success("Data reset completed.");
       setResetOpen(false);
+      setSecurityOpen(false);
       setResetText("");
       window.location.reload();
     },
@@ -152,22 +148,6 @@ export function ProfilePage() {
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Account deletion failed."),
   });
 
-  const handleExport = async () => {
-    try {
-      const data = await api.get<Record<string, unknown>>("/api/profile/export");
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `rise-os-export-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success("Personal data exported safely (no password hash included).");
-    } catch (e) {
-      toast.error(e instanceof ApiError ? e.detail : "Export failed.");
-    }
-  };
-
   const requestNotif = async () => {
     if (typeof Notification === "undefined") {
       toast.error("Browser notifications are not supported on this device.");
@@ -178,10 +158,6 @@ export function ProfilePage() {
     setBrowserNotif(res === "granted");
     if (res === "granted") toast.success("Browser notifications enabled.");
   };
-
-  const recommendedModels = aiQ.data?.recommended_models?.length
-    ? aiQ.data.recommended_models
-    : ["gemini-4-hydrogen", "gemini-3.5-flash-lite"];
 
   const themeLabel = themeVal === "dark" ? "Dark" : themeVal === "system" ? "System" : "Light";
 
@@ -219,26 +195,18 @@ export function ProfilePage() {
       onClick: () => setNotifOpen(true),
     },
     {
-      label: "Data & Backup",
-      value: "JSON Export",
-      icon: Database,
+      label: "Account and Security",
+      value: "Manage",
+      icon: ShieldCheck,
       bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20",
       color: "text-[#0ea371]",
-      onClick: handleExport,
-    },
-    {
-      label: "Privacy & Security",
-      value: "Password",
-      icon: ShieldCheck,
-      bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20",
-      color: "text-[#2575fc]",
-      onClick: () => setPwOpen(true),
+      onClick: () => setSecurityOpen(true),
     },
   ];
 
   return (
-    <div className="space-y-4 max-w-[1040px]">
-      {/* Reference Header */}
+    <div className="space-y-4 max-w-[760px]">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
           <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
@@ -246,160 +214,65 @@ export function ProfilePage() {
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)]">Your Account &amp; Settings</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setAppearanceOpen(true)}
-          aria-label="Open appearance settings"
-          className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] hover:scale-105 transition cursor-pointer shrink-0"
+        <div
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-4 min-h-[40px] text-[14px] font-bold tabular-nums shrink-0"
+          title="Current active streak"
         >
-          <Settings className="h-[18px] w-[18px]" />
-        </button>
+          <Flame className="h-[17px] w-[17px]" />
+          <span>{dashQ.data?.current_streak ?? 0}d</span>
+        </div>
       </div>
 
-      {/* Balanced 2-Column Desktop Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Left: User Identity Banner + Personal Settings Grouped List + Sign Out */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="hero-glass-blue rounded-[26px] p-4 sm:p-5 flex items-center gap-4">
-            <div className="h-16 w-16 rounded-2xl btn-rise-gradient text-white text-xl font-bold flex items-center justify-center shrink-0">
-              {user?.avatar_initials || "RO"}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <h3 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
-                {user?.name}
-              </h3>
-              <p className="text-xs font-medium text-[var(--ink-muted)] truncate">{user?.email}</p>
-              <Badge tone="purple">{user?.bio || "Personal Workspace"}</Badge>
-            </div>
+      {/* User Identity Banner + Personal Settings Grouped List + Sign Out */}
+      <div className="space-y-4">
+        <div className="hero-glass-blue rounded-[26px] p-4 sm:p-5 flex items-center gap-4">
+          <div className="h-16 w-16 rounded-2xl btn-rise-gradient text-white text-xl font-bold flex items-center justify-center shrink-0">
+            {user?.avatar_initials || "RO"}
           </div>
-
-          <div className="space-y-2">
-            <h3 className="text-[14px] font-semibold text-[var(--ink)] px-1">Personal Settings</h3>
-            <SurfaceCard className="p-0 overflow-hidden">
-              <div className="divide-y divide-[var(--line)]">
-                {settingRows.map(({ label, value, icon: Icon, bg, color, onClick }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={onClick}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
-                  >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
-                        <Icon className={`h-4 w-4 ${color}`} />
-                      </span>
-                      <span className="text-[14px] font-semibold text-[var(--ink)] truncate">{label}</span>
-                    </span>
-                    <span className="flex items-center gap-1.5 shrink-0 text-xs font-medium text-[var(--ink-subtle)]">
-                      <span>{value}</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </SurfaceCard>
+          <div className="min-w-0 flex-1 space-y-1">
+            <h3 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
+              {user?.name}
+            </h3>
+            <p className="text-xs font-medium text-[var(--ink-muted)] truncate">{user?.email}</p>
+            <Badge tone="purple">{user?.bio || "Personal Workspace"}</Badge>
           </div>
-
-          {/* Soft Blush Sign Out Pill Button (Reference Style) */}
-          <button
-            type="button"
-            onClick={logout}
-            className="w-full min-h-[46px] rounded-full bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
-          >
-            <LogOut className="h-4 w-4" /> Sign Out
-          </button>
         </div>
 
-        {/* Right: MAX AI Status, Install PWA, Data Protection & Danger Zone */}
-        <div className="lg:col-span-5 space-y-4">
-          <SurfaceCard className="space-y-2.5 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[14px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-                <Sparkles className="h-4 w-4 text-[var(--accent-purple)]" /> MAX AI Provider
-              </h3>
-              <Button size="sm" variant="ghost" onClick={() => aiQ.refetch()} className="h-8 px-2.5">
-                <RefreshCw className={aiQ.isFetching ? "h-3.5 w-3.5 animate-spin" : "h-3.5 w-3.5"} /> Refresh
-              </Button>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge tone={aiQ.data?.configured ? "success" : "warning"}>
-                {aiQ.data?.configured ? "Google Gemini Connected" : "Not Configured"}
-              </Badge>
-              {aiQ.data?.model && (
-                <span className="text-[11px] font-medium text-[var(--ink-muted)]">{aiQ.data.model}</span>
-              )}
-            </div>
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{aiQ.data?.message}</p>
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-subtle)] pt-1.5 border-t border-[var(--line)]">
-              <span>Recommended free-tier models:</span>
-              {recommendedModels.map((m) => (
-                <code
-                  key={m}
-                  className="inline-block whitespace-nowrap px-1.5 py-0.5 rounded bg-[var(--card-inset)] text-[var(--ink)]"
+        <div className="space-y-2">
+          <h3 className="text-[14px] font-semibold text-[var(--ink)] px-1">Personal Settings</h3>
+          <SurfaceCard className="p-0 overflow-hidden">
+            <div className="divide-y divide-[var(--line)]">
+              {settingRows.map(({ label, value, icon: Icon, bg, color, onClick }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onClick}
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
                 >
-                  {m}
-                </code>
+                  <span className="flex items-center gap-3 min-w-0">
+                    <span className={`h-9 w-9 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
+                      <Icon className={`h-4 w-4 ${color}`} />
+                    </span>
+                    <span className="text-[14px] font-semibold text-[var(--ink)] truncate">{label}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 shrink-0 text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
+                    <span>{value}</span>
+                    <ChevronRight className="h-4 w-4" />
+                  </span>
+                </button>
               ))}
             </div>
           </SurfaceCard>
-
-          <SurfaceCard className="space-y-2.5 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[14px] font-bold text-[var(--ink)]">
-                <Smartphone className="h-4 w-4 text-[var(--accent)]" /> Install on Android
-              </div>
-              {isInstalled && <Badge tone="success">Installed</Badge>}
-            </div>
-            {isInstalled ? (
-              <p className="text-xs text-[var(--ink-muted)]">RISE OS is installed as an app on this device.</p>
-            ) : canInstall ? (
-              <Button onClick={promptInstall} size="sm" className="w-full">
-                Install RISE OS
-              </Button>
-            ) : (
-              <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-                Open RISE OS over HTTPS in Chrome on Android, tap the menu (⋮), and choose{" "}
-                <strong>Install app</strong>.
-              </p>
-            )}
-          </SurfaceCard>
-
-          <SurfaceCard className="space-y-3 p-4 sm:p-5">
-            <h3 className="text-[14px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-              <ShieldCheck className="h-4 w-4 text-[#0ea371]" /> Data Protection &amp; Account
-            </h3>
-            <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-              Your workspace is strictly isolated per account with password hashing and session-protected APIs.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" size="sm" onClick={handleExport}>
-                <Download className="h-3.5 w-3.5" /> Export JSON
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => setPwOpen(true)}>
-                <Lock className="h-3.5 w-3.5" /> Password
-              </Button>
-              <Button variant="warning" size="sm" onClick={() => setResetOpen(true)}>
-                <RotateCcw className="h-3.5 w-3.5" /> Reset Data
-              </Button>
-              <Button variant="danger" size="sm" onClick={() => setDelOpen(true)}>
-                <Trash2 className="h-3.5 w-3.5" /> Delete Account
-              </Button>
-            </div>
-            <details className="group border-t border-[var(--line)] pt-2.5">
-              <summary className="flex items-center justify-between gap-2 text-[11px] font-medium text-[var(--ink-muted)] cursor-pointer list-none select-none">
-                <span>Server Admin &amp; Backup Details</span>
-                <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180 shrink-0" />
-              </summary>
-              <p className="mt-2 text-[11px] text-[var(--ink-muted)] leading-relaxed">
-                Stored in standalone SQLite (WAL mode). Server admins can create online compressed backups with{" "}
-                <code className="px-1 py-0.5 rounded bg-[var(--card-inset)] text-[var(--ink)]">
-                  backend/scripts/backup.py
-                </code>
-                .
-              </p>
-            </details>
-          </SurfaceCard>
         </div>
+
+        {/* Soft Blush Sign Out Pill Button */}
+        <button
+          type="button"
+          onClick={logout}
+          className="w-full min-h-[46px] rounded-full bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+        >
+          <LogOut className="h-4 w-4" /> Sign Out
+        </button>
       </div>
 
       {/* Edit Profile Sheet */}
@@ -504,7 +377,7 @@ export function ProfilePage() {
       <ModalSheet open={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
         <div className="space-y-4">
           <label className="flex items-center justify-between gap-3 rounded-2xl surface-inset p-3.5 cursor-pointer">
-            <span className="text-sm font-semibold text-[var(--ink)]">Enable in-app reminders</span>
+            <span className="text-sm font-medium text-[var(--ink)]">Enable in-app reminders</span>
             <input
               type="checkbox"
               checked={remEnabled}
@@ -514,8 +387,8 @@ export function ProfilePage() {
           </label>
           <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
             <div>
-              <div className="text-sm font-semibold text-[var(--ink)]">Browser Alerts</div>
-              <div className="text-xs text-[var(--ink-muted)]">Status: {notifPerm}</div>
+              <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>
+              <div className="text-xs font-normal text-[var(--ink-muted)]">Status: {notifPerm}</div>
             </div>
             <Button variant="secondary" size="sm" onClick={requestNotif}>
               Request
@@ -526,6 +399,77 @@ export function ProfilePage() {
             <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
               {saveProfile.isPending ? "Saving..." : "Save Preferences"}
             </Button>
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* Dedicated Account and Security Screen */}
+      <ModalSheet
+        open={securityOpen}
+        onClose={() => setSecurityOpen(false)}
+        title="Account and Security"
+        subtitle="Manage your password, data reset, and account deletion."
+      >
+        <div className="space-y-4">
+          <p className="text-xs font-normal text-[var(--ink-muted)] leading-relaxed">
+            Your workspace is strictly isolated per account with password hashing and session-protected APIs.
+          </p>
+
+          <div className="rounded-2xl surface-inset divide-y divide-[var(--line)] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setPwOpen(true)}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="h-9 w-9 rounded-xl bg-[#e8f1ff] dark:bg-[#2575fc]/20 text-[#2575fc] flex items-center justify-center shrink-0">
+                  <Lock className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Change Password</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update your account sign-in password</span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setResetOpen(true)}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="h-9 w-9 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] flex items-center justify-center shrink-0">
+                  <RotateCcw className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Reset Data</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or wipe all workspace data</span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDelOpen(true)}
+              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <span className="h-9 w-9 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
+                  <Trash2 className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13.5px] font-semibold text-[var(--danger)]">Delete Account</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Permanently delete your account and data</span>
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+            </button>
+          </div>
+
+          <div className="flex justify-end">
+            <Button variant="secondary" onClick={() => setSecurityOpen(false)}>Done</Button>
           </div>
         </div>
       </ModalSheet>
@@ -557,7 +501,7 @@ export function ProfilePage() {
         open={resetOpen}
         onClose={() => setResetOpen(false)}
         title="Reset Personal Data"
-        subtitle="This action cannot be undone. Export your JSON backup first."
+        subtitle="This action cannot be undone. Please confirm carefully before resetting."
       >
         <div className="space-y-4">
           <Field label="Reset Scope">
@@ -613,3 +557,4 @@ export function ProfilePage() {
     </div>
   );
 }
+
