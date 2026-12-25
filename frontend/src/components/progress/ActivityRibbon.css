@@ -2,10 +2,10 @@
   --ac-muted: var(--ink-muted, #52627f);
   --ac-base: var(--card-solid, #ffffff);
   color: var(--ink, #0f1c38);
-  background: var(--card, rgba(255, 255, 255, 0.80));
-  backdrop-filter: blur(16px) saturate(165%);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.90));
+  background: var(--card-gradient, var(--card, rgba(255, 255, 255, 0.80)));
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  border: 1px solid var(--card-border-tint, var(--glass-border, rgba(255, 255, 255, 0.90)));
   box-shadow:
     var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.98)),
     0 0 0 1px var(--line, rgba(37, 99, 235, 0.10)),

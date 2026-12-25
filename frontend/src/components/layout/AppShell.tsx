@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
   BookOpen,
@@ -24,14 +24,25 @@ const NAV_ITEMS = [
   { to: "/profile", label: "Profile", icon: UserCircle2, end: false },
 ];
 
+function screenKey(pathname: string): string {
+  if (pathname.startsWith("/routines")) return "routines";
+  if (pathname.startsWith("/learn")) return "learn";
+  if (pathname.startsWith("/max")) return "max";
+  if (pathname.startsWith("/progress")) return "progress";
+  if (pathname.startsWith("/profile")) return "profile";
+  return "home";
+}
+
 export function AppShell() {
   const { user } = useAuth();
   const online = useOnlineStatus();
+  const location = useLocation();
   const navigate = useNavigate();
   useReminderPoller();
+  const screen = screenKey(location.pathname);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col lg:flex-row">
+    <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
       {/* Desktop Floating Glass Left Rail */}
       <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[224px] z-30 flex-col glass-chrome rounded-[28px] p-4">
         <div className="flex items-center gap-3 px-2 py-2 mb-5">
