@@ -62,11 +62,11 @@ export function ProgressPage() {
       scoreSeries: trend.map<ActivityPoint>((d) => ({
         label: formatShortDate(d.date),
         value: d.score,
-        detail: `${d.tasks_completed} tasks • ${d.habits_completed} habits • ${d.study_minutes}m`,
+        detail: `${d.tasks_completed} tasks • ${d.habits_completed} habits • ${(d.study_minutes / 60).toFixed(2)}h`,
       })),
       studySeries: trend.map<ActivityPoint>((d) => ({
         label: formatShortDate(d.date),
-        value: d.study_minutes,
+        value: Number((d.study_minutes / 60).toFixed(2)),
         detail: `${d.quiz_answered} quiz Q • score ${d.score}`,
       })),
       habitSeries: trend.map<ActivityPoint>((d) => ({
@@ -77,7 +77,7 @@ export function ProgressPage() {
       taskSeries: trend.map<ActivityPoint>((d) => ({
         label: formatShortDate(d.date),
         value: d.tasks_completed,
-        detail: `score ${d.score} • ${d.study_minutes}m study`,
+        detail: `score ${d.score} • ${(d.study_minutes / 60).toFixed(2)}h study`,
       })),
     };
   }, [data?.daily_trend]);
@@ -105,6 +105,7 @@ export function ProgressPage() {
   const { kpis } = data;
   const chartData = data.daily_trend.map((d) => ({
     ...d,
+    study_hours: Number((d.study_minutes / 60).toFixed(2)),
     label: d.date.slice(5),
   }));
   const hasStudy = chartData.some((d) => d.study_minutes > 0);
@@ -198,8 +199,9 @@ export function ProgressPage() {
       {section === "study" && (
         <ActivityRibbon
           data={studySeries}
-          label="Daily Study Focus"
-          unit="min"
+          label="Daily Study Hours"
+          unit="hrs"
+          formatValue={(v) => v.toFixed(2)}
           color="#2575fc"
           height={128}
           footer={rangeToggle}
@@ -269,7 +271,7 @@ export function ProgressPage() {
         </SurfaceCard>
       </div>
 
-      {/* Subject Performance + Daily Study Minutes */}
+      {/* Subject Performance + Daily Study Hours */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="space-y-3.5 p-4 sm:p-5">
@@ -315,7 +317,7 @@ export function ProgressPage() {
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Daily Study Minutes</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Daily Study Hours</h3>
               <span className="text-[11px] text-[var(--ink-subtle)]">Focus timer logs</span>
             </div>
             {!hasStudy ? (
@@ -325,12 +327,20 @@ export function ProgressPage() {
             ) : (
               <div className="h-48 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 6, right: 6, left: -24, bottom: 0 }}>
+                  <BarChart data={chartData} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
                     <XAxis dataKey="label" tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
-                    <Tooltip contentStyle={tooltipStyle} />
-                    <Bar dataKey="study_minutes" name="Minutes" fill="#6366f1" radius={[8, 8, 0, 0]} maxBarSize={28} />
+                    <YAxis
+                      tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `${v}h`}
+                    />
+                    <Tooltip
+                      contentStyle={tooltipStyle}
+                      formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
+                    />
+                    <Bar dataKey="study_hours" name="Hours" fill="#6366f1" radius={[8, 8, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -339,70 +349,43 @@ export function ProgressPage() {
         )}
       </div>
 
-      {/* 28-day Habit Heatmap + Actionable Insights / Goals & Mock History */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        {(section === "overview" || section === "habits") && (
-          <SurfaceCard className="space-y-3 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)]">28-Day Habit Heatmap</h3>
-              <Badge tone="success">{kpis.habit_consistency_rate}% consistency</Badge>
+      {/* Goals & Mock History */}
+      {(section === "overview" || section === "tasks" || section === "study") && (
+        <SurfaceCard className="space-y-3 p-4 sm:p-5">
+          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
+            <Target className="h-[18px] w-[18px] text-[#0ea371]" /> Goals &amp; Mock History
+          </h3>
+          <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-[var(--ink)]">Goal Completion</div>
+              <div className="text-[11px] text-[var(--ink-muted)]">
+                {kpis.goals_completed} completed out of {kpis.goals_total} active/done
+              </div>
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
-              {data.habit_heatmap.map((cell) => (
-                <div
-                  key={cell.date}
-                  title={`${cell.date}: ${cell.completed}/${cell.total} habits`}
-                  className="h-9 rounded-xl flex items-center justify-center text-[10.5px] font-bold tabular-nums border border-[var(--line)]"
-                  style={{
-                    backgroundColor:
-                      cell.ratio > 0 ? `rgba(14, 163, 113, ${Math.max(0.24, cell.ratio)})` : "var(--card-inset)",
-                    color: cell.ratio > 0.55 ? "#ffffff" : "var(--ink-muted)",
-                  }}
-                >
-                  {Number(cell.date.slice(8))}
+            <Badge tone="accent">{kpis.goals_avg_progress}% avg</Badge>
+          </div>
+          {data.mock_history.length > 0 ? (
+            <div className="divide-y divide-[var(--line)]">
+              {data.mock_history.slice(-5).reverse().map((m) => (
+                <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Award className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[var(--ink)] truncate">{quizModeLabel(m.mode)}</div>
+                      <div className="text-[10.5px] text-[var(--ink-subtle)]">{m.date}</div>
+                    </div>
+                  </div>
+                  <span className="font-bold tabular-nums shrink-0 text-[var(--accent)]">
+                    {m.score}/{m.max_score} ({m.percentage}%)
+                  </span>
                 </div>
               ))}
             </div>
-          </SurfaceCard>
-        )}
-
-        {(section === "overview" || section === "tasks" || section === "study") && (
-          <SurfaceCard className="space-y-3 p-4 sm:p-5">
-            <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-              <Target className="h-[18px] w-[18px] text-[#0ea371]" /> Goals &amp; Mock History
-            </h3>
-            <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-[var(--ink)]">Goal Completion</div>
-                <div className="text-[11px] text-[var(--ink-muted)]">
-                  {kpis.goals_completed} completed out of {kpis.goals_total} active/done
-                </div>
-              </div>
-              <Badge tone="accent">{kpis.goals_avg_progress}% avg</Badge>
-            </div>
-            {data.mock_history.length > 0 ? (
-              <div className="divide-y divide-[var(--line)]">
-                {data.mock_history.slice(-5).reverse().map((m) => (
-                  <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <Award className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" />
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[var(--ink)] truncate">{quizModeLabel(m.mode)}</div>
-                        <div className="text-[10.5px] text-[var(--ink-subtle)]">{m.date}</div>
-                      </div>
-                    </div>
-                    <span className="font-bold tabular-nums shrink-0 text-[var(--accent)]">
-                      {m.score}/{m.max_score} ({m.percentage}%)
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-[var(--ink-muted)]">No completed mock tests yet.</p>
-            )}
-          </SurfaceCard>
-        )}
-      </div>
+          ) : (
+            <p className="text-xs text-[var(--ink-muted)]">No completed mock tests yet.</p>
+          )}
+        </SurfaceCard>
+      )}
 
       {/* Actionable Insights */}
       {section === "overview" && data.insights.length > 0 && (
