@@ -130,7 +130,7 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #38bdf8 0%, #4c96ff 45%, #9d86ff 100%);
-  animation: rise-splash-bar 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-splash-bar 2.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

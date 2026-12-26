@@ -4,7 +4,7 @@ import SlideCommit from "@/components/ui/SlideCommit";
 import { Button, Field, Input, ModalSheet, Select, Textarea } from "@/components/ui/primitives";
 import { WEEKDAYS } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
-import type { Goal, Habit, Priority, Reminder, Routine, Task, TaskCategory } from "@/types/api";
+import type { Goal, Habit, Priority, Routine, Task, TaskCategory } from "@/types/api";
 
 function useDelayedClose(onClose: () => void, open: boolean) {
   const tRef = useRef<number>(0);
@@ -640,110 +640,3 @@ export function GoalDialog({
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Reminder Dialog                                                            */
-/* -------------------------------------------------------------------------- */
-export function ReminderDialog({
-  open,
-  onClose,
-  initial,
-  onSave,
-  saving,
-}: {
-  open: boolean;
-  onClose: () => void;
-  initial: Reminder | null;
-  onSave: (data: Record<string, unknown>) => Promise<unknown> | void;
-  saving?: boolean;
-}) {
-  const [title, setTitle] = useState("");
-  const [message, setMessage] = useState("");
-  const [when, setWhen] = useState("");
-  const [repeatRule, setRepeatRule] = useState<"none" | "daily" | "weekly">("none");
-  const [err, setErr] = useState("");
-  const scheduleClose = useDelayedClose(onClose, open);
-
-  useEffect(() => {
-    if (!open) return;
-    setTitle(initial?.title ?? "");
-    setMessage(initial?.message ?? "");
-    if (initial?.remind_at) {
-      const d = new Date(initial.remind_at);
-      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      setWhen(local);
-    } else {
-      const d = new Date(Date.now() + 3600_000);
-      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      setWhen(local);
-    }
-    setRepeatRule(initial?.repeat_rule ?? "none");
-    setErr("");
-  }, [open, initial]);
-
-  const validateAndSave = async () => {
-    if (!title.trim()) {
-      setErr("Reminder title is required.");
-      throw new Error("Reminder title is required.");
-    }
-    if (!when) {
-      setErr("Please pick a date and time.");
-      throw new Error("Please pick a date and time.");
-    }
-    setErr("");
-    return await onSave({
-      title: title.trim(),
-      message: message.trim(),
-      remind_at: new Date(when).toISOString(),
-      repeat_rule: repeatRule,
-    });
-  };
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!initial) return;
-    validateAndSave().catch(() => {});
-  };
-
-  return (
-    <ModalSheet open={open} onClose={onClose} title={initial ? "Edit Reminder" : "New Reminder"}>
-      <form onSubmit={submit} className="space-y-4">
-        <Field label="Title" error={err}>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Take Daily Quiz" />
-        </Field>
-        <Field label="Message (optional)">
-          <Input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Extra note..." />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Date & Time">
-            <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
-          </Field>
-          <Field label="Repeat">
-            <Select value={repeatRule} onChange={(e) => setRepeatRule(e.target.value as "none" | "daily" | "weekly")}>
-              <option value="none">Once</option>
-              <option value="daily">Daily</option>
-              <option value="weekly">Weekly</option>
-            </Select>
-          </Field>
-        </div>
-        {initial ? (
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Reminder"}</Button>
-          </div>
-        ) : (
-          <CommitActions
-            label="Slide to save reminder"
-            doneLabel="Reminder saved"
-            errorLabel="Add title & time"
-            handleColor="#7c5dfa"
-            trackLight="rgba(124, 93, 250, 0.12)"
-            trackDark="rgba(167, 139, 250, 0.16)"
-            onConfirm={validateAndSave}
-            onDone={() => scheduleClose(650)}
-            onClose={onClose}
-          />
-        )}
-      </form>
-    </ModalSheet>
-  );
-}

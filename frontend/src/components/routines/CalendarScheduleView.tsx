@@ -1,17 +1,16 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, CheckCircle2, ChevronLeft, ChevronRight, Repeat, Target } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Repeat, Target } from "lucide-react";
 import { Badge, Button, Skeleton, SurfaceCard } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
 import { formatShortDate, WEEKDAYS } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Goal, Reminder, Task } from "@/types/api";
+import type { Goal, Task } from "@/types/api";
 
 interface CalendarDay {
   tasks: Task[];
   goals: Goal[];
   routines: { id: string; title: string; time_of_day: string; category: string }[];
-  reminders: Reminder[];
 }
 
 interface CalendarResponse {
@@ -97,7 +96,6 @@ export function CalendarScheduleView() {
               const isSel = iso === selectedDate;
               const hasTask = Boolean(info?.tasks.length);
               const hasGoal = Boolean(info?.goals.length);
-              const hasRem = Boolean(info?.reminders.length);
               return (
                 <button
                   key={iso}
@@ -116,7 +114,6 @@ export function CalendarScheduleView() {
                   <div className="flex gap-0.5 h-1.5">
                     {hasTask && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white" : "bg-[var(--accent)]")} />}
                     {hasGoal && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white/80" : "bg-[var(--success)]")} />}
-                    {hasRem && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-amber-200" : "bg-[var(--warning)]")} />}
                   </div>
                 </button>
               );
@@ -134,7 +131,7 @@ export function CalendarScheduleView() {
         </div>
 
         {!activeDay ||
-        (!activeDay.tasks.length && !activeDay.goals.length && !activeDay.routines.length && !activeDay.reminders.length) ? (
+        (!activeDay.tasks.length && !activeDay.goals.length && !activeDay.routines.length) ? (
           <p className="text-xs text-[var(--ink-muted)] py-6 text-center">
             Nothing scheduled on this day.
           </p>
@@ -171,15 +168,6 @@ export function CalendarScheduleView() {
                 <div className="min-w-0">
                   <div className="text-xs font-semibold text-[var(--ink)] truncate">{g.title}</div>
                   <div className="text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">Goal deadline • {g.progress_pct}%</div>
-                </div>
-              </div>
-            ))}
-            {activeDay.reminders.map((r) => (
-              <div key={r.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
-                <Bell className="h-4 w-4 mt-0.5 text-[var(--warning)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{r.title}</div>
-                  <div className="text-[11px] text-[var(--ink-muted)]">Reminder</div>
                 </div>
               </div>
             ))}

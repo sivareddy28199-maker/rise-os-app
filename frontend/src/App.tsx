@@ -35,7 +35,7 @@ export function App() {
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setMinSplashDone(true), 1350);
+    const t = window.setTimeout(() => setMinSplashDone(true), 2200);
     return () => window.clearTimeout(t);
   }, []);
 

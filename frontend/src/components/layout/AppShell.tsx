@@ -12,7 +12,6 @@ import {
 import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/pwa";
-import { useReminderPoller } from "@/lib/reminders";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -38,7 +37,6 @@ export function AppShell() {
   const online = useOnlineStatus();
   const location = useLocation();
   const navigate = useNavigate();
-  useReminderPoller();
   const screen = screenKey(location.pathname);
 
   return (

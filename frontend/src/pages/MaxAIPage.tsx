@@ -69,8 +69,6 @@ const MAX_MODELS: PromptBarModel[] = [
   { key: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "20/day" },
 ];
 
-const MAX_EFFORTS = ["Quick", "Balanced", "Deep"];
-
 const TEXT_EXTENSIONS = /\.(txt|md|csv|tsv|json|js|jsx|ts|tsx|py|html|css|sql|xml|yaml|yml|log|ini|cfg)$/i;
 const MAX_FILE_BYTES = 120 * 1024; // 120 KB client-side cap
 const MAX_MESSAGE_CHARS = 7600; // stays strictly below backend 8,000-char ChatRequest limit
@@ -798,8 +796,7 @@ export function MaxAIPage() {
               commands={MAX_COMMANDS}
               models={MAX_MODELS}
               defaultModel={defaultModelKey}
-              efforts={MAX_EFFORTS}
-              defaultEffort="Balanced"
+              efforts={[]}
               busy={sendMsg.isPending}
               attachedFiles={attachedFiles}
               onRemoveAttachment={removeAttachment}
@@ -807,8 +804,8 @@ export function MaxAIPage() {
               listening={listening}
               onToggleDictate={hasSpeechSupport ? toggleDictation : undefined}
               appendDraft={appendDraft}
-              onSend={(text, { model, effort }) => {
-                handleSend(text, { model, effort });
+              onSend={(text, { model }) => {
+                handleSend(text, { model, effort: "" });
               }}
               onStop={() => {
                 abortRef.current?.abort();

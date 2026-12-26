@@ -91,8 +91,8 @@ export default function SlideCommit({
   successColor = '#0ea371',
   dangerColor = '#e03c48',
   width = '100%',
-  height = 52,
-  radius = 26,
+  height = 64,
+  radius = 32,
   speed = 55,
   returnBounce = 0.38,
   landingDip = 0.026,
@@ -352,7 +352,7 @@ export default function SlideCommit({
     }
   };
 
-  const fontSize = clamp(Math.round(height * 0.27), 13, 16);
+  const fontSize = clamp(Math.round(height * 0.25), 14, 17);
   const iconSize = Math.round(GRIP * 0.44);
   const done = phase === 'done';
 

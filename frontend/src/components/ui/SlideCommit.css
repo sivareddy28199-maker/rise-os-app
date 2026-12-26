@@ -7,14 +7,16 @@
   --sc-on-ok: #ffffff;
   --sc-on-no: #ffffff;
   --sc-label: color-mix(in srgb, var(--sc-ink) 80%, var(--ink, #0f1c38));
-  --sc-radius: 26px;
-  --sc-grip-r: 22px;
+  --sc-radius: 32px;
+  --sc-grip-r: 28px;
   --sc-pad: 4px;
-  --sc-font: 14px;
+  --sc-font: 16px;
 
   position: relative;
   display: block;
   width: 100%;
+  max-width: 280px;
+  margin-inline: auto;
   font-family: inherit;
 }
 

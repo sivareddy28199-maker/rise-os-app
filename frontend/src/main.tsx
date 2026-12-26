@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import { Toaster } from "sonner";
 import { App } from "@/App";
 import { AuthProvider } from "@/lib/auth";
@@ -19,7 +20,47 @@ const queryClient = new QueryClient({
 
 function ThemedToaster() {
   const { resolvedTheme } = useTheme();
-  return <Toaster position="top-center" theme={resolvedTheme} richColors closeButton />;
+  return (
+    <Toaster
+      position="top-center"
+      theme={resolvedTheme}
+      gap={10}
+      duration={3600}
+      offset={{ top: "max(env(safe-area-inset-top, 0px), 14px)" }}
+      mobileOffset={{ top: "max(env(safe-area-inset-top, 0px), 12px)", left: 12, right: 12 }}
+      closeButton
+      icons={{
+        success: (
+          <span className="rise-toast__icon rise-toast__icon--success">
+            <CheckCircle2 className="h-[17px] w-[17px]" strokeWidth={2.2} />
+          </span>
+        ),
+        error: (
+          <span className="rise-toast__icon rise-toast__icon--error">
+            <XCircle className="h-[17px] w-[17px]" strokeWidth={2.2} />
+          </span>
+        ),
+        warning: (
+          <span className="rise-toast__icon rise-toast__icon--warning">
+            <AlertTriangle className="h-[17px] w-[17px]" strokeWidth={2.2} />
+          </span>
+        ),
+        info: (
+          <span className="rise-toast__icon rise-toast__icon--info">
+            <Info className="h-[17px] w-[17px]" strokeWidth={2.2} />
+          </span>
+        ),
+      }}
+      toastOptions={{
+        classNames: {
+          toast: "rise-toast",
+          title: "rise-toast__title",
+          description: "rise-toast__desc",
+          closeButton: "rise-toast__close",
+        },
+      }}
+    />
+  );
 }
 
 if ("serviceWorker" in navigator) {

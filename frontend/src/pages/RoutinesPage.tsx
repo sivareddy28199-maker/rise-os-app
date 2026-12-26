@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Bell,
   CalendarPlus,
   Check,
   CheckCircle2,
@@ -21,7 +20,6 @@ import { CalendarScheduleView } from "@/components/routines/CalendarScheduleView
 import {
   GoalDialog,
   HabitDialog,
-  ReminderDialog,
   RoutineDialog,
   TaskDialog,
 } from "@/components/routines/RoutineDialogs";
@@ -37,21 +35,23 @@ import {
   SurfaceCard,
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
-import { formatDateTime, formatShortDate } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { Goal, Habit, Reminder, Routine, Task } from "@/types/api";
+import type { Goal, Habit, Routine, Task } from "@/types/api";
 
-type RoutinesTab = "tasks" | "routines" | "habits" | "goals" | "calendar" | "reminders";
+type RoutinesTab = "tasks" | "routines" | "habits" | "goals" | "calendar";
 
 export function RoutinesPage() {
   const [params, setParams] = useSearchParams();
   const initialTab = (params.get("tab") as RoutinesTab) || "tasks";
-  const [tab, setTab] = useState<RoutinesTab>(initialTab);
+  const [tab, setTab] = useState<RoutinesTab>(
+    ["tasks", "routines", "habits", "goals", "calendar"].includes(initialTab) ? initialTab : "tasks"
+  );
   const qc = useQueryClient();
 
   useEffect(() => {
     const t = params.get("tab") as RoutinesTab | null;
-    if (t && ["tasks", "routines", "habits", "goals", "calendar", "reminders"].includes(t)) {
+    if (t && ["tasks", "routines", "habits", "goals", "calendar"].includes(t)) {
       setTab(t);
     }
   }, [params]);
@@ -72,9 +72,6 @@ export function RoutinesPage() {
   const [editGoal, setEditGoal] = useState<Goal | null>(null);
   const [goalHorizon, setGoalHorizon] = useState<"all" | "short_term" | "long_term">("all");
 
-  const [remOpen, setRemOpen] = useState(false);
-  const [editRem, setEditRem] = useState<Reminder | null>(null);
-
   // Open new modal when navigated with ?new=1
   useEffect(() => {
     if (params.get("new") === "1") {
@@ -82,7 +79,6 @@ export function RoutinesPage() {
       if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
       if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
       if (tab === "routines") { setEditRoutine(null); setRoutineOpen(true); }
-      if (tab === "reminders") { setEditRem(null); setRemOpen(true); }
       params.delete("new");
       setParams(params, { replace: true });
     }
@@ -116,17 +112,12 @@ export function RoutinesPage() {
         goalHorizon === "all" ? "/api/goals" : `/api/goals?horizon=${goalHorizon}`
       ),
   });
-  const remsQ = useQuery({
-    queryKey: ["reminders", "all"],
-    queryFn: () => api.get<{ reminders: Reminder[] }>("/api/reminders?include_dismissed=true"),
-  });
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["tasks"] });
     qc.invalidateQueries({ queryKey: ["routines"] });
     qc.invalidateQueries({ queryKey: ["habits"] });
     qc.invalidateQueries({ queryKey: ["goals"] });
-    qc.invalidateQueries({ queryKey: ["reminders"] });
     qc.invalidateQueries({ queryKey: ["calendar"] });
     qc.invalidateQueries({ queryKey: ["dashboard"] });
     qc.invalidateQueries({ queryKey: ["analytics"] });
@@ -230,33 +221,6 @@ export function RoutinesPage() {
     onError: onErr,
   });
 
-  const saveRem = useMutation({
-    mutationFn: (d: Record<string, unknown>) =>
-      editRem ? api.patch(`/api/reminders/${editRem.id}`, d) : api.post("/api/reminders", d),
-    onSuccess: () => {
-      toast.success(editRem ? "Reminder updated." : "Reminder saved.");
-      if (editRem) setRemOpen(false);
-      refresh();
-    },
-    onError: onErr,
-  });
-  const delRem = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/reminders/${id}`),
-    onSuccess: () => { toast.success("Reminder deleted."); refresh(); },
-    onError: onErr,
-  });
-  const snoozeRem = useMutation({
-    mutationFn: ({ id, minutes }: { id: string; minutes: number }) =>
-      api.post(`/api/reminders/${id}/snooze`, { minutes }),
-    onSuccess: () => { toast.success("Reminder snoozed."); refresh(); },
-    onError: onErr,
-  });
-  const toggleDismissRem = useMutation({
-    mutationFn: (r: Reminder) => api.patch(`/api/reminders/${r.id}`, { dismissed: !r.dismissed }),
-    onSuccess: refresh,
-    onError: onErr,
-  });
-
   const today = tasksQ.data?.today || new Date().toISOString().slice(0, 10);
   const allTasks = tasksQ.data?.tasks || [];
   const todayTasks = allTasks.filter((t) => t.scheduled_date === today || t.is_overdue);
@@ -274,7 +238,6 @@ export function RoutinesPage() {
     else if (tab === "routines") { setEditRoutine(null); setRoutineOpen(true); }
     else if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
     else if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
-    else if (tab === "reminders") { setEditRem(null); setRemOpen(true); }
     else { setEditTask(null); setTaskOpen(true); }
   };
 
@@ -307,7 +270,6 @@ export function RoutinesPage() {
           { value: "habits", label: "Habits" },
           { value: "goals", label: "Goals" },
           { value: "calendar", label: "Calendar" },
-          { value: "reminders", label: "Reminders" },
         ]}
       />
 
@@ -738,68 +700,11 @@ export function RoutinesPage() {
       {/* CALENDAR */}
       {tab === "calendar" && <CalendarScheduleView />}
 
-      {/* REMINDERS */}
-      {tab === "reminders" && (
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <p className="text-xs text-[var(--ink-muted)]">In-app scheduled reminders with snooze and repeat rules.</p>
-            <Button onClick={() => { setEditRem(null); setRemOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" /> Reminder
-            </Button>
-          </div>
-          {remsQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
-          ) : !remsQ.data?.reminders.length ? (
-            <EmptyState
-              icon={<Bell className="h-6 w-6" />}
-              title="No reminders scheduled"
-              description="Add reminders for mock tests, revision sessions, or daily check-ins."
-              action={<Button onClick={() => { setEditRem(null); setRemOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Reminder</Button>}
-            />
-          ) : (
-            <div className="space-y-2">
-              {remsQ.data.reminders.map((r) => (
-                <SurfaceCard key={r.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className={cn("text-sm font-semibold", r.dismissed && "line-through text-[var(--ink-muted)]")}>
-                      {r.title}
-                    </div>
-                    {r.message && <p className="text-xs text-[var(--ink-muted)]">{r.message}</p>}
-                    <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] mt-1">
-                      <span>{formatDateTime(r.remind_at)}</span>
-                      {r.repeat_rule !== "none" && <Badge tone="accent">{r.repeat_rule}</Badge>}
-                      {r.dismissed && <Badge tone="neutral">Dismissed</Badge>}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {!r.dismissed && (
-                      <Button size="sm" variant="soft" onClick={() => snoozeRem.mutate({ id: r.id, minutes: 30 })}>
-                        +30m
-                      </Button>
-                    )}
-                    <Button size="sm" variant="secondary" onClick={() => toggleDismissRem.mutate(r)}>
-                      {r.dismissed ? "Restore" : "Dismiss"}
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => { setEditRem(r); setRemOpen(true); }} aria-label="Edit reminder">
-                      <Pencil className="h-[18px] w-[18px]" />
-                    </Button>
-                    <Button size="icon" variant="ghost" onClick={() => delRem.mutate(r.id)} aria-label="Delete reminder">
-                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
-                    </Button>
-                  </div>
-                </SurfaceCard>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Dialogs */}
       <TaskDialog open={taskOpen} onClose={() => setTaskOpen(false)} initial={editTask} today={today} onSave={(d) => saveTask.mutateAsync(d)} saving={saveTask.isPending} />
       <RoutineDialog open={routineOpen} onClose={() => setRoutineOpen(false)} initial={editRoutine} onSave={(d) => saveRoutine.mutateAsync(d)} saving={saveRoutine.isPending} />
       <HabitDialog open={habitOpen} onClose={() => setHabitOpen(false)} initial={editHabit} onSave={(d) => saveHabit.mutateAsync(d)} saving={saveHabit.isPending} />
       <GoalDialog open={goalOpen} onClose={() => setGoalOpen(false)} initial={editGoal} onSave={(d) => saveGoal.mutateAsync(d)} saving={saveGoal.isPending} />
-      <ReminderDialog open={remOpen} onClose={() => setRemOpen(false)} initial={editRem} onSave={(d) => saveRem.mutateAsync(d)} saving={saveRem.isPending} />
     </div>
   );
 }

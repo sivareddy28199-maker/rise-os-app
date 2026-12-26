@@ -376,15 +376,6 @@ export function ProfilePage() {
       {/* Notifications Sheet */}
       <ModalSheet open={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
         <div className="space-y-4">
-          <label className="flex items-center justify-between gap-3 rounded-2xl surface-inset p-3.5 cursor-pointer">
-            <span className="text-sm font-medium text-[var(--ink)]">Enable in-app reminders</span>
-            <input
-              type="checkbox"
-              checked={remEnabled}
-              onChange={(e) => setRemEnabled(e.target.checked)}
-              className="h-4 w-4 accent-[var(--accent)]"
-            />
-          </label>
           <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
             <div>
               <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>

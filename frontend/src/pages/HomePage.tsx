@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Bell,
   BookOpenCheck,
   CheckCircle2,
   ChevronRight,
@@ -76,23 +75,6 @@ export function HomePage() {
       invalidateAll();
     },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not stop timer."),
-  });
-
-  const dismissReminder = useMutation({
-    mutationFn: (id: string) => api.patch(`/api/reminders/${id}`, { dismissed: true }),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      qc.invalidateQueries({ queryKey: ["reminders"] });
-    },
-  });
-
-  const snoozeReminder = useMutation({
-    mutationFn: (id: string) => api.post(`/api/reminders/${id}/snooze`, { minutes: 30 }),
-    onSuccess: () => {
-      toast.success("Snoozed for 30 minutes.");
-      qc.invalidateQueries({ queryKey: ["dashboard"] });
-      qc.invalidateQueries({ queryKey: ["reminders"] });
-    },
   });
 
   if (isLoading) {
@@ -400,45 +382,6 @@ export function HomePage() {
           </SurfaceCard>
         </div>
       </div>
-
-      {/* Upcoming Reminders */}
-      {dash.reminders.length > 0 && (
-        <SurfaceCard className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[14px] font-semibold flex items-center gap-1.5">
-              <Bell className="h-[18px] w-[18px] text-[var(--warning)]" /> Upcoming Reminders
-            </h3>
-            <Link to="/routines?tab=reminders" className="text-xs font-semibold text-[var(--accent)] hover:underline">
-              Manage
-            </Link>
-          </div>
-          <div className="divide-y divide-[var(--line)]">
-            {dash.reminders.map((r) => (
-              <div key={r.id} className="py-2.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-sm font-medium text-[var(--ink)] truncate">{r.title}</div>
-                  <div className="text-[11px] text-[var(--ink-subtle)]">
-                    {new Date(r.remind_at).toLocaleString("en-IN", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Button size="sm" variant="secondary" onClick={() => snoozeReminder.mutate(r.id)}>
-                    +30m
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => dismissReminder.mutate(r.id)}>
-                    Dismiss
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </SurfaceCard>
-      )}
 
       {/* Daily Productivity Score Breakdown Modal */}
       <ModalSheet
