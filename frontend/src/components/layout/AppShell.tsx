@@ -9,7 +9,7 @@ import {
   UserCircle2,
   WifiOff,
 } from "lucide-react";
-import { RiseLogoMark } from "@/components/ui/BrandArt";
+import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/pwa";
 import { useReminderPoller } from "@/lib/reminders";
@@ -44,13 +44,9 @@ export function AppShell() {
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
       {/* Desktop Floating Glass Left Rail */}
-      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[224px] z-30 flex-col glass-chrome rounded-[28px] p-4">
-        <div className="flex items-center gap-3 px-2 py-2 mb-5">
-          <RiseLogoMark size={38} />
-          <div className="leading-tight">
-            <div className="text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">RISE OS</div>
-            <div className="text-[11px] font-normal text-[var(--ink-subtle)]">Personal Growth OS</div>
-          </div>
+      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-[28px] p-4">
+        <div className="px-1 py-2 mb-5">
+          <RiseBrandLockup size="sm" />
         </div>
 
         <nav className="flex-1 space-y-1.5" aria-label="Primary navigation">
@@ -90,7 +86,7 @@ export function AppShell() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-[256px] min-w-0 flex flex-col pt-safe">
+      <div className="flex-1 lg:pl-[264px] min-w-0 flex flex-col pt-safe">
         {!online && (
           <div className="px-3 sm:px-5 lg:pr-6 pt-3">
             <div className="max-w-[1040px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-[var(--warning)]">

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Lock, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { Button, Field, Input, SegmentedTabs } from "@/components/ui/primitives";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -37,11 +38,11 @@ export function AuthPage() {
     try {
       if (mode === "login") {
         await login(email.trim(), password);
-        toast.success("Welcome back to RISE OS.");
+        toast.success("Welcome back to Rise OS.");
       } else {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
         await register(name.trim(), email.trim(), password, tz);
-        toast.success("Account created! Welcome to RISE OS.");
+        toast.success("Account created! Welcome to Rise OS.");
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : "Authentication failed. Please try again.");
@@ -52,27 +53,9 @@ export function AuthPage() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 pt-safe pb-safe">
-      <div className="w-full max-w-md space-y-5">
-        <div className="text-center space-y-2.5">
-          <div className="mx-auto h-14 w-14 rounded-3xl bg-[var(--accent)] text-white flex items-center justify-center shadow-lg">
-            <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-              <path
-                d="M6.5 22.5 L16 7.5 L25.5 22.5"
-                fill="none"
-                stroke="white"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="16" cy="19.5" r="2.2" fill="white" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink)]">RISE OS</h1>
-            <p className="text-sm text-[var(--ink-muted)] mt-1">
-              One app. One system. Complete control over personal growth.
-            </p>
-          </div>
+      <div className="w-full max-w-md space-y-6">
+        <div className="flex justify-center">
+          <RiseBrandLockup size="lg" />
         </div>
 
         <div className="glass-strong rounded-3xl p-5 sm:p-6 space-y-5">

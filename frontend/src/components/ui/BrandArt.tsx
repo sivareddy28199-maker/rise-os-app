@@ -1,23 +1,69 @@
 import React from "react";
 
-export function RiseLogoMark({ size = 34, className = "" }: { size?: number; className?: string }) {
+export function RiseLogoMark({
+  size = 42,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
-    <div
-      className={`relative shrink-0 flex items-center justify-center rounded-[11px] bg-gradient-to-br from-[#38bdf8] via-[#4f86f7] to-[#7c6cf6] shadow-[0_6px_18px_rgba(79,134,247,0.35),inset_0_1px_1px_rgba(255,255,255,0.65)] ${className}`}
-      style={{ width: size, height: size }}
+    <img
+      src="/brand/rise-os-emblem.png"
+      alt=""
       aria-hidden="true"
-    >
-      <svg viewBox="0 0 32 32" width={Math.round(size * 0.62)} height={Math.round(size * 0.62)}>
-        <path
-          d="M6.5 22 L16 8.5 L25.5 22"
-          fill="none"
-          stroke="white"
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="16" cy="20.5" r="2.1" fill="white" fillOpacity="0.95" />
-      </svg>
+      width={size}
+      height={Math.round(size * 0.77)}
+      className={`shrink-0 object-contain drop-shadow-[0_4px_14px_rgba(76,150,255,0.42)] select-none ${className}`}
+      style={{ width: size, height: "auto" }}
+      decoding="async"
+    />
+  );
+}
+
+export function RiseBrandLockup({
+  size = "sm",
+  className = "",
+}: {
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const config =
+    size === "lg"
+      ? {
+          icon: 58,
+          gap: "gap-3.5",
+          title: "text-[26px] sm:text-[30px] leading-[1.06] tracking-[-0.03em]",
+          tagline: "text-[12px] sm:text-[13px] mt-1 tracking-[0.01em]",
+        }
+      : size === "md"
+      ? {
+          icon: 48,
+          gap: "gap-3",
+          title: "text-[20px] leading-[1.08] tracking-[-0.025em]",
+          tagline: "text-[11.5px] mt-0.5 tracking-[0.005em]",
+        }
+      : {
+          icon: 42,
+          gap: "gap-2.5",
+          title: "text-[17px] leading-[1.08] tracking-[-0.022em]",
+          tagline: "text-[10.5px] mt-0.5 tracking-[0.002em]",
+        };
+
+  return (
+    <div className={`inline-flex items-center ${config.gap} min-w-0 ${className}`}>
+      <RiseLogoMark size={config.icon} />
+      <div className="min-w-0 text-left">
+        <div className={`font-bold text-[var(--ink)] whitespace-nowrap ${config.title}`}>
+          Rise{" "}
+          <span className="bg-gradient-to-r from-[#38bdf8] via-[#4c96ff] to-[#9d86ff] bg-clip-text text-transparent">
+            OS
+          </span>
+        </div>
+        <div className={`font-medium text-[var(--ink-muted)] whitespace-nowrap ${config.tagline}`}>
+          Progress Over Excuses.
+        </div>
+      </div>
     </div>
   );
 }

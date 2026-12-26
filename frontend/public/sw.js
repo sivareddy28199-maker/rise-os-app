@@ -1,10 +1,11 @@
 /* RISE OS Service Worker — offline app shell & safe network-first API handling */
-const CACHE_NAME = "rise-os-shell-v17";
+const CACHE_NAME = "rise-os-shell-v18";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/icons/favicon.svg",
+  "/brand/rise-os-logo.png",
+  "/brand/rise-os-emblem.png",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/maskable-512.png",

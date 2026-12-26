@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "sonner";
 import { App } from "@/App";
 import { AuthProvider } from "@/lib/auth";
-import { ThemeProvider } from "@/lib/theme";
+import { ThemeProvider, useTheme } from "@/lib/theme";
 import "@fontsource-variable/inter";
 import "@/index.css";
 
@@ -16,6 +16,11 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function ThemedToaster() {
+  const { resolvedTheme } = useTheme();
+  return <Toaster position="top-center" theme={resolvedTheme} richColors closeButton />;
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -31,7 +36,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <AuthProvider>
           <App />
-          <Toaster position="top-center" richColors closeButton />
+          <ThemedToaster />
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>

@@ -30,7 +30,7 @@ import type { DashboardPayload, ProfilePayload } from "@/types/api";
 
 export function ProfilePage() {
   const { user, targets, applyProfile, logout } = useAuth();
-  const { setTheme, setGlassMode } = useTheme();
+  const { theme, setTheme, setGlassMode } = useTheme();
 
   const [name, setName] = useState(user?.name || "");
   const [bio, setBio] = useState(user?.bio || "");
@@ -39,7 +39,7 @@ export function ProfilePage() {
   const [dailyHabits, setDailyHabits] = useState(targets?.daily_habits_target ?? 3);
   const [dailyStudy, setDailyStudy] = useState(targets?.daily_study_minutes ?? 120);
   const [dailyQuiz, setDailyQuiz] = useState(targets?.daily_quiz_questions ?? 10);
-  const [themeVal, setThemeVal] = useState<ThemeMode>(targets?.theme || "light");
+  const [themeVal, setThemeVal] = useState<ThemeMode>(theme);
   const [glassVal, setGlassVal] = useState<GlassMode>(targets?.glass_mode || "standard");
   const [remEnabled, setRemEnabled] = useState(targets?.reminders_enabled ?? true);
   const [browserNotif, setBrowserNotif] = useState(targets?.browser_notifications ?? false);
@@ -74,12 +74,12 @@ export function ProfilePage() {
       setDailyHabits(targets.daily_habits_target);
       setDailyStudy(targets.daily_study_minutes);
       setDailyQuiz(targets.daily_quiz_questions);
-      setThemeVal(targets.theme);
+      setThemeVal(theme);
       setGlassVal(targets.glass_mode);
       setRemEnabled(targets.reminders_enabled);
       setBrowserNotif(targets.browser_notifications);
     }
-  }, [user, targets]);
+  }, [user, targets, theme]);
 
   const dashQ = useQuery({
     queryKey: ["dashboard"],
@@ -345,8 +345,8 @@ export function ProfilePage() {
                 setTheme(t);
               }}
             >
-              <option value="light">Light (Default)</option>
-              <option value="dark">Dark</option>
+              <option value="dark">Dark (Default)</option>
+              <option value="light">Light</option>
               <option value="system">System</option>
             </Select>
           </Field>

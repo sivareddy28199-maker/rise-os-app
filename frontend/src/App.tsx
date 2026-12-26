@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
+import { SplashScreen } from "@/components/ui/SplashScreen";
 import { Skeleton } from "@/components/ui/primitives";
 import { useAuth } from "@/lib/auth";
 import { AuthPage } from "@/pages/AuthPage";
@@ -29,8 +30,26 @@ function ProtectedShell() {
 }
 
 export function App() {
+  const { loading } = useAuth();
+  const [minSplashDone, setMinSplashDone] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setMinSplashDone(true), 1350);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const splashExiting = minSplashDone && !loading;
+
+  useEffect(() => {
+    if (!splashExiting) return;
+    const t = window.setTimeout(() => setShowSplash(false), 480);
+    return () => window.clearTimeout(t);
+  }, [splashExiting]);
+
   return (
     <BrowserRouter>
+      {showSplash && <SplashScreen exiting={splashExiting} />}
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
         <Route element={<ProtectedShell />}>

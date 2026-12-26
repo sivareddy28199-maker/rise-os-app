@@ -3,6 +3,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 export type ThemeMode = "light" | "dark" | "system";
 export type GlassMode = "standard" | "subtle" | "reduced";
 
+const THEME_STORAGE_KEY = "rise_theme_v2";
+
 interface ThemeCtx {
   theme: ThemeMode;
   resolvedTheme: "light" | "dark";
@@ -14,10 +16,15 @@ interface ThemeCtx {
 
 const ThemeContext = createContext<ThemeCtx | null>(null);
 
+function readStoredTheme(): ThemeMode {
+  if (typeof window === "undefined") return "dark";
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "light" || saved === "dark" || saved === "system") return saved;
+  return "dark";
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>(
-    () => (localStorage.getItem("rise_theme") as ThemeMode) || "light"
-  );
+  const [theme, setThemeState] = useState<ThemeMode>(readStoredTheme);
   const [glassMode, setGlassState] = useState<GlassMode>(
     () => (localStorage.getItem("rise_glass") as GlassMode) || "standard"
   );
@@ -37,18 +44,31 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("dark", resolvedTheme === "dark");
+    const isDark = resolvedTheme === "dark";
+    root.classList.toggle("dark", isDark);
+    root.style.colorScheme = isDark ? "dark" : "light";
+    root.style.backgroundColor = isDark ? "#0b1124" : "#eaf1fc";
     root.setAttribute("data-glass", glassMode);
-    localStorage.setItem("rise_theme", theme);
-    localStorage.setItem("rise_glass", glassMode);
-  }, [theme, resolvedTheme, glassMode]);
 
-  const setTheme = useCallback((t: ThemeMode) => setThemeState(t), []);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", isDark ? "#0b1124" : "#eaf1fc");
+
+    localStorage.setItem("rise_glass", glassMode);
+  }, [resolvedTheme, glassMode]);
+
+  const setTheme = useCallback((t: ThemeMode) => {
+    localStorage.setItem(THEME_STORAGE_KEY, t);
+    setThemeState(t);
+  }, []);
+
   const setGlassMode = useCallback((g: GlassMode) => setGlassState(g), []);
+
   const toggleQuick = useCallback(() => {
     setThemeState((prev) => {
       const currentDark = prev === "system" ? systemDark : prev === "dark";
-      return currentDark ? "light" : "dark";
+      const next: ThemeMode = currentDark ? "light" : "dark";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      return next;
     });
   }, [systemDark]);
 
