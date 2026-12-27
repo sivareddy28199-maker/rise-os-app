@@ -248,9 +248,9 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
               <Input type="number" min={1} max={10} value={aiCount} onChange={(e) => setAiCount(Number(e.target.value))} />
             </Field>
           </div>
-          <Button onClick={() => genAI.mutate()} disabled={genAI.isPending} className="w-full">
-            <Sparkles className="h-4 w-4" />
-            {genAI.isPending ? "Generating..." : "Generate Preview Questions"}
+          <Button onClick={() => genAI.mutate()} loading={genAI.isPending} className="w-full">
+            {!genAI.isPending && <Sparkles className="h-4 w-4" strokeWidth={2} />}
+            {genAI.isPending ? "Generating…" : "Generate Preview Questions"}
           </Button>
           {aiPreview.length > 0 && (
             <div className="space-y-2.5 pt-2 border-t border-[var(--line)]">
@@ -263,8 +263,8 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
                   <div className="text-[var(--success)]">Answer: {q.options[q.correct_index]}</div>
                 </div>
               ))}
-              <Button onClick={() => saveBulk.mutate()} disabled={saveBulk.isPending} className="w-full">
-                Confirm & Save to Question Bank
+              <Button onClick={() => saveBulk.mutate()} loading={saveBulk.isPending} className="w-full">
+                {saveBulk.isPending ? "Saving…" : "Confirm & Save to Question Bank"}
               </Button>
             </div>
           )}

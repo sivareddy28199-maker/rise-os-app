@@ -31,12 +31,20 @@ import {
   ModalSheet,
   SegmentedTabs,
   Select,
-  Skeleton,
   SurfaceCard,
   Textarea,
 } from "@/components/ui/primitives";
+import {
+  CardGridSkeleton,
+  DisabledHint,
+  ErrorState,
+  InlineError,
+  LearnSubjectsSkeleton,
+  RoutinesListSkeleton,
+} from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { formatClock, formatDuration, formatShortDate, quizModeLabel } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { Note, QuizAttempt, QuizMode, RevisionItem, StudySession, Subject, Topic } from "@/types/api";
@@ -44,6 +52,7 @@ import type { Note, QuizAttempt, QuizMode, RevisionItem, StudySession, Subject, 
 type LearnTab = "subjects" | "notes" | "practice" | "current_affairs" | "revision" | "timer";
 
 export function LearnPage() {
+  const online = useOnlineStatus();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const [params, setParams] = useSearchParams();
@@ -356,8 +365,25 @@ export function LearnPage() {
             </Button>
           </div>
 
+          {subjectsQ.error && subjectsQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh subjects — showing saved list." : "Offline — showing saved subjects."}
+              onRetry={() => subjectsQ.refetch()}
+              retrying={subjectsQ.isFetching}
+            />
+          )}
+
           {subjectsQ.isLoading ? (
-            <Skeleton className="h-52 w-full" />
+            <LearnSubjectsSkeleton />
+          ) : subjectsQ.error && !subjectsQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load subjects"
+              description={subjectsQ.error instanceof ApiError ? subjectsQ.error.detail : "Check your connection and retry."}
+              onRetry={() => subjectsQ.refetch()}
+              retrying={subjectsQ.isFetching}
+            />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {subjects.map((s) => {
@@ -484,14 +510,30 @@ export function LearnPage() {
               <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Note
             </Button>
           </div>
+          {notesQ.error && notesQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh notes — showing saved notes." : "Offline — showing saved notes."}
+              onRetry={() => notesQ.refetch()}
+              retrying={notesQ.isFetching}
+            />
+          )}
           {notesQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <CardGridSkeleton cards={4} />
+          ) : notesQ.error && !notesQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load notes"
+              description={notesQ.error instanceof ApiError ? notesQ.error.detail : "Check your connection and retry."}
+              onRetry={() => notesQ.refetch()}
+              retrying={notesQ.isFetching}
+            />
           ) : !filteredNotes.length ? (
             <EmptyState
               icon={<FileText className="h-5 w-5" strokeWidth={2} />}
               title="No notes"
               description="Save formulas and summaries."
-              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Note</Button>}
+              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }} disabled={!online}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Note</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -499,7 +541,7 @@ export function LearnPage() {
                 <SurfaceCard key={n.id} className="space-y-2.5 text-left">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
-                    <button type="button" onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1">
+                    <button type="button" disabled={!online} onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1 disabled:opacity-45 disabled:cursor-not-allowed">
                       <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
                     </button>
                   </div>
@@ -513,14 +555,21 @@ export function LearnPage() {
                     {n.tags.map((tg) => <Badge key={tg} tone="neutral">#{tg}</Badge>)}
                   </div>
                   <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
-                    <Button size="sm" variant="soft" onClick={() => summarizeNote.mutate(n.id)} disabled={summarizeNote.isPending}>
-                      <Sparkles className="h-4 w-4" strokeWidth={2} /> Summarize
+                    <Button
+                      size="sm"
+                      variant="soft"
+                      loading={summarizeNote.isPending && summarizeNote.variables === n.id}
+                      disabled={!online || summarizeNote.isPending}
+                      onClick={() => summarizeNote.mutate(n.id)}
+                    >
+                      {!(summarizeNote.isPending && summarizeNote.variables === n.id) && <Sparkles className="h-4 w-4" strokeWidth={2} />}
+                      {summarizeNote.isPending && summarizeNote.variables === n.id ? "Summarizing…" : "Summarize"}
                     </Button>
                     <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => { setEditNote(n); setNTitle(n.title); setNContent(n.content); setNTags(n.tags.join(", ")); setNSubj(n.subject_id || ""); setNoteOpen(true); }}>
+                      <Button size="sm" variant="ghost" disabled={!online} onClick={() => { setEditNote(n); setNTitle(n.title); setNContent(n.content); setNTags(n.tags.join(", ")); setNSubj(n.subject_id || ""); setNoteOpen(true); }}>
                         Edit
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => delNote.mutate(n.id)} aria-label="Delete note">
+                      <Button size="icon" variant="ghost" loading={delNote.isPending && delNote.variables === n.id} disabled={!online} onClick={() => delNote.mutate(n.id)} aria-label="Delete note">
                         <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
@@ -535,6 +584,9 @@ export function LearnPage() {
       {/* PRACTICE & SSC CGL MOCK TESTS */}
       {tab === "practice" && (
         <div className="space-y-4">
+          {!online && (
+            <InlineError offline message="Offline — reconnect to start quizzes or mock tests." />
+          )}
           {/* Primary SSC CGL Tier-I Full Mock Card */}
           <SurfaceCard className="p-4 border-[var(--accent)]/30 text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -548,8 +600,15 @@ export function LearnPage() {
                   Quant • Reasoning • English • GA • 60 min • Max 200 marks
                 </p>
               </div>
-              <Button size="lg" onClick={() => startQuiz.mutate("mock_100")} disabled={startQuiz.isPending} className="shrink-0">
-                <Trophy className="h-[18px] w-[18px]" strokeWidth={2} /> Start Mock
+              <Button
+                size="lg"
+                loading={startQuiz.isPending && startQuiz.variables === "mock_100"}
+                disabled={!online || startQuiz.isPending}
+                onClick={() => startQuiz.mutate("mock_100")}
+                className="shrink-0"
+              >
+                {!(startQuiz.isPending && startQuiz.variables === "mock_100") && <Trophy className="h-[18px] w-[18px]" strokeWidth={2} />}
+                Start Mock
               </Button>
             </div>
           </SurfaceCard>
@@ -563,7 +622,12 @@ export function LearnPage() {
                 <h4 className="text-sm font-semibold truncate">Daily Quiz (10 Q)</h4>
                 <p className="text-xs text-[var(--ink-muted)]">10 min • +2 / −0.5</p>
               </div>
-              <Button variant={dailyQ.data?.completed ? "secondary" : "primary"} onClick={() => startQuiz.mutate("daily")}>
+              <Button
+                variant={dailyQ.data?.completed ? "secondary" : "primary"}
+                loading={startQuiz.isPending && startQuiz.variables === "daily"}
+                disabled={!online || startQuiz.isPending}
+                onClick={() => startQuiz.mutate("daily")}
+              >
                 {dailyQ.data?.completed ? "Review Quiz" : "Start Quiz"}
               </Button>
             </SurfaceCard>
@@ -574,7 +638,12 @@ export function LearnPage() {
                 <h4 className="text-sm font-semibold truncate">Quick Mock (25 Q)</h4>
                 <p className="text-xs text-[var(--ink-muted)]">15 min • +2 / −0.5</p>
               </div>
-              <Button variant="secondary" onClick={() => startQuiz.mutate("mock_25")}>
+              <Button
+                variant="secondary"
+                loading={startQuiz.isPending && startQuiz.variables === "mock_25"}
+                disabled={!online || startQuiz.isPending}
+                onClick={() => startQuiz.mutate("mock_25")}
+              >
                 Start 25 Q
               </Button>
             </SurfaceCard>
@@ -585,7 +654,12 @@ export function LearnPage() {
                 <h4 className="text-sm font-semibold truncate">Mini Mock (50 Q)</h4>
                 <p className="text-xs text-[var(--ink-muted)]">30 min • +2 / −0.5</p>
               </div>
-              <Button variant="secondary" onClick={() => startQuiz.mutate("mock_50")}>
+              <Button
+                variant="secondary"
+                loading={startQuiz.isPending && startQuiz.variables === "mock_50"}
+                disabled={!online || startQuiz.isPending}
+                onClick={() => startQuiz.mutate("mock_50")}
+              >
                 Start 50 Q
               </Button>
             </SurfaceCard>
@@ -608,7 +682,13 @@ export function LearnPage() {
               <Select value={String(pCount)} onChange={(e) => setPCount(Number(e.target.value))} aria-label="Question count">
                 {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n} questions</option>)}
               </Select>
-              <Button onClick={() => startQuiz.mutate("practice")}>Start</Button>
+              <Button
+                loading={startQuiz.isPending && startQuiz.variables === "practice"}
+                disabled={!online || startQuiz.isPending}
+                onClick={() => startQuiz.mutate("practice")}
+              >
+                Start
+              </Button>
             </div>
           </SurfaceCard>
 
@@ -659,15 +739,36 @@ export function LearnPage() {
                 value={revTitle}
                 onChange={(e) => setRevTitle(e.target.value)}
                 placeholder="Topic or formula..."
+                disabled={!online}
               />
-              <Button type="submit" disabled={addRevision.isPending}>
-                <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add
+              <Button type="submit" loading={addRevision.isPending} disabled={!online || !revTitle.trim()}>
+                {!addRevision.isPending && <Plus className="h-[18px] w-[18px]" strokeWidth={2} />} Add
               </Button>
             </form>
+            {!revTitle.trim() && online && (
+              <DisabledHint>Enter a topic or formula to add.</DisabledHint>
+            )}
           </SurfaceCard>
 
+          {revQ.error && revQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh revisions — showing saved queue." : "Offline — showing saved revisions."}
+              onRetry={() => revQ.refetch()}
+              retrying={revQ.isFetching}
+            />
+          )}
+
           {revQ.isLoading ? (
-            <Skeleton className="h-36 w-full" />
+            <RoutinesListSkeleton rows={3} />
+          ) : revQ.error && !revQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load revisions"
+              description={revQ.error instanceof ApiError ? revQ.error.detail : "Check your connection and retry."}
+              onRetry={() => revQ.refetch()}
+              retrying={revQ.isFetching}
+            />
           ) : !revQ.data?.revisions.length ? (
             <EmptyState
               icon={<RotateCcw className="h-5 w-5" strokeWidth={2} />}
@@ -692,11 +793,24 @@ export function LearnPage() {
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {r.status === "pending" && (
-                      <Button size="sm" variant="soft" onClick={() => completeRevision.mutate(r.id)}>
+                      <Button
+                        size="sm"
+                        variant="soft"
+                        loading={completeRevision.isPending && completeRevision.variables === r.id}
+                        disabled={!online}
+                        onClick={() => completeRevision.mutate(r.id)}
+                      >
                         <CheckCircle2 className="h-4 w-4" strokeWidth={2} /> Done
                       </Button>
                     )}
-                    <Button size="icon" variant="ghost" onClick={() => deleteRevision.mutate(r.id)} aria-label="Delete revision">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      loading={deleteRevision.isPending && deleteRevision.variables === r.id}
+                      disabled={!online}
+                      onClick={() => deleteRevision.mutate(r.id)}
+                      aria-label="Delete revision"
+                    >
                       <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                     </Button>
                   </div>
@@ -719,6 +833,9 @@ export function LearnPage() {
                 Stopwatch
               </Button>
             </div>
+            {Boolean(activeSession) && (
+              <DisabledHint>Stop the active session to switch mode.</DisabledHint>
+            )}
 
             <div className="text-5xl sm:text-6xl font-bold tabular-nums tracking-tight text-[var(--ink)]">
               {activeSession
@@ -744,22 +861,32 @@ export function LearnPage() {
               />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               {activeSession ? (
-                <Button size="lg" variant="danger" onClick={() => stopTimer.mutate(activeSession.id)} disabled={stopTimer.isPending}>
-                  <Square className="h-[18px] w-[18px]" strokeWidth={2} /> Stop & Save
+                <Button size="lg" variant="danger" loading={stopTimer.isPending} disabled={!online} onClick={() => stopTimer.mutate(activeSession.id)}>
+                  {!stopTimer.isPending && <Square className="h-[18px] w-[18px]" strokeWidth={2} />} Stop & Save
                 </Button>
               ) : (
-                <Button size="lg" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
-                  <Play className="h-[18px] w-[18px]" strokeWidth={2} /> Start Focus
+                <Button size="lg" loading={startTimer.isPending} disabled={!online} onClick={() => startTimer.mutate()}>
+                  {!startTimer.isPending && <Play className="h-[18px] w-[18px]" strokeWidth={2} />} Start Focus
                 </Button>
+              )}
+              {!online && (
+                <DisabledHint>Timer sync requires an internet connection.</DisabledHint>
               )}
             </div>
           </SurfaceCard>
 
           <SurfaceCard className="space-y-3 text-left">
             <h4 className="text-sm font-semibold truncate">Session History</h4>
-            {!sessionsQ.data?.sessions.filter((s) => s.ended_at).length ? (
+            {sessionsQ.error && !sessionsQ.data ? (
+              <InlineError
+                offline={!online}
+                message={sessionsQ.error instanceof ApiError ? sessionsQ.error.detail : "Couldn't load session history."}
+                onRetry={() => sessionsQ.refetch()}
+                retrying={sessionsQ.isFetching}
+              />
+            ) : !sessionsQ.data?.sessions.filter((s) => s.ended_at).length ? (
               <p className="text-xs text-[var(--ink-muted)] py-3 text-left">No sessions yet.</p>
             ) : (
               <div className="divide-y divide-[var(--line)]">
@@ -780,7 +907,7 @@ export function LearnPage() {
                             {s.notes ? ` • ${s.notes}` : ""}
                           </div>
                         </div>
-                        <Button size="icon" variant="ghost" onClick={() => delSession.mutate(s.id)} aria-label="Delete session">
+                        <Button size="icon" variant="ghost" loading={delSession.isPending && delSession.variables === s.id} disabled={!online} onClick={() => delSession.mutate(s.id)} aria-label="Delete session">
                           <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                         </Button>
                       </div>
@@ -841,8 +968,10 @@ export function LearnPage() {
             <input type="range" min={1} max={5} value={tConf} onChange={(e) => setTConf(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
           </Field>
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setEditTopic(null)}>Cancel</Button>
-            <Button onClick={() => saveMastery.mutate()}>Save Progress</Button>
+            <Button variant="secondary" disabled={saveMastery.isPending} onClick={() => setEditTopic(null)}>Cancel</Button>
+            <Button loading={saveMastery.isPending} disabled={!online} onClick={() => saveMastery.mutate()}>
+              {saveMastery.isPending ? "Saving…" : "Save Progress"}
+            </Button>
           </div>
         </div>
       </ModalSheet>
@@ -860,8 +989,10 @@ export function LearnPage() {
           <Field label="Tags (comma-separated)"><Input value={nTags} onChange={(e) => setNTags(e.target.value)} placeholder="formula, polity, revision" /></Field>
           {editNote ? (
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={() => setNoteOpen(false)}>Cancel</Button>
-              <Button type="submit" disabled={saveNote.isPending}>Save Note</Button>
+              <Button type="button" variant="secondary" disabled={saveNote.isPending} onClick={() => setNoteOpen(false)}>Cancel</Button>
+              <Button type="submit" loading={saveNote.isPending} disabled={!online}>
+                {saveNote.isPending ? "Saving…" : "Save Note"}
+              </Button>
             </div>
           ) : (
             <div className="space-y-2 pt-1">
@@ -907,8 +1038,10 @@ export function LearnPage() {
               {summaryPreview.text}
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setSummaryPreview(null)}>Cancel</Button>
-              <Button onClick={() => saveSummary.mutate(summaryPreview)}>Save Summary to Note</Button>
+              <Button variant="secondary" disabled={saveSummary.isPending} onClick={() => setSummaryPreview(null)}>Cancel</Button>
+              <Button loading={saveSummary.isPending} disabled={!online} onClick={() => saveSummary.mutate(summaryPreview)}>
+                {saveSummary.isPending ? "Saving…" : "Save Summary to Note"}
+              </Button>
             </div>
           </div>
         )}

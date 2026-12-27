@@ -4,19 +4,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Flag, Grid3X3 } from "lucide-react";
 import { toast } from "sonner";
 import { MockResultView } from "@/components/learn/MockResultView";
-import { Badge, Button, EmptyState, ModalSheet, Skeleton, SurfaceCard } from "@/components/ui/primitives";
+import { Badge, Button, EmptyState, ModalSheet, SurfaceCard } from "@/components/ui/primitives";
+import { DisabledHint, ErrorState, InlineError, QuizSkeleton } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { formatClock, quizModeLabel } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { QuizAttempt } from "@/types/api";
 
 export function QuizPage() {
+  const online = useOnlineStatus();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const attemptId = params.get("id");
 
-  const { data: attempt, isLoading, error } = useQuery({
+  const { data: attempt, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["attempt", attemptId],
     queryFn: () => api.get<QuizAttempt>(`/api/quizzes/attempts/${attemptId}`),
     enabled: Boolean(attemptId),
@@ -114,22 +117,28 @@ export function QuizPage() {
   if (!attemptId) {
     return (
       <EmptyState
-        icon={<Clock className="h-6 w-6" />}
+        icon={<Clock className="h-5 w-5" strokeWidth={2} />}
         title="No quiz selected"
         description="Start a quiz or mock test from Learn."
-        action={<Button onClick={() => navigate("/learn?tab=practice")}>Go to Practice & Mock</Button>}
+        action={<Button onClick={() => navigate("/learn?tab=practice")}>Go to Practice</Button>}
       />
     );
   }
 
-  if (isLoading) return <Skeleton className="h-80 w-full" />;
+  if (isLoading) return <QuizSkeleton />;
   if (error || !activeAttempt) {
     return (
-      <EmptyState
-        icon={<Clock className="h-6 w-6" />}
-        title="Quiz not found"
-        description={error instanceof ApiError ? error.detail : "Unable to load this attempt."}
-        action={<Button onClick={() => navigate("/learn?tab=practice")}>Back to Learn</Button>}
+      <ErrorState
+        offline={!online}
+        title="Unable to load quiz"
+        description={error instanceof ApiError ? error.detail : "Could not load this attempt."}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+        secondaryAction={
+          <Button size="sm" variant="ghost" onClick={() => navigate("/learn?tab=practice")}>
+            Back to Learn
+          </Button>
+        }
       />
     );
   }
@@ -332,12 +341,25 @@ export function QuizPage() {
               <div className="text-[11px]">Unanswered</div>
             </div>
           </div>
+          {submitMut.isError && (
+            <InlineError
+              offline={!online}
+              message={submitMut.error instanceof ApiError ? submitMut.error.detail : "Could not submit — your answers are kept."}
+            />
+          )}
           <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setConfirmOpen(false)}>Keep Going</Button>
-            <Button onClick={() => submitMut.mutate()} disabled={submitMut.isPending}>
-              {submitMut.isPending ? "Submitting..." : "Confirm & Submit"}
+            <Button variant="secondary" disabled={submitMut.isPending} onClick={() => setConfirmOpen(false)}>Keep Going</Button>
+            <Button
+              loading={submitMut.isPending}
+              disabled={!online}
+              onClick={() => submitMut.mutate()}
+            >
+              {submitMut.isPending ? "Submitting…" : "Confirm & Submit"}
             </Button>
           </div>
+          {!online && (
+            <DisabledHint>Offline — reconnect to submit. Your answers remain saved on this screen.</DisabledHint>
+          )}
         </div>
       </ModalSheet>
     </div>

@@ -31,17 +31,24 @@ import {
   Input,
   ProgressRing,
   SegmentedTabs,
-  Skeleton,
   SurfaceCard,
 } from "@/components/ui/primitives";
+import {
+  CardGridSkeleton,
+  ErrorState,
+  InlineError,
+  RoutinesListSkeleton,
+} from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { formatShortDate } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { Goal, Habit, Routine, Task } from "@/types/api";
 
 type RoutinesTab = "tasks" | "routines" | "habits" | "goals" | "calendar";
 
 export function RoutinesPage() {
+  const online = useOnlineStatus();
   const [params, setParams] = useSearchParams();
   const initialTab = (params.get("tab") as RoutinesTab) || "tasks";
   const [tab, setTab] = useState<RoutinesTab>(
@@ -334,15 +341,32 @@ export function RoutinesPage() {
             </div>
           </div>
 
+          {tasksQ.error && tasksQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh tasks — showing saved list." : "Offline — showing saved tasks."}
+              onRetry={() => tasksQ.refetch()}
+              retrying={tasksQ.isFetching}
+            />
+          )}
+
           {tasksQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <RoutinesListSkeleton rows={4} />
+          ) : tasksQ.error && !tasksQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load tasks"
+              description={tasksQ.error instanceof ApiError ? tasksQ.error.detail : "Check your connection and retry."}
+              onRetry={() => tasksQ.refetch()}
+              retrying={tasksQ.isFetching}
+            />
           ) : !allTasks.length ? (
             <EmptyState
               icon={<CheckCircle2 className="h-5 w-5" strokeWidth={2} />}
               title="No tasks"
               description="Add your first task."
               action={
-                <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
+                <Button onClick={() => { setEditTask(null); setTaskOpen(true); }} disabled={!online}>
                   <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Task
                 </Button>
               }
@@ -350,13 +374,16 @@ export function RoutinesPage() {
           ) : (
             <SurfaceCard className="p-2">
               <ul className="divide-y divide-[var(--line)]">
-                {allTasks.map((t) => (
-                  <li key={t.id} className="p-2.5 flex items-start gap-3 hover:bg-[var(--card-hover)] rounded-xl transition">
+                {allTasks.map((t) => {
+                  const busy = (toggleTask.isPending && toggleTask.variables?.id === t.id) || (delTask.isPending && delTask.variables === t.id);
+                  return (
+                  <li key={t.id} className={cn("p-2.5 flex items-start gap-3 hover:bg-[var(--card-hover)] rounded-xl transition", busy && "opacity-60")}>
                     <button
                       type="button"
+                      disabled={busy || !online}
                       onClick={() => toggleTask.mutate(t)}
                       aria-label="Toggle task completion"
-                      className="pressable mt-0.5 cursor-pointer shrink-0"
+                      className="pressable mt-0.5 cursor-pointer shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
                     >
                       {t.status === "completed" ? (
                         <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
@@ -386,15 +413,16 @@ export function RoutinesPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-0.5 shrink-0">
-                      <Button size="icon" variant="ghost" onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
+                      <Button size="icon" variant="ghost" disabled={busy || !online} onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
                         <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
+                      <Button size="icon" variant="ghost" loading={delTask.isPending && delTask.variables === t.id} disabled={busy || !online} onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
                         <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </SurfaceCard>
           )}
@@ -458,14 +486,30 @@ export function RoutinesPage() {
               <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Routine
             </Button>
           </div>
+          {routinesQ.error && routinesQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh routines — showing saved list." : "Offline — showing saved routines."}
+              onRetry={() => routinesQ.refetch()}
+              retrying={routinesQ.isFetching}
+            />
+          )}
           {routinesQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <CardGridSkeleton cards={2} />
+          ) : routinesQ.error && !routinesQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load routines"
+              description={routinesQ.error instanceof ApiError ? routinesQ.error.detail : "Check your connection and retry."}
+              onRetry={() => routinesQ.refetch()}
+              retrying={routinesQ.isFetching}
+            />
           ) : !routinesQ.data?.routines.length ? (
             <EmptyState
               icon={<Repeat className="h-5 w-5" strokeWidth={2} />}
               title="No routines"
               description="Create a daily or weekly routine."
-              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Routine</Button>}
+              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }} disabled={!online}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Routine</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -490,13 +534,14 @@ export function RoutinesPage() {
                           <li key={idx}>
                             <button
                               type="button"
+                              disabled={!online || (logRoutine.isPending && logRoutine.variables?.id === r.id)}
                               onClick={() => {
                                 const next = checked
                                   ? r.checked_items.filter((i) => i !== idx)
                                   : [...r.checked_items, idx];
                                 logRoutine.mutate({ id: r.id, checked: next });
                               }}
-                              className="pressable w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--card-hover)] cursor-pointer"
+                              className="pressable w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--card-hover)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                             >
                               {checked ? (
                                 <CheckCircle2 className="h-[18px] w-[18px] text-[var(--success)] shrink-0" strokeWidth={2} />
@@ -511,14 +556,27 @@ export function RoutinesPage() {
                     </ul>
                   )}
                   <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
-                    <Button size="sm" variant="soft" onClick={() => routineToTask.mutate(r.id)}>
+                    <Button
+                      size="sm"
+                      variant="soft"
+                      loading={routineToTask.isPending && routineToTask.variables === r.id}
+                      disabled={!online}
+                      onClick={() => routineToTask.mutate(r.id)}
+                    >
                       <CalendarPlus className="h-4 w-4" strokeWidth={2} /> Add to Today
                     </Button>
                     <div className="flex gap-1">
-                      <Button size="icon" variant="ghost" onClick={() => { setEditRoutine(r); setRoutineOpen(true); }} aria-label="Edit routine">
+                      <Button size="icon" variant="ghost" disabled={!online} onClick={() => { setEditRoutine(r); setRoutineOpen(true); }} aria-label="Edit routine">
                         <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => delRoutine.mutate(r.id)} aria-label="Delete routine">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        loading={delRoutine.isPending && delRoutine.variables === r.id}
+                        disabled={!online}
+                        onClick={() => delRoutine.mutate(r.id)}
+                        aria-label="Delete routine"
+                      >
                         <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
@@ -535,31 +593,50 @@ export function RoutinesPage() {
         <div className="space-y-3">
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">28-day streaks &amp; history.</p>
-            <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}>
+            <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}>
               <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Habit
             </Button>
           </div>
+          {habitsQ.error && habitsQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh habits — showing saved list." : "Offline — showing saved habits."}
+              onRetry={() => habitsQ.refetch()}
+              retrying={habitsQ.isFetching}
+            />
+          )}
           {habitsQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <RoutinesListSkeleton rows={3} />
+          ) : habitsQ.error && !habitsQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load habits"
+              description={habitsQ.error instanceof ApiError ? habitsQ.error.detail : "Check your connection and retry."}
+              onRetry={() => habitsQ.refetch()}
+              retrying={habitsQ.isFetching}
+            />
           ) : !habitsQ.data?.habits.length ? (
             <EmptyState
               icon={<Flame className="h-5 w-5" strokeWidth={2} />}
               title="No habits"
               description="Build daily or weekly habits."
-              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Habit</Button>}
+              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Habit</Button>}
             />
           ) : (
             <div className="space-y-3">
-              {habitsQ.data.habits.map((h) => (
-                <SurfaceCard key={h.id} className="space-y-3">
+              {habitsQ.data.habits.map((h) => {
+                const habitBusy = (toggleHabit.isPending && toggleHabit.variables?.id === h.id) || (delHabit.isPending && delHabit.variables === h.id);
+                return (
+                <SurfaceCard key={h.id} className={cn("space-y-3", habitBusy && "opacity-70")}>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
                       <button
                         type="button"
+                        disabled={!online || habitBusy}
                         onClick={() => toggleHabit.mutate({ id: h.id })}
                         aria-label={`Toggle ${h.name}`}
                         className={cn(
-                          "pressable h-10 w-10 rounded-xl flex items-center justify-center cursor-pointer shrink-0 border",
+                          "pressable h-10 w-10 rounded-xl flex items-center justify-center cursor-pointer shrink-0 border disabled:opacity-45 disabled:cursor-not-allowed",
                           h.completed_today
                             ? "text-white border-transparent bg-[var(--accent)]"
                             : "bg-[var(--card-inset)] border-[var(--line-strong)] text-[var(--ink-subtle)]"
@@ -579,10 +656,17 @@ export function RoutinesPage() {
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
-                      <Button size="icon" variant="ghost" onClick={() => { setEditHabit(h); setHabitOpen(true); }} aria-label="Edit habit">
+                      <Button size="icon" variant="ghost" disabled={!online || habitBusy} onClick={() => { setEditHabit(h); setHabitOpen(true); }} aria-label="Edit habit">
                         <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
-                      <Button size="icon" variant="ghost" onClick={() => delHabit.mutate(h.id)} aria-label="Delete habit">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        loading={delHabit.isPending && delHabit.variables === h.id}
+                        disabled={!online || habitBusy}
+                        onClick={() => delHabit.mutate(h.id)}
+                        aria-label="Delete habit"
+                      >
                         <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
@@ -593,9 +677,10 @@ export function RoutinesPage() {
                         <button
                           key={cell.date}
                           type="button"
+                          disabled={!online || habitBusy}
                           title={`${formatShortDate(cell.date)}${cell.completed ? " (Done)" : ""}`}
                           onClick={() => toggleHabit.mutate({ id: h.id, log_date: cell.date })}
-                          className="pressable h-4 rounded-[4px] cursor-pointer"
+                          className="pressable h-4 rounded-[4px] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                           style={{
                             backgroundColor: cell.completed ? "var(--accent)" : "var(--card-inset)",
                             opacity: cell.completed ? 1 : 0.85,
@@ -605,7 +690,8 @@ export function RoutinesPage() {
                     </div>
                   )}
                 </SurfaceCard>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
@@ -622,18 +708,34 @@ export function RoutinesPage() {
                 </Button>
               ))}
             </div>
-            <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}>
+            <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}>
               <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Goal
             </Button>
           </div>
+          {goalsQ.error && goalsQ.data && (
+            <InlineError
+              offline={!online}
+              message={online ? "Couldn't refresh goals — showing saved list." : "Offline — showing saved goals."}
+              onRetry={() => goalsQ.refetch()}
+              retrying={goalsQ.isFetching}
+            />
+          )}
           {goalsQ.isLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <CardGridSkeleton cards={2} />
+          ) : goalsQ.error && !goalsQ.data ? (
+            <ErrorState
+              offline={!online}
+              title="Unable to load goals"
+              description={goalsQ.error instanceof ApiError ? goalsQ.error.detail : "Check your connection and retry."}
+              onRetry={() => goalsQ.refetch()}
+              retrying={goalsQ.isFetching}
+            />
           ) : !goalsQ.data?.goals.length ? (
             <EmptyState
               icon={<Target className="h-5 w-5" strokeWidth={2} />}
               title="No goals"
               description="Set goals. Track milestones. Make progress."
-              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Goal</Button>}
+              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Goal</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -664,8 +766,9 @@ export function RoutinesPage() {
                         <li key={m.id}>
                           <button
                             type="button"
+                            disabled={!online || (toggleMilestone.isPending && toggleMilestone.variables?.g.id === g.id)}
                             onClick={() => toggleMilestone.mutate({ g, mid: m.id })}
-                            className="pressable flex items-center gap-2 text-xs py-1 cursor-pointer w-full text-left"
+                            className="pressable flex items-center gap-2 text-xs py-1 cursor-pointer w-full text-left disabled:opacity-45 disabled:cursor-not-allowed"
                           >
                             {m.done ? <CheckCircle2 className="h-4 w-4 text-[var(--success)] shrink-0" strokeWidth={2} /> : <Circle className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />}
                             <span className={cn("break-words", m.done && "line-through text-[var(--ink-muted)]")}>{m.title}</span>
@@ -675,10 +778,17 @@ export function RoutinesPage() {
                     </ul>
                   )}
                   <div className="flex justify-end gap-1 pt-2 border-t border-[var(--line)]">
-                    <Button size="icon" variant="ghost" onClick={() => { setEditGoal(g); setGoalOpen(true); }} aria-label="Edit goal">
+                    <Button size="icon" variant="ghost" disabled={!online} onClick={() => { setEditGoal(g); setGoalOpen(true); }} aria-label="Edit goal">
                       <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                     </Button>
-                    <Button size="icon" variant="ghost" onClick={() => delGoal.mutate(g.id)} aria-label="Delete goal">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      loading={delGoal.isPending && delGoal.variables === g.id}
+                      disabled={!online}
+                      onClick={() => delGoal.mutate(g.id)}
+                      aria-label="Delete goal"
+                    >
                       <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                     </Button>
                   </div>

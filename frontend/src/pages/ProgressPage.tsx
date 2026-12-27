@@ -27,11 +27,12 @@ import {
   Button,
   EmptyState,
   SegmentedTabs,
-  Skeleton,
   SurfaceCard,
 } from "@/components/ui/primitives";
-import { api } from "@/lib/api";
+import { ErrorState, InlineError, ProgressSkeleton, SyncingPill } from "@/components/ui/states";
+import { api, ApiError } from "@/lib/api";
 import { formatShortDate, quizModeLabel } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { AnalyticsPayload } from "@/types/api";
 
@@ -48,10 +49,11 @@ type ProgressSection = "overview" | "study" | "habits" | "tasks";
 
 export function ProgressPage() {
   const navigate = useNavigate();
+  const online = useOnlineStatus();
   const [range, setRange] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [section, setSection] = useState<ProgressSection>("overview");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["analytics", range],
     queryFn: () => api.get<AnalyticsPayload>(`/api/analytics?range=${range}`),
   });
@@ -83,21 +85,28 @@ export function ProgressPage() {
   }, [data?.daily_trend]);
 
   if (isLoading) {
+    return <ProgressSkeleton />;
+  }
+
+  if (error && !data) {
     return (
-      <div className="space-y-4">
-        <Skeleton className="h-14 w-64" />
-        <Skeleton className="h-64 w-full" />
-        <Skeleton className="h-28 w-full" />
-      </div>
+      <ErrorState
+        offline={!online}
+        title="Unable to load analytics"
+        description={error instanceof ApiError ? error.detail : "Check your connection and retry."}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
     );
   }
 
   if (!data) {
     return (
       <EmptyState
-        icon={<BarChart3 className="h-6 w-6" />}
-        title="No analytics available"
-        description="Log activity to see your reports."
+        icon={<BarChart3 className="h-5 w-5" strokeWidth={2} />}
+        title="No analytics yet"
+        description="Log activity to unlock reports."
+        action={<Button size="sm" onClick={() => navigate("/routines")}>Open Routines</Button>}
       />
     );
   }
@@ -117,8 +126,6 @@ export function ProgressPage() {
   const hasStudy = studyChartData.some((d) => d.study_minutes > 0);
   const hasScore = chartData.some((d) => d.score > 0);
   const windowLabel = range === "daily" ? "7D avg" : range === "weekly" ? "14D avg" : "30D avg";
-
-  const subjectBarColors = ["#2575fc", "#0ea371", "#7c5dfa", "#f59e0b"];
 
   const rangeToggle = (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -157,12 +164,24 @@ export function ProgressPage() {
 
   return (
     <div className="space-y-4">
+      {error && (
+        <InlineError
+          offline={!online}
+          message={online ? "Couldn't refresh analytics — showing saved report." : "Offline — showing saved report."}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 text-left">
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
-            Progress
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+              Progress
+            </h2>
+            {isFetching && !isLoading && online && <SyncingPill />}
+          </div>
           <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">Reports &amp; trends</p>
         </div>
         <div className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink-muted)] shrink-0">

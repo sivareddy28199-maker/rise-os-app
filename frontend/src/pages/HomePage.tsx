@@ -9,6 +9,7 @@ import {
   FilePlus2,
   Flame,
   Info,
+  Loader2,
   Play,
   Plus,
   Repeat,
@@ -22,13 +23,13 @@ import CometDial from "@/components/home/CometDial";
 import {
   Badge,
   Button,
-  EmptyState,
   ModalSheet,
-  Skeleton,
   SurfaceCard,
 } from "@/components/ui/primitives";
+import { DisabledHint, ErrorState, HomeSkeleton, InlineError, SyncingPill } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { formatClock, formatDuration, formatShortDate, greetingForHour } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { DashboardPayload } from "@/types/api";
@@ -36,6 +37,7 @@ import type { DashboardPayload } from "@/types/api";
 export function HomePage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const online = useOnlineStatus();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const [now, setNow] = useState(() => new Date());
@@ -46,7 +48,7 @@ export function HomePage() {
     return () => window.clearInterval(id);
   }, []);
 
-  const { data: dash, isLoading, error } = useQuery({
+  const { data: dash, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.get<DashboardPayload>("/api/dashboard"),
   });
@@ -78,26 +80,24 @@ export function HomePage() {
   });
 
   if (isLoading) {
-    return (
-      <div className="space-y-3.5">
-        <Skeleton className="h-44 w-full" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-52 w-full" />
-      </div>
-    );
+    return <HomeSkeleton />;
   }
 
-  if (error || !dash) {
+  if ((error || !dash) && !dash) {
     return (
-      <EmptyState
-        icon={<Info className="h-6 w-6" />}
-        title="Unable to load your dashboard"
+      <ErrorState
+        offline={!online}
+        title="Unable to load dashboard"
         description={error instanceof ApiError ? error.detail : "Check your connection and retry."}
-        action={<Button onClick={() => qc.invalidateQueries({ queryKey: ["dashboard"] })}>Retry</Button>}
+        onRetry={() => refetch()}
+        retrying={isFetching}
       />
     );
   }
 
+  if (!dash) return null;
+
+  const timerPending = startTimer.isPending || stopTimer.isPending;
   const activeElapsed = dash.active_session
     ? Math.max(0, Math.floor((now.getTime() - new Date(dash.active_session.started_at).getTime()) / 1000))
     : 0;
@@ -111,17 +111,23 @@ export function HomePage() {
   });
 
   const quickActions = [
-    { label: "Task", icon: Plus, onClick: () => navigate("/routines?tab=tasks&new=1") },
-    { label: "Habit", icon: Repeat, onClick: () => navigate("/routines?tab=habits&new=1") },
-    { label: "Note", icon: FilePlus2, onClick: () => navigate("/learn?tab=notes&new=1") },
+    { label: "Task", icon: Plus, onClick: () => navigate("/routines?tab=tasks&new=1"), disabled: false },
+    { label: "Habit", icon: Repeat, onClick: () => navigate("/routines?tab=habits&new=1"), disabled: false },
+    { label: "Note", icon: FilePlus2, onClick: () => navigate("/learn?tab=notes&new=1"), disabled: false },
     {
-      label: dash.active_session ? formatClock(activeElapsed) : "Focus",
-      icon: dash.active_session ? Square : Play,
+      label: timerPending
+        ? "Saving…"
+        : dash.active_session
+        ? formatClock(activeElapsed)
+        : "Focus",
+      icon: timerPending ? Loader2 : dash.active_session ? Square : Play,
       active: Boolean(dash.active_session),
+      loading: timerPending,
+      disabled: !online || timerPending,
       onClick: () => (dash.active_session ? stopTimer.mutate(dash.active_session.id) : startTimer.mutate()),
     },
-    { label: "Mock", icon: Trophy, onClick: () => navigate("/learn?tab=practice") },
-    { label: "MAX", icon: Sparkles, onClick: () => navigate("/max") },
+    { label: "Mock", icon: Trophy, onClick: () => navigate("/learn?tab=practice"), disabled: false },
+    { label: "MAX", icon: Sparkles, onClick: () => navigate("/max"), disabled: false },
   ];
 
   const overviewTiles = [
@@ -153,6 +159,15 @@ export function HomePage() {
 
   return (
     <div className="space-y-4">
+      {error && (
+        <InlineError
+          offline={!online}
+          message={online ? "Showing saved dashboard — refresh failed." : "Offline — showing saved dashboard."}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
+      )}
+
       {/* Greeting Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5 min-w-0 text-left">
@@ -162,6 +177,7 @@ export function HomePage() {
           <p className="text-[13px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
             <span>{dateLabel}</span>
             {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
+            {isFetching && !isLoading && online && <SyncingPill />}
           </p>
         </div>
         <div
@@ -348,23 +364,35 @@ export function HomePage() {
           <SurfaceCard className="p-4 space-y-3 h-full">
             <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] truncate">Quick Actions</h3>
             <div className="grid grid-cols-3 gap-2.5">
-              {quickActions.map(({ label, icon: Icon, active, onClick }) => (
+              {quickActions.map(({ label, icon: Icon, active, disabled, loading, onClick }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={onClick}
+                  disabled={disabled}
+                  title={disabled && !online ? "Reconnect to start or stop focus timer" : undefined}
                   className={cn(
-                    "pressable flex flex-col items-start justify-between gap-2 p-3 rounded-xl text-[12px] font-medium cursor-pointer text-left border",
+                    "pressable flex flex-col items-start justify-between gap-2 p-3 rounded-xl text-[12px] font-medium cursor-pointer text-left border disabled:opacity-45 disabled:cursor-not-allowed",
                     active
                       ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30"
                       : "surface-inset text-[var(--ink)] hover:bg-[var(--card-hover)]"
                   )}
                 >
-                  <Icon className={cn("h-[18px] w-[18px]", active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]")} strokeWidth={2} />
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px]",
+                      loading && "animate-spin",
+                      active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
+                    )}
+                    strokeWidth={2}
+                  />
                   <span className="truncate max-w-full">{label}</span>
                 </button>
               ))}
             </div>
+            {!online && (
+              <DisabledHint>Focus timer needs internet to sync.</DisabledHint>
+            )}
           </SurfaceCard>
         </div>
       </div>

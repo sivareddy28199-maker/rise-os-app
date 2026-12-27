@@ -20,16 +20,18 @@ import {
   ModalSheet,
   SegmentedTabs,
   Select,
-  Skeleton,
   SurfaceCard,
   Textarea,
 } from "@/components/ui/primitives";
+import { CardGridSkeleton, ErrorState, InlineError } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { formatShortDate } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { Article } from "@/types/api";
 
 export function CurrentAffairsView() {
+  const online = useOnlineStatus();
   const qc = useQueryClient();
   const [contentType, setContentType] = useState<"current_affairs" | "static_gk">("current_affairs");
   const [search, setSearch] = useState("");
@@ -43,7 +45,7 @@ export function CurrentAffairsView() {
   const [sourceLabel, setSourceLabel] = useState("");
   const [sourceUrl, setSourceUrl] = useState("");
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["articles", contentType, search, bookmarkedOnly],
     queryFn: () =>
       api.get<{ articles: Article[] }>(
@@ -83,6 +85,7 @@ export function CurrentAffairsView() {
     mutationFn: ({ id, body }: { id: string; body: { is_read?: boolean; is_bookmarked?: boolean } }) =>
       api.put(`/api/learn/articles/${id}/state`, body),
     onSuccess: refresh,
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not update entry."),
   });
 
   const deleteEntry = useMutation({
@@ -142,14 +145,31 @@ export function CurrentAffairsView() {
           >
             <Bookmark className="h-4 w-4" strokeWidth={2} /> Saved
           </Button>
-          <Button onClick={() => setModalOpen(true)}>
+          <Button onClick={() => setModalOpen(true)} disabled={!online}>
             <Plus className="h-4 w-4" strokeWidth={2} /> Add
           </Button>
         </div>
       </div>
 
+      {error && data && (
+        <InlineError
+          offline={!online}
+          message={online ? "Couldn't refresh entries — showing saved items." : "Offline — showing saved entries."}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
+      )}
+
       {isLoading ? (
-        <Skeleton className="h-40 w-full" />
+        <CardGridSkeleton cards={4} />
+      ) : error && !data ? (
+        <ErrorState
+          offline={!online}
+          title="Unable to load entries"
+          description={error instanceof ApiError ? error.detail : "Check your connection and retry."}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
       ) : !data?.articles.length ? (
         <EmptyState
           icon={<Newspaper className="h-5 w-5" strokeWidth={2} />}
@@ -161,7 +181,7 @@ export function CurrentAffairsView() {
           }
           action={
             contentType === "current_affairs" ? (
-              <Button onClick={() => setModalOpen(true)}>
+              <Button onClick={() => setModalOpen(true)} disabled={!online}>
                 <Plus className="h-4 w-4" strokeWidth={2} /> Add Entry
               </Button>
             ) : undefined
@@ -278,9 +298,9 @@ export function CurrentAffairsView() {
             </Field>
           </div>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setModalOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={createEntry.isPending}>
-              {createEntry.isPending ? "Saving..." : "Save Entry"}
+            <Button type="button" variant="secondary" disabled={createEntry.isPending} onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button type="submit" loading={createEntry.isPending} disabled={!online}>
+              {createEntry.isPending ? "Saving…" : "Save Entry"}
             </Button>
           </div>
         </form>

@@ -33,8 +33,15 @@ import {
   ModalSheet,
   SurfaceCard,
 } from "@/components/ui/primitives";
+import {
+  ChatMessagesSkeleton,
+  DisabledHint,
+  ErrorState,
+  InlineError,
+} from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useOnlineStatus } from "@/lib/pwa";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AIConversation, AIMessage, AIModelsResponse, AIPendingAction, AIStatus } from "@/types/api";
@@ -216,18 +223,20 @@ function PendingActionCard({
           <Button
             size="sm"
             variant="secondary"
-            disabled={confirmMut.isPending || rejectMut.isPending}
+            loading={rejectMut.isPending}
+            disabled={confirmMut.isPending}
             onClick={() => rejectMut.mutate()}
           >
-            Cancel
+            {rejectMut.isPending ? "Cancelling…" : "Cancel"}
           </Button>
           <Button
             size="sm"
             variant={isDestructive ? "danger" : "primary"}
-            disabled={confirmMut.isPending || rejectMut.isPending}
+            loading={confirmMut.isPending}
+            disabled={rejectMut.isPending}
             onClick={() => confirmMut.mutate()}
           >
-            {confirmMut.isPending ? "Saving..." : isDestructive ? "Confirm Delete" : "Confirm & Save"}
+            {confirmMut.isPending ? "Saving…" : isDestructive ? "Confirm Delete" : "Confirm & Save"}
           </Button>
         </div>
       )}
@@ -236,6 +245,7 @@ function PendingActionCard({
 }
 
 export function MaxAIPage() {
+  const online = useOnlineStatus();
   const { user } = useAuth();
   const { resolvedTheme } = useTheme();
   const qc = useQueryClient();
@@ -605,8 +615,20 @@ export function MaxAIPage() {
         </div>
       </div>
 
+      {/* Status / Models error notice */}
+      {(statusQ.isError || modelsQ.isError) && online && (
+        <InlineError
+          message="Couldn't check MAX AI status or models."
+          onRetry={() => {
+            statusQ.refetch();
+            modelsQ.refetch();
+          }}
+          retrying={statusQ.isFetching || modelsQ.isFetching}
+        />
+      )}
+
       {/* Compact single-row Gemini status bar (honest state + collapsible details) */}
-      {!aiStatus?.configured && (
+      {!statusQ.isLoading && aiStatus && !aiStatus.configured && (
         <SurfaceCard className="px-3.5 py-2.5 border-[var(--warning)]/35 bg-[var(--warning-soft)]/35">
           <details className="group">
             <summary className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink)] cursor-pointer list-none select-none">
@@ -655,7 +677,24 @@ export function MaxAIPage() {
       <div className="flex flex-col flex-1 min-h-[calc(100dvh-230px)] sm:min-h-[calc(100dvh-190px)] lg:min-h-[calc(100dvh-135px)]">
         {/* Scrollable Chat History / Left-Aligned Welcome State */}
         <div className="flex-1 overflow-y-auto overscroll-contain pb-4 flex flex-col min-h-0">
-          {messages.length === 0 && !sendMsg.isPending ? (
+          {selectedId && detailQ.isLoading ? (
+            <ChatMessagesSkeleton />
+          ) : selectedId && detailQ.error && !detailQ.data ? (
+            <div className="py-4">
+              <ErrorState
+                offline={!online}
+                title="Unable to load conversation"
+                description={detailQ.error instanceof ApiError ? detailQ.error.detail : "Check your connection and retry."}
+                onRetry={() => detailQ.refetch()}
+                retrying={detailQ.isFetching}
+                secondaryAction={
+                  <Button size="sm" variant="ghost" onClick={startNewDraft}>
+                    New chat
+                  </Button>
+                }
+              />
+            </div>
+          ) : messages.length === 0 && !sendMsg.isPending ? (
             <div className="flex-1 flex flex-col items-start justify-center text-left px-1 py-8 gap-4">
               <MaxRobotMascot className="w-16 h-16 sm:w-20 sm:h-20" />
               <div className="space-y-1.5 max-w-md">
@@ -747,25 +786,30 @@ export function MaxAIPage() {
         </div>
 
         {chatError && (
-          <div
-            role="alert"
-            className="mb-2.5 rounded-2xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-4 py-2.5 text-[12.5px] font-medium text-[var(--danger)] text-left"
-          >
-            {chatError}
-          </div>
+          <InlineError
+            className="mb-2.5"
+            offline={!online}
+            message={chatError}
+            onDismiss={() => setChatError("")}
+          />
         )}
 
         {/* Solid Hairline PromptBar Composer */}
-        <div className="pt-2 pb-1 w-full sticky bottom-0 bg-[var(--bg-canvas)]">
+        <div className="pt-2 pb-1 w-full sticky bottom-0 bg-[var(--bg-canvas)] space-y-1.5">
+          {!online && (
+            <DisabledHint>Offline — reconnect to send messages to MAX.</DisabledHint>
+          )}
           <GradientGlowCard
             theme={isDark ? "dark" : "light"}
             active={sendMsg.isPending || listening}
             borderRadius={20}
-            className="w-full"
+            className={cn("w-full", !online && "opacity-75")}
           >
             <PromptBar
               placeholder={
-                aiStatus?.configured
+                !online
+                  ? "Offline — reconnect to chat…"
+                  : aiStatus?.configured
                   ? "Ask MAX anything…"
                   : "Ask anything… (API key required)"
               }
@@ -783,6 +827,10 @@ export function MaxAIPage() {
               onToggleDictate={hasSpeechSupport ? toggleDictation : undefined}
               appendDraft={appendDraft}
               onSend={(text, { model }) => {
+                if (!online) {
+                  setChatError("You're offline. Reconnect to send your message.");
+                  return;
+                }
                 handleSend(text, { model, effort: "" });
               }}
               onStop={() => {
@@ -812,7 +860,15 @@ export function MaxAIPage() {
           <Button className="w-full" onClick={startNewDraft}>
             <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> New Chat
           </Button>
-          {conversations.length === 0 ? (
+          {convsQ.error && (
+            <InlineError
+              offline={!online}
+              message="Couldn't load conversations."
+              onRetry={() => convsQ.refetch()}
+              retrying={convsQ.isFetching}
+            />
+          )}
+          {conversations.length === 0 && !convsQ.isLoading ? (
             <p className="text-[13px] text-[var(--ink-muted)] text-left py-4">No conversations yet.</p>
           ) : (
             conversations.map((c) => (
@@ -836,7 +892,14 @@ export function MaxAIPage() {
                 >
                   {c.title}
                 </button>
-                <Button size="icon" variant="ghost" onClick={() => deleteConv.mutate(c.id)} aria-label="Delete conversation">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  loading={deleteConv.isPending && deleteConv.variables === c.id}
+                  disabled={!online}
+                  onClick={() => deleteConv.mutate(c.id)}
+                  aria-label="Delete conversation"
+                >
                   <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                 </Button>
               </div>

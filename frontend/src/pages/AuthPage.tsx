@@ -4,16 +4,20 @@ import { Lock, ShieldCheck, Smartphone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { Button, Field, Input, SegmentedTabs } from "@/components/ui/primitives";
+import { DisabledHint, InlineError, SuccessNotice } from "@/components/ui/states";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useOnlineStatus } from "@/lib/pwa";
 
 export function AuthPage() {
   const { user, login, register } = useAuth();
+  const online = useOnlineStatus();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [succeeded, setSucceeded] = useState(false);
   const [error, setError] = useState("");
 
   if (user) return <Navigate to="/" replace />;
@@ -21,6 +25,10 @@ export function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (!online) {
+      setError("You're offline. Reconnect to sign in.");
+      return;
+    }
     if (mode === "signup" && name.trim().length < 1) {
       setError("Please enter your name.");
       return;
@@ -38,10 +46,12 @@ export function AuthPage() {
     try {
       if (mode === "login") {
         await login(email.trim(), password);
+        setSucceeded(true);
         toast.success("Welcome back to Rise OS.");
       } else {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
         await register(name.trim(), email.trim(), password, tz);
+        setSucceeded(true);
         toast.success("Account created! Welcome to Rise OS.");
       }
     } catch (err) {
@@ -57,6 +67,13 @@ export function AuthPage() {
         <div className="flex justify-start px-1">
           <RiseBrandLockup size="lg" />
         </div>
+
+        {!online && (
+          <InlineError
+            offline
+            message="You're offline. Reconnect to sign in or create an account."
+          />
+        )}
 
         <div className="surface-card rounded-[20px] p-5 space-y-5">
           <SegmentedTabs
@@ -80,6 +97,7 @@ export function AuthPage() {
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
                   autoComplete="name"
+                  disabled={submitting || succeeded}
                   required
                 />
               </Field>
@@ -92,6 +110,7 @@ export function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 autoComplete="email"
+                disabled={submitting || succeeded}
                 required
               />
             </Field>
@@ -106,28 +125,44 @@ export function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === "signup" ? "Create password" : "Enter password"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                disabled={submitting || succeeded}
                 required
               />
             </Field>
 
             {error && (
-              <div
-                role="alert"
-                className="rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--danger)] text-left"
-              >
-                {error}
-              </div>
+              <InlineError
+                message={error}
+                onDismiss={() => setError("")}
+              />
             )}
 
-            <Button type="submit" size="lg" className="w-full" disabled={submitting}>
-              {submitting
-                ? mode === "login"
-                  ? "Signing in..."
-                  : "Creating..."
-                : mode === "login"
-                ? "Sign In"
-                : "Sign Up"}
-            </Button>
+            {succeeded && (
+              <SuccessNotice message="Signed in — opening Rise OS…" />
+            )}
+
+            <div className="space-y-1.5">
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                loading={submitting}
+                disabled={!online || succeeded}
+              >
+                {succeeded
+                  ? "Opening…"
+                  : submitting
+                  ? mode === "login"
+                    ? "Signing in…"
+                    : "Creating…"
+                  : mode === "login"
+                  ? "Sign In"
+                  : "Sign Up"}
+              </Button>
+              {!online && (
+                <DisabledHint>Requires an internet connection.</DisabledHint>
+              )}
+            </div>
           </form>
 
           <div className="pt-3 border-t border-[var(--line)] grid grid-cols-3 gap-2 text-left">

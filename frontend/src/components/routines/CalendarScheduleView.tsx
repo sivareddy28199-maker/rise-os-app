@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, ChevronLeft, ChevronRight, Repeat, Target } from "lucide-react";
-import { Badge, Button, Skeleton, SurfaceCard } from "@/components/ui/primitives";
-import { api } from "@/lib/api";
+import { Badge, Button, SurfaceCard } from "@/components/ui/primitives";
+import { CalendarSkeleton, ErrorState, InlineError } from "@/components/ui/states";
+import { api, ApiError } from "@/lib/api";
 import { formatShortDate, WEEKDAYS } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { Goal, Task } from "@/types/api";
 
@@ -20,10 +22,11 @@ interface CalendarResponse {
 }
 
 export function CalendarScheduleView() {
+  const online = useOnlineStatus();
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
   const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().slice(0, 10));
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["calendar", month],
     queryFn: () => api.get<CalendarResponse>(`/api/calendar?month=${month}`),
   });
@@ -53,14 +56,35 @@ export function CalendarScheduleView() {
 
   const activeDay = data?.days[selectedDate];
 
+  if (error && !data) {
+    return (
+      <ErrorState
+        offline={!online}
+        title="Unable to load calendar"
+        description={error instanceof ApiError ? error.detail : "Check your connection and try again."}
+        onRetry={() => refetch()}
+        retrying={isFetching}
+      />
+    );
+  }
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+    <div className="space-y-3">
+      {error && data && (
+        <InlineError
+          offline={!online}
+          message={online ? "Couldn't refresh calendar — showing saved schedule." : "Offline — showing saved schedule."}
+          onRetry={() => refetch()}
+          retrying={isFetching}
+        />
+      )}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
       <SurfaceCard className="lg:col-span-3 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-[var(--ink)]">{monthLabel}</h3>
           <div className="flex gap-1">
             <Button size="icon" variant="ghost" onClick={() => shiftMonth(-1)} aria-label="Previous month">
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={2} />
             </Button>
             <Button
               size="sm"
@@ -74,7 +98,7 @@ export function CalendarScheduleView() {
               Today
             </Button>
             <Button size="icon" variant="ghost" onClick={() => shiftMonth(1)} aria-label="Next month">
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" strokeWidth={2} />
             </Button>
           </div>
         </div>
@@ -86,7 +110,7 @@ export function CalendarScheduleView() {
         </div>
 
         {isLoading ? (
-          <Skeleton className="h-56 w-full" />
+          <CalendarSkeleton />
         ) : (
           <div className="grid grid-cols-7 gap-1">
             {gridCells.map((iso, i) => {
@@ -175,6 +199,7 @@ export function CalendarScheduleView() {
           </div>
         )}
       </SurfaceCard>
+      </div>
     </div>
   );
 }

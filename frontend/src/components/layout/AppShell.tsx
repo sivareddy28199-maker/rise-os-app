@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   BookOpen,
   CalendarCheck2,
   Home,
+  RefreshCw,
   Sparkles,
   UserCircle2,
   WifiOff,
 } from "lucide-react";
+import { toast } from "sonner";
 import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { useAuth } from "@/lib/auth";
 import { userInitials } from "@/lib/format";
@@ -73,11 +76,33 @@ function useKeyboardOpen(): boolean {
 export function AppShell() {
   const { user } = useAuth();
   const online = useOnlineStatus();
+  const qc = useQueryClient();
+  const isFetching = useIsFetching();
+  const wasOfflineRef = useRef(!online);
   const location = useLocation();
   const navigate = useNavigate();
   const screen = screenKey(location.pathname);
   const keyboardOpen = useKeyboardOpen();
   const initials = userInitials(user?.name, user?.email, user?.avatar_initials);
+
+  useEffect(() => {
+    if (online && wasOfflineRef.current) {
+      wasOfflineRef.current = false;
+      qc.invalidateQueries();
+      toast.success("Back online — syncing data.");
+    } else if (!online) {
+      wasOfflineRef.current = true;
+    }
+  }, [online, qc]);
+
+  const handleSync = () => {
+    qc.invalidateQueries();
+    if (navigator.onLine) {
+      toast("Checking connection and syncing…");
+    } else {
+      toast.warning("Still offline. Reconnect to sync changes.");
+    }
+  };
 
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
@@ -127,9 +152,22 @@ export function AppShell() {
       <div className="flex-1 lg:pl-[264px] min-w-0 flex flex-col pt-safe px-safe">
         {!online && (
           <div className="px-3 sm:px-5 lg:pr-6 pt-3">
-            <div className="max-w-[1040px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-[var(--warning)] text-left">
-              <WifiOff className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
-              <span>Offline. Changes need internet.</span>
+            <div
+              role="status"
+              className="max-w-[1040px] mx-auto rounded-[16px] bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs font-medium text-[var(--warning)] text-left"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <WifiOff className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+                <span className="leading-snug">Offline — showing saved data. Changes need internet.</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleSync}
+                className="pressable inline-flex items-center gap-1 rounded-full bg-[var(--card-solid)] border border-[var(--warning)]/30 px-3 min-h-[32px] text-[11.5px] font-semibold text-[var(--warning)] shrink-0 cursor-pointer"
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5", isFetching > 0 && "animate-spin")} strokeWidth={2} />
+                <span>Sync</span>
+              </button>
             </div>
           </div>
         )}

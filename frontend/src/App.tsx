@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { SplashScreen } from "@/components/ui/SplashScreen";
-import { Skeleton } from "@/components/ui/primitives";
+import { ShellSkeleton } from "@/components/ui/states";
 import { useAuth } from "@/lib/auth";
 import { AuthPage } from "@/pages/AuthPage";
 import { HomePage } from "@/pages/HomePage";
@@ -16,14 +16,7 @@ import { RoutinesPage } from "@/pages/RoutinesPage";
 function ProtectedShell() {
   const { user, loading } = useAuth();
   if (loading) {
-    return (
-      <div className="min-h-[100dvh] flex items-center justify-center p-6">
-        <div className="w-full max-w-sm space-y-3">
-          <Skeleton className="h-12 w-32 mx-auto" />
-          <Skeleton className="h-44 w-full" />
-        </div>
-      </div>
-    );
+    return <ShellSkeleton />;
   }
   if (!user) return <Navigate to="/auth" replace />;
   return <AppShell />;

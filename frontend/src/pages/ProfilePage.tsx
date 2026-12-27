@@ -23,13 +23,16 @@ import {
   Select,
   SurfaceCard,
 } from "@/components/ui/primitives";
+import { DisabledHint } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { userInitials } from "@/lib/format";
+import { useOnlineStatus } from "@/lib/pwa";
 import { useTheme, type GlassMode, type ThemeMode } from "@/lib/theme";
 import type { DashboardPayload, ProfilePayload } from "@/types/api";
 
 export function ProfilePage() {
+  const online = useOnlineStatus();
   const { user, targets, applyProfile, logout } = useAuth();
   const { theme, setTheme, setGlassMode } = useTheme();
 
@@ -197,7 +200,7 @@ export function ProfilePage() {
           title="Current active streak"
         >
           <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
-          <span>{dashQ.data?.current_streak ?? 0}d</span>
+          <span>{dashQ.data ? `${dashQ.data.current_streak}d` : dashQ.isLoading ? "…" : "—"}</span>
         </div>
       </div>
 
@@ -284,11 +287,14 @@ export function ProfilePage() {
               <option value="America/Los_Angeles">America/Los_Angeles</option>
             </Select>
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setEditOpen(false)}>Cancel</Button>
-            <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save Changes"}
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setEditOpen(false)}>Cancel</Button>
+              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
+                {saveProfile.isPending ? "Saving…" : "Save Changes"}
+              </Button>
+            </div>
+            {!online && <DisabledHint>Offline — reconnect to save changes.</DisabledHint>}
           </div>
         </div>
       </ModalSheet>
@@ -310,11 +316,14 @@ export function ProfilePage() {
               <Input type="number" min={1} max={200} value={dailyQuiz} onChange={(e) => setDailyQuiz(Number(e.target.value))} />
             </Field>
           </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setTargetsOpen(false)}>Cancel</Button>
-            <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save"}
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setTargetsOpen(false)}>Cancel</Button>
+              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
+                {saveProfile.isPending ? "Saving…" : "Save"}
+              </Button>
+            </div>
+            {!online && <DisabledHint>Offline — reconnect to save targets.</DisabledHint>}
           </div>
         </div>
       </ModalSheet>
@@ -350,11 +359,14 @@ export function ProfilePage() {
               <option value="reduced">Solid</option>
             </Select>
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setAppearanceOpen(false)}>Cancel</Button>
-            <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save"}
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setAppearanceOpen(false)}>Cancel</Button>
+              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
+                {saveProfile.isPending ? "Saving…" : "Save"}
+              </Button>
+            </div>
+            {!online && <DisabledHint>Offline — theme applies locally; reconnect to sync.</DisabledHint>}
           </div>
         </div>
       </ModalSheet>
@@ -362,20 +374,33 @@ export function ProfilePage() {
       {/* Notifications Sheet */}
       <ModalSheet open={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
         <div className="space-y-4">
-          <div className="rounded-xl surface-inset p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>
-              <div className="text-xs font-normal text-[var(--ink-muted)] capitalize">{notifPerm}</div>
+          <div className="space-y-2">
+            <div className="rounded-xl surface-inset p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>
+                <div className="text-xs font-normal text-[var(--ink-muted)] capitalize">{notifPerm}</div>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={requestNotif}
+                disabled={notifPerm !== "default"}
+              >
+                {notifPerm === "granted" ? "Allowed" : notifPerm === "denied" ? "Blocked" : "Allow"}
+              </Button>
             </div>
-            <Button variant="secondary" size="sm" onClick={requestNotif}>
-              Allow
-            </Button>
+            {notifPerm === "granted" && <DisabledHint>Alerts are already enabled on this device.</DisabledHint>}
+            {notifPerm === "denied" && <DisabledHint>Unblock notifications in your browser settings.</DisabledHint>}
+            {notifPerm === "unsupported" && <DisabledHint>Browser notifications are not supported here.</DisabledHint>}
           </div>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setNotifOpen(false)}>Cancel</Button>
-            <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save"}
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setNotifOpen(false)}>Cancel</Button>
+              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
+                {saveProfile.isPending ? "Saving…" : "Save"}
+              </Button>
+            </div>
+            {!online && <DisabledHint>Offline — reconnect to save preferences.</DisabledHint>}
           </div>
         </div>
       </ModalSheet>
@@ -462,9 +487,14 @@ export function ProfilePage() {
           <Field label="New Password (min 8 chars)">
             <Input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} minLength={8} required />
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setPwOpen(false)}>Cancel</Button>
-            <Button type="submit" disabled={changePw.isPending}>Update Password</Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" disabled={changePw.isPending} onClick={() => setPwOpen(false)}>Cancel</Button>
+              <Button type="submit" loading={changePw.isPending} disabled={!online}>
+                {changePw.isPending ? "Updating…" : "Update Password"}
+              </Button>
+            </div>
+            {!online && <DisabledHint>Offline — reconnect to update your password.</DisabledHint>}
           </div>
         </form>
       </ModalSheet>
@@ -489,15 +519,23 @@ export function ProfilePage() {
           <Field label='Type "RESET" to confirm'>
             <Input value={resetText} onChange={(e) => setResetText(e.target.value)} placeholder="RESET" />
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setResetOpen(false)}>Cancel</Button>
-            <Button
-              variant="danger"
-              onClick={() => resetData.mutate()}
-              disabled={resetText.trim().toUpperCase() !== "RESET" || resetData.isPending}
-            >
-              Confirm Reset
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" disabled={resetData.isPending} onClick={() => setResetOpen(false)}>Cancel</Button>
+              <Button
+                variant="danger"
+                loading={resetData.isPending}
+                onClick={() => resetData.mutate()}
+                disabled={!online || resetText.trim().toUpperCase() !== "RESET"}
+              >
+                {resetData.isPending ? "Resetting…" : "Confirm Reset"}
+              </Button>
+            </div>
+            {!online ? (
+              <DisabledHint>Offline — reconnect to reset data.</DisabledHint>
+            ) : resetText.trim().toUpperCase() !== "RESET" ? (
+              <DisabledHint>Type RESET above to enable.</DisabledHint>
+            ) : null}
           </div>
         </div>
       </ModalSheet>
@@ -519,11 +557,23 @@ export function ProfilePage() {
           <Field label="Confirm Password">
             <Input type="password" value={delPw} onChange={(e) => setDelPw(e.target.value)} required />
           </Field>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="secondary" onClick={() => setDelOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="danger" disabled={deleteAccount.isPending}>
-              Permanently Delete
-            </Button>
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="secondary" disabled={deleteAccount.isPending} onClick={() => setDelOpen(false)}>Cancel</Button>
+              <Button
+                type="submit"
+                variant="danger"
+                loading={deleteAccount.isPending}
+                disabled={!online || !delPw}
+              >
+                {deleteAccount.isPending ? "Deleting…" : "Permanently Delete"}
+              </Button>
+            </div>
+            {!online ? (
+              <DisabledHint>Offline — reconnect to delete your account.</DisabledHint>
+            ) : !delPw ? (
+              <DisabledHint>Enter your password to enable deletion.</DisabledHint>
+            ) : null}
           </div>
         </form>
       </ModalSheet>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------------------- */
@@ -39,7 +39,7 @@ export function GlassChrome({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Buttons (solid colors, consistent pressed states)                          */
+/* Buttons (solid colors, consistent pressed, loading & disabled states)      */
 /* -------------------------------------------------------------------------- */
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "soft" | "warning" | "dangerSoft";
 type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -47,11 +47,15 @@ type ButtonSize = "sm" | "md" | "lg" | "icon";
 export function Button({
   variant = "primary",
   size = "md",
+  loading = false,
+  disabled,
   className,
+  children,
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  loading?: boolean;
 }) {
   const styles: Record<ButtonVariant, string> = {
     primary: "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:scale-[0.97] active:opacity-90",
@@ -74,16 +78,22 @@ export function Button({
     lg: "min-h-[48px] px-5 text-[14.5px] font-medium tracking-[-0.008em] rounded-full gap-2 whitespace-nowrap",
     icon: "min-h-[40px] min-w-[40px] p-2 rounded-full justify-center",
   };
+  const isDisabled = Boolean(disabled || loading);
   return (
     <button
       {...props}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
       className={cn(
-        "inline-flex items-center justify-center transition-[transform,background-color,border-color,opacity] duration-120 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none",
+        "inline-flex items-center justify-center transition-[transform,background-color,border-color,opacity] duration-120 cursor-pointer disabled:opacity-45 disabled:saturate-50 disabled:cursor-not-allowed select-none",
         styles[variant],
         sizes[size],
         className
       )}
-    />
+    >
+      {loading && <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={2.2} aria-hidden="true" />}
+      {size === "icon" && loading ? null : children}
+    </button>
   );
 }
 
@@ -112,7 +122,7 @@ export function Field({
 }
 
 const inputBase =
-  "w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--card-inset)] px-3.5 py-2 text-[16px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition scroll-mb-6";
+  "w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--card-inset)] px-3.5 py-2 text-[16px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition scroll-mb-6 disabled:opacity-50 disabled:cursor-not-allowed";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (

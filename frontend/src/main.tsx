@@ -12,8 +12,19 @@ import "@/index.css";
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      networkMode: "offlineFirst",
+      retry: (failureCount, err) => {
+        if (!navigator.onLine) return false;
+        const status = (err as { status?: number })?.status;
+        if (status && status >= 400 && status < 500) return false;
+        return failureCount < 1;
+      },
       staleTime: 20_000,
+      gcTime: 30 * 60_000,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      networkMode: "online",
     },
   },
 });

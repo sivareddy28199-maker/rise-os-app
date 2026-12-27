@@ -181,7 +181,7 @@ export function TaskDialog({
         {initial ? (
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Changes"}</Button>
+            <Button type="submit" loading={saving}>{saving ? "Saving…" : "Save Changes"}</Button>
           </div>
         ) : (
           <CommitActions
@@ -342,7 +342,7 @@ export function RoutineDialog({
         {initial ? (
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Routine"}</Button>
+            <Button type="submit" loading={saving}>{saving ? "Saving…" : "Save Routine"}</Button>
           </div>
         ) : (
           <CommitActions
@@ -457,7 +457,7 @@ export function HabitDialog({
         {initial ? (
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Habit"}</Button>
+            <Button type="submit" loading={saving}>{saving ? "Saving…" : "Save Habit"}</Button>
           </div>
         ) : (
           <CommitActions
@@ -620,7 +620,7 @@ export function GoalDialog({
         {initial ? (
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={saving}>{saving ? "Saving..." : "Save Goal"}</Button>
+            <Button type="submit" loading={saving}>{saving ? "Saving…" : "Save Goal"}</Button>
           </div>
         ) : (
           <CommitActions
