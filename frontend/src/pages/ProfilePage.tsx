@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/primitives";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { userInitials } from "@/lib/format";
 import { useTheme, type GlassMode, type ThemeMode } from "@/lib/theme";
 import type { DashboardPayload, ProfilePayload } from "@/types/api";
 
@@ -161,117 +162,102 @@ export function ProfilePage() {
 
   const themeLabel = themeVal === "dark" ? "Dark" : themeVal === "system" ? "System" : "Light";
 
-  const settingRows = [
+  const settingGroups = [
     {
-      label: "Edit Profile",
-      value: tz,
-      icon: UserPen,
-      bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20",
-      color: "text-[#2575fc]",
-      onClick: () => setEditOpen(true),
+      heading: "Account",
+      rows: [
+        { label: "Edit Profile", value: tz, icon: UserPen, onClick: () => setEditOpen(true) },
+        { label: "Account & Security", value: "Manage", icon: ShieldCheck, onClick: () => setSecurityOpen(true) },
+      ],
     },
     {
-      label: "Custom Targets",
-      value: `${dailyTasks}t • ${dailyStudy}m`,
-      icon: Target,
-      bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20",
-      color: "text-[#7c5dfa]",
-      onClick: () => setTargetsOpen(true),
-    },
-    {
-      label: "Appearance & Theme",
-      value: themeLabel,
-      icon: Palette,
-      bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20",
-      color: "text-[#2575fc]",
-      onClick: () => setAppearanceOpen(true),
-    },
-    {
-      label: "Notifications",
-      value: remEnabled ? "On" : "Off",
-      icon: Bell,
-      bg: "bg-[#fff4e5] dark:bg-[#e08209]/20",
-      color: "text-[#e08209]",
-      onClick: () => setNotifOpen(true),
-    },
-    {
-      label: "Account and Security",
-      value: "Manage",
-      icon: ShieldCheck,
-      bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20",
-      color: "text-[#0ea371]",
-      onClick: () => setSecurityOpen(true),
+      heading: "Preferences",
+      rows: [
+        { label: "Daily Targets", value: `${dailyTasks}t • ${dailyStudy}m`, icon: Target, onClick: () => setTargetsOpen(true) },
+        { label: "Appearance", value: themeLabel, icon: Palette, onClick: () => setAppearanceOpen(true) },
+        { label: "Notifications", value: remEnabled ? "On" : "Off", icon: Bell, onClick: () => setNotifOpen(true) },
+      ],
     },
   ];
+
+  const initials = userInitials(user?.name, user?.email);
 
   return (
     <div className="space-y-4 max-w-[760px]">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div>
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
             Profile
           </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Your Account &amp; Settings</p>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Settings</p>
         </div>
         <div
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-4 min-h-[40px] text-[14px] font-bold tabular-nums shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
           title="Current active streak"
         >
-          <Flame className="h-[19px] w-[19px]" />
+          <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
           <span>{dashQ.data?.current_streak ?? 0}d</span>
         </div>
       </div>
 
-      {/* User Identity Banner + Personal Settings Grouped List + Sign Out */}
-      <div className="space-y-4">
-        <div className="hero-glass-blue rounded-[26px] p-4 sm:p-5 flex items-center gap-4">
-          <div className="h-16 w-16 rounded-2xl btn-rise-gradient text-white text-xl font-bold flex items-center justify-center shrink-0">
-            {user?.avatar_initials || "RO"}
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
-              {user?.name}
-            </h3>
-            <p className="text-xs font-medium text-[var(--ink-muted)] truncate">{user?.email}</p>
-            <Badge tone="purple">{user?.bio || "Personal Workspace"}</Badge>
-          </div>
+      {/* User Identity Card */}
+      <div className="surface-card rounded-[20px] p-4 flex items-center gap-4 text-left">
+        <div className="h-14 w-14 aspect-square rounded-2xl bg-[var(--accent)] text-white text-lg font-bold flex items-center justify-center shrink-0">
+          {initials}
         </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <h3 className="text-[18px] font-semibold tracking-[-0.02em] leading-snug text-[var(--ink)] break-words">
+            {user?.name}
+          </h3>
+          <p className="text-xs font-normal text-[var(--ink-muted)] break-all">{user?.email}</p>
+          {user?.bio && <Badge tone="neutral">{user.bio}</Badge>}
+        </div>
+      </div>
 
-        <div className="space-y-2">
-          <h3 className="text-[14px] font-semibold text-[var(--ink)] px-1">Personal Settings</h3>
+      {/* Grouped Settings Sections */}
+      {settingGroups.map((group) => (
+        <div key={group.heading} className="space-y-2 text-left">
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)] px-1">
+            {group.heading}
+          </h3>
           <SurfaceCard className="p-0 overflow-hidden">
             <div className="divide-y divide-[var(--line)]">
-              {settingRows.map(({ label, value, icon: Icon, bg, color, onClick }) => (
+              {group.rows.map(({ label, value, icon: Icon, onClick }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={onClick}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+                  className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
                 >
                   <span className="flex items-center gap-3 min-w-0">
-                    <span className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${bg}`}>
-                      <Icon className={`h-[19px] w-[19px] ${color}`} />
+                    <span className="h-9 w-9 rounded-xl bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
                     </span>
-                    <span className="text-[14px] font-semibold text-[var(--ink)] truncate">{label}</span>
+                    <span className="text-[14px] font-medium text-[var(--ink)] truncate">{label}</span>
                   </span>
                   <span className="flex items-center gap-1.5 shrink-0 text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
-                    <span>{value}</span>
-                    <ChevronRight className="h-[18px] w-[18px]" />
+                    <span className="truncate max-w-[120px]">{value}</span>
+                    <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2} />
                   </span>
                 </button>
               ))}
             </div>
           </SurfaceCard>
         </div>
+      ))}
 
-        {/* Soft Blush Sign Out Pill Button */}
+      {/* Session Group */}
+      <div className="space-y-2 text-left">
+        <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)] px-1">
+          Session
+        </h3>
         <button
           type="button"
           onClick={logout}
-          className="w-full min-h-[46px] rounded-full bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+          className="pressable w-full min-h-[46px] rounded-[20px] bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 cursor-pointer"
         >
-          <LogOut className="h-[18px] w-[18px]" /> Sign Out
+          <LogOut className="h-[18px] w-[18px]" strokeWidth={2} /> Sign Out
         </button>
       </div>
 
@@ -308,7 +294,7 @@ export function ProfilePage() {
       </ModalSheet>
 
       {/* Custom Targets Sheet */}
-      <ModalSheet open={targetsOpen} onClose={() => setTargetsOpen(false)} title="Custom Daily Targets">
+      <ModalSheet open={targetsOpen} onClose={() => setTargetsOpen(false)} title="Daily Targets">
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <Field label="Tasks / day">
@@ -327,14 +313,14 @@ export function ProfilePage() {
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setTargetsOpen(false)}>Cancel</Button>
             <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save Targets"}
+              {saveProfile.isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </div>
       </ModalSheet>
 
-      {/* Appearance & Theme Sheet */}
-      <ModalSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} title="Appearance & Theme">
+      {/* Appearance Sheet */}
+      <ModalSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} title="Appearance">
         <div className="space-y-4">
           <Field label="Theme">
             <Select
@@ -350,7 +336,7 @@ export function ProfilePage() {
               <option value="system">System</option>
             </Select>
           </Field>
-          <Field label="Liquid Glass Depth">
+          <Field label="Surface Blur">
             <Select
               value={glassVal}
               onChange={(e) => {
@@ -359,15 +345,15 @@ export function ProfilePage() {
                 setGlassMode(g);
               }}
             >
-              <option value="standard">Standard Blur</option>
-              <option value="subtle">Subtle Blur</option>
-              <option value="reduced">Reduced (Solid)</option>
+              <option value="standard">Standard</option>
+              <option value="subtle">Subtle</option>
+              <option value="reduced">Solid</option>
             </Select>
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setAppearanceOpen(false)}>Cancel</Button>
             <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save Changes"}
+              {saveProfile.isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </div>
@@ -376,82 +362,82 @@ export function ProfilePage() {
       {/* Notifications Sheet */}
       <ModalSheet open={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
         <div className="space-y-4">
-          <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
+          <div className="rounded-xl surface-inset p-3.5 flex items-center justify-between gap-3">
             <div>
               <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>
-              <div className="text-xs font-normal text-[var(--ink-muted)]">Status: {notifPerm}</div>
+              <div className="text-xs font-normal text-[var(--ink-muted)] capitalize">{notifPerm}</div>
             </div>
             <Button variant="secondary" size="sm" onClick={requestNotif}>
-              Request
+              Allow
             </Button>
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setNotifOpen(false)}>Cancel</Button>
             <Button onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
-              {saveProfile.isPending ? "Saving..." : "Save Preferences"}
+              {saveProfile.isPending ? "Saving..." : "Save"}
             </Button>
           </div>
         </div>
       </ModalSheet>
 
-      {/* Dedicated Account and Security Screen */}
+      {/* Account & Security Sheet */}
       <ModalSheet
         open={securityOpen}
         onClose={() => setSecurityOpen(false)}
-        title="Account and Security"
-        subtitle="Password, reset, and account deletion."
+        title="Account & Security"
+        subtitle="Password, reset, and deletion."
       >
         <div className="space-y-4">
-          <div className="rounded-2xl surface-inset divide-y divide-[var(--line)] overflow-hidden">
+          <div className="rounded-xl surface-inset divide-y divide-[var(--line)] overflow-hidden">
             <button
               type="button"
               onClick={() => setPwOpen(true)}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+              className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span className="h-9 w-9 rounded-xl bg-[#e8f1ff] dark:bg-[#2575fc]/20 text-[#2575fc] flex items-center justify-center shrink-0">
-                  <Lock className="h-4 w-4" />
+                <span className="h-9 w-9 rounded-xl bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+                  <Lock className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Change Password</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update your sign-in password</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update sign-in password</span>
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
             </button>
 
             <button
               type="button"
               onClick={() => setResetOpen(true)}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+              className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span className="h-9 w-9 rounded-xl bg-[var(--warning-soft)] text-[var(--warning)] flex items-center justify-center shrink-0">
-                  <RotateCcw className="h-4 w-4" />
+                <span className="h-9 w-9 rounded-xl bg-[var(--card-solid)] border border-[var(--line)] text-[var(--warning)] flex items-center justify-center shrink-0">
+                  <RotateCcw className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Reset Data</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or reset workspace</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or workspace</span>
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
             </button>
 
             <button
               type="button"
               onClick={() => setDelOpen(true)}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)]/70 transition cursor-pointer"
+              className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span className="h-9 w-9 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--danger)]">Delete Account</span>
                   <span className="block text-xs font-normal text-[var(--ink-muted)]">Delete account and data</span>
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+              <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
             </button>
           </div>
 

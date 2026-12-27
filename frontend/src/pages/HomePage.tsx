@@ -111,19 +111,17 @@ export function HomePage() {
   });
 
   const quickActions = [
-    { label: "Add Task", icon: Plus, color: "text-[#2575fc]", bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20", onClick: () => navigate("/routines?tab=tasks&new=1") },
-    { label: "Add Habit", icon: Repeat, color: "text-[#0ea371]", bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20", onClick: () => navigate("/routines?tab=habits&new=1") },
-    { label: "Add Note", icon: FilePlus2, color: "text-[#7c5dfa]", bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", onClick: () => navigate("/learn?tab=notes&new=1") },
+    { label: "Task", icon: Plus, onClick: () => navigate("/routines?tab=tasks&new=1") },
+    { label: "Habit", icon: Repeat, onClick: () => navigate("/routines?tab=habits&new=1") },
+    { label: "Note", icon: FilePlus2, onClick: () => navigate("/learn?tab=notes&new=1") },
     {
       label: dash.active_session ? formatClock(activeElapsed) : "Focus",
       icon: dash.active_session ? Square : Play,
-      color: dash.active_session ? "text-[#e03c48]" : "text-[#2575fc]",
-      bg: dash.active_session ? "bg-[#fdecef] dark:bg-[#e03c48]/20" : "bg-[#e8f1ff] dark:bg-[#2575fc]/20",
       active: Boolean(dash.active_session),
       onClick: () => (dash.active_session ? stopTimer.mutate(dash.active_session.id) : startTimer.mutate()),
     },
-    { label: "Full Mock", icon: Trophy, color: "text-[#e08209]", bg: "bg-[#fff4e5] dark:bg-[#e08209]/20", onClick: () => navigate("/learn?tab=practice") },
-    { label: "Ask MAX", icon: Sparkles, color: "text-[#7c5dfa]", bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", onClick: () => navigate("/max") },
+    { label: "Mock", icon: Trophy, onClick: () => navigate("/learn?tab=practice") },
+    { label: "MAX", icon: Sparkles, onClick: () => navigate("/max") },
   ];
 
   const overviewTiles = [
@@ -131,81 +129,76 @@ export function HomePage() {
       label: "Tasks",
       value: `${dash.tasks_today_completed}/${dash.tasks_today_total}`,
       icon: CheckCircle2,
-      iconBg: "bg-gradient-to-br from-[#34d399] to-[#0ea371]",
       to: "/routines?tab=tasks",
     },
     {
       label: "Habits",
       value: `${habitsDoneCount}/${dash.habits.length}`,
       icon: Repeat,
-      iconBg: "bg-gradient-to-br from-[#2dd4bf] to-[#0ea5e9]",
       to: "/routines?tab=habits",
     },
     {
       label: "Study",
       value: formatDuration(dash.study_today_seconds + activeElapsed),
       icon: Clock,
-      iconBg: "bg-gradient-to-br from-[#60a5fa] to-[#2575fc]",
       to: "/learn?tab=timer",
     },
     {
       label: "Goals",
       value: String(dash.goals.length),
       icon: Trophy,
-      iconBg: "bg-gradient-to-br from-[#fbbf24] to-[#f59e0b]",
       to: "/routines?tab=goals",
     },
   ];
 
   return (
-    <div className="space-y-3.5">
-      {/* Greeting Header directly on the luminous glass backdrop */}
-      <div className="flex items-start justify-between gap-3 px-0.5">
-        <div className="space-y-0.5 min-w-0">
-          <h2 className="text-[24px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-            {greetingForHour(now.getHours())}, {firstName}!
+    <div className="space-y-4">
+      {/* Greeting Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-0.5 min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+            {greetingForHour(now.getHours())}, {firstName}
           </h2>
-          <p className="text-[13.5px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-1.5">
-            <span>Let&apos;s make today productive</span>
-            <span className="text-[var(--ink-subtle)]">• {dateLabel}</span>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
+            <span>{dateLabel}</span>
             {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
           </p>
         </div>
         <div
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-4 min-h-[40px] text-[14px] font-bold tabular-nums shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
           title="Current active streak"
         >
-          <Flame className="h-[19px] w-[19px]" />
+          <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
           <span>{dash.current_streak}d</span>
         </div>
       </div>
 
-      {/* Hero: Auto-tracking CometDial Productivity Score Card */}
+      {/* Productivity Score Card (solid surface, CometDial) */}
       {(() => {
         const dialAccent =
           dash.productivity_score >= 80
-            ? isDark ? "#34d399" : "#0ea371"
+            ? isDark ? "#34d399" : "#047857"
             : dash.productivity_score >= 50
-            ? isDark ? "#60a5fa" : "#2575fc"
+            ? isDark ? "#4c96ff" : "#2563eb"
             : dash.productivity_score > 0
-            ? isDark ? "#a78bfa" : "#7c5dfa"
-            : isDark ? "#94a3b8" : "#64748b";
+            ? isDark ? "#a78bfa" : "#6d28d9"
+            : isDark ? "#788aab" : "#6e7f9b";
         const dialInk = isDark ? "#f1f5ff" : "#0f1c38";
         const pillars = [
-          { label: "Tasks", comp: dash.score_breakdown.tasks, bar: "from-[#34d399] to-[#0ea371]" },
-          { label: "Habits", comp: dash.score_breakdown.habits, bar: "from-[#2dd4bf] to-[#0ea5e9]" },
-          { label: "Study", comp: dash.score_breakdown.study, bar: "from-[#60a5fa] to-[#2575fc]" },
-          { label: "Quiz", comp: dash.score_breakdown.quiz, bar: "from-[#a78bfa] to-[#7c5dfa]" },
+          { label: "Tasks", comp: dash.score_breakdown.tasks },
+          { label: "Habits", comp: dash.score_breakdown.habits },
+          { label: "Study", comp: dash.score_breakdown.study },
+          { label: "Quiz", comp: dash.score_breakdown.quiz },
         ];
         return (
           <button
             type="button"
             onClick={() => setScoreInfoOpen(true)}
-            className="hero-glass-blue w-full rounded-[26px] p-4 sm:p-5 text-left relative overflow-hidden cursor-pointer hover:brightness-[1.01] transition"
+            className="surface-card pressable w-full rounded-[20px] p-4 text-left cursor-pointer hover:border-[var(--line-strong)]"
             aria-label="View daily productivity score breakdown"
           >
-            <div className="relative z-10 flex items-center gap-3.5 sm:gap-6">
-              <div className="shrink-0 -my-1">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <div className="shrink-0">
                 <CometDial
                   value={dash.productivity_score}
                   min={0}
@@ -216,9 +209,9 @@ export function HomePage() {
                   label="Daily Productivity Score"
                   accent={dialAccent}
                   ink={dialInk}
-                  size={136}
+                  size={128}
                   sweep={300}
-                  thickness={6.5}
+                  thickness={6}
                   speed={25}
                   tapBounce={0.2}
                   flickBounce={0.1}
@@ -232,30 +225,26 @@ export function HomePage() {
 
               <div className="min-w-0 flex-1 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="text-[12px] sm:text-[13px] font-bold text-[var(--ink)]/90 flex items-center gap-1.5 min-w-0">
+                  <div className="text-[14px] font-semibold text-[var(--ink)] flex items-center gap-1.5 min-w-0">
                     <span className="truncate">Productivity Score</span>
-                    <Info className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
+                    <Info className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
                   </div>
-                  <span className="hidden sm:inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--card-solid)]/80 border border-[var(--line)] text-[var(--ink-muted)] shrink-0">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: dialAccent }} />
-                    Live
-                  </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-                  {pillars.map(({ label, comp, bar }) => {
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                  {pillars.map(({ label, comp }) => {
                     const pct = comp.max_points ? Math.min(100, Math.round((comp.points / comp.max_points) * 100)) : 0;
                     return (
                       <div key={label} className="space-y-1 min-w-0">
-                        <div className="flex items-center justify-between text-[10.5px] leading-none">
-                          <span className="font-semibold text-[var(--ink-muted)]">{label}</span>
-                          <span className="font-bold tabular-nums text-[var(--ink)]">
+                        <div className="flex items-center justify-between text-[11px] leading-none">
+                          <span className="font-medium text-[var(--ink-muted)]">{label}</span>
+                          <span className="font-semibold tabular-nums text-[var(--ink)]">
                             {comp.points}/{comp.max_points}
                           </span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden">
+                        <div className="h-1.5 rounded-full bg-[var(--card-inset)] overflow-hidden">
                           <div
-                            className={cn("h-full rounded-full bg-gradient-to-r transition-all duration-500", bar)}
+                            className="h-full rounded-full bg-[var(--accent)] transition-all duration-500"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -263,65 +252,64 @@ export function HomePage() {
                     );
                   })}
                 </div>
-
-                <div className="text-[11px] font-medium text-[var(--ink-subtle)] hidden sm:block line-clamp-1">
-                  {dash.insight}
-                </div>
               </div>
             </div>
           </button>
         );
       })()}
 
-      {/* Today's Overview — 4 Soft Frosted Glass Mini-Tiles (Reference layout!) */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between px-0.5">
-          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">Today&apos;s Overview</h3>
+      {/* Overview — 4 Left-Aligned Solid Tiles */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Overview</h3>
           <Link
             to="/routines"
-            className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5"
+            className="pressable text-xs font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 shrink-0"
           >
-            View All <ChevronRight className="h-4 w-4" />
+            View all <ChevronRight className="h-4 w-4" strokeWidth={2} />
           </Link>
         </div>
-        <div className="grid grid-cols-4 gap-2 sm:gap-3">
-          {overviewTiles.map(({ label, value, icon: Icon, iconBg, to }) => (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {overviewTiles.map(({ label, value, icon: Icon, to }) => (
             <button
               key={label}
               type="button"
               onClick={() => navigate(to)}
-              className="surface-card rounded-[20px] py-3 px-1.5 sm:p-4 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+              className="surface-card pressable rounded-[20px] p-4 flex flex-col items-start text-left gap-2 cursor-pointer hover:border-[var(--line-strong)]"
             >
-              <div className={cn("h-10 w-10 sm:h-11 sm:w-11 rounded-full text-white flex items-center justify-center shadow-sm", iconBg)}>
-                <Icon className="h-5 w-5" strokeWidth={2.2} />
+              <div className="h-9 w-9 rounded-xl bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+                <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
               </div>
-              <div className="text-[15px] sm:text-[18px] font-bold tabular-nums text-[var(--ink)] leading-tight">
-                {value}
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[18px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+                  {value}
+                </div>
+                <div className="text-[12px] font-medium text-[var(--ink-muted)] leading-none">{label}</div>
               </div>
-              <div className="text-[11px] font-medium text-[var(--ink-muted)] leading-none">{label}</div>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Balanced Compact Grid: Priority Goals & Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+      {/* Priority Goals & Quick Actions */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
         <div className="lg:col-span-6">
           <SurfaceCard className="p-4 space-y-3 h-full">
-            <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5">
-                <BookOpenCheck className="h-[18px] w-[18px] text-[var(--warning)]" /> Priority Goals &amp; Revisions
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5 min-w-0 truncate">
+                <BookOpenCheck className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+                <span className="truncate">Priority Goals</span>
               </h3>
-              <Link to="/routines?tab=goals" className="text-xs font-semibold text-[var(--accent)] hover:underline">
+              <Link to="/routines?tab=goals" className="pressable text-xs font-medium text-[var(--accent)] hover:underline shrink-0">
                 All goals
               </Link>
             </div>
             {dash.goals.length === 0 ? (
-              <div className="surface-inset rounded-2xl p-3.5 flex items-center justify-between gap-2">
-                <p className="text-xs text-[var(--ink-muted)]">
+              <div className="surface-inset rounded-xl p-3.5 flex items-center justify-between gap-3">
+                <p className="text-xs text-[var(--ink-muted)] text-left">
                   {dash.due_revisions_count > 0
-                    ? `${dash.due_revisions_count} revision item(s) due today.`
-                    : "No active goals yet."}
+                    ? `${dash.due_revisions_count} revision due today.`
+                    : "No active goals."}
                 </p>
                 <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=goals&new=1")}>
                   Add Goal
@@ -331,23 +319,23 @@ export function HomePage() {
               <div className="space-y-3">
                 {dash.goals.map((g) => (
                   <div key={g.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[var(--ink)] flex items-center gap-1.5 truncate">
-                        <Target className="h-4 w-4 text-[var(--accent)] shrink-0" />
-                        <span className="truncate">{g.title}</span>
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--ink)] flex items-start gap-1.5 min-w-0">
+                        <Target className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5" strokeWidth={2} />
+                        <span className="break-words">{g.title}</span>
                       </span>
-                      <span className="text-[11px] font-bold tabular-nums text-[var(--ink-muted)] shrink-0">
+                      <span className="text-[11px] font-semibold tabular-nums text-[var(--ink-muted)] shrink-0">
                         {g.current_value}/{g.target_value} {g.unit}
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[var(--line)] overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-[var(--card-inset)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#7c5dfa] transition-all"
+                        className="h-full rounded-full bg-[var(--accent)] transition-all"
                         style={{ width: `${g.progress_pct}%` }}
                       />
                     </div>
                     {g.deadline && (
-                      <div className="text-[10px] text-[var(--ink-subtle)]">Target: {formatShortDate(g.deadline)}</div>
+                      <div className="text-[11px] text-[var(--ink-subtle)]">Due {formatShortDate(g.deadline)}</div>
                     )}
                   </div>
                 ))}
@@ -358,23 +346,21 @@ export function HomePage() {
 
         <div className="lg:col-span-6">
           <SurfaceCard className="p-4 space-y-3 h-full">
-            <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)]">Quick Actions</h3>
-            <div className="grid grid-cols-3 gap-2">
-              {quickActions.map(({ label, icon: Icon, color, bg, active, onClick }) => (
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] truncate">Quick Actions</h3>
+            <div className="grid grid-cols-3 gap-2.5">
+              {quickActions.map(({ label, icon: Icon, active, onClick }) => (
                 <button
                   key={label}
                   type="button"
                   onClick={onClick}
                   className={cn(
-                    "flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl text-[11px] font-semibold transition cursor-pointer active:scale-[0.97]",
+                    "pressable flex flex-col items-start justify-between gap-2 p-3 rounded-xl text-[12px] font-medium cursor-pointer text-left border",
                     active
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/30"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30"
                       : "surface-inset text-[var(--ink)] hover:bg-[var(--card-hover)]"
                   )}
                 >
-                  <span className={cn("h-9 w-9 rounded-full flex items-center justify-center", bg)}>
-                    <Icon className={cn("h-[18px] w-[18px]", color)} />
-                  </span>
+                  <Icon className={cn("h-[18px] w-[18px]", active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]")} strokeWidth={2} />
                   <span className="truncate max-w-full">{label}</span>
                 </button>
               ))}
@@ -387,7 +373,7 @@ export function HomePage() {
       <ModalSheet
         open={scoreInfoOpen}
         onClose={() => setScoreInfoOpen(false)}
-        title="Daily Productivity Score"
+        title="Productivity Score"
         subtitle="Today's progress by category (max 100)."
       >
         <div className="space-y-4">
@@ -403,20 +389,20 @@ export function HomePage() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[var(--ink)]">{label}</span>
                   <span className="tabular-nums text-[var(--ink-muted)]">
-                    {comp.completed} / {comp.target} {unit} •{" "}
+                    {comp.completed}/{comp.target} {unit} •{" "}
                     <strong className="text-[var(--ink)]">
-                      {comp.points}/{comp.max_points} pts
+                      {comp.points}/{comp.max_points}
                     </strong>
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[var(--line)] overflow-hidden">
-                  <div className="h-full bg-gradient-to-r from-[#10b981] to-[#2575fc] rounded-full" style={{ width: `${pct}%` }} />
+                <div className="h-2 rounded-full bg-[var(--card-inset)] overflow-hidden">
+                  <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             );
           })}
           <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-sm font-bold">
-            <span>Total Score</span>
+            <span>Total</span>
             <span className="text-[var(--accent)] tabular-nums">{dash.productivity_score} / 100</span>
           </div>
           <Button

@@ -1,24 +1,20 @@
 .activity-ribbon {
   --ac-muted: var(--ink-muted, #52627f);
-  --ac-base: var(--card-solid, #ffffff);
-  color: var(--ink, #0f1c38);
-  background: var(--card-gradient, var(--card, rgba(255, 255, 255, 0.80)));
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
-  border: 1px solid var(--card-border-tint, var(--glass-border, rgba(255, 255, 255, 0.90)));
-  box-shadow:
-    var(--glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.98)),
-    0 0 0 1px var(--line, rgba(37, 99, 235, 0.10)),
-    var(--card-shadow, 0 8px 26px rgba(59, 112, 224, 0.09));
+  --ac-base: var(--card-solid, #131c34);
+  color: var(--ink, #f1f5ff);
+  background: var(--card-solid, #131c34);
+  border: 1px solid var(--line, rgba(148, 184, 255, 0.12));
+  box-shadow: var(--card-shadow, 0 1px 2px rgba(0, 0, 0, 0.24));
   max-width: 100%;
   width: 100%;
-  padding: 20px 22px 18px;
-  border-radius: 24px;
+  padding: 16px;
+  border-radius: 20px;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   user-select: none;
+  text-align: left;
 }
 
 .activity-ribbon__header {
@@ -157,9 +153,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 1px;
+  height: 0;
   opacity: 0.16;
-  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 7px);
+  border-top: 1px dashed currentColor;
 }
 
 .activity-ribbon__scale {
@@ -179,8 +175,8 @@
   left: var(--ac-x);
   width: 1.5px;
   transform: translateX(-50%);
-  background: linear-gradient(transparent, var(--ac-ink) 30%, var(--ac-ink) 70%, transparent);
-  opacity: 0.7;
+  background: var(--ac-ink);
+  opacity: 0.65;
   pointer-events: none;
 }
 

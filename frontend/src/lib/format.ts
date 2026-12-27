@@ -16,22 +16,48 @@ export function formatClock(seconds: number): string {
   return h > 0 ? `${pad(h)}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
 }
 
+function localDayStart(d: Date): number {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
 export function formatShortDate(isoDate: string | null | undefined): string {
   if (!isoDate) return "";
   const d = new Date(isoDate.length === 10 ? `${isoDate}T00:00:00` : isoDate);
   if (Number.isNaN(d.getTime())) return isoDate;
+  const now = new Date();
+  const diffDays = Math.round((localDayStart(d) - localDayStart(now)) / 86_400_000);
+  if (diffDays === 0) return "Today";
+  if (diffDays === -1) return "Yesterday";
+  if (diffDays === 1) return "Tomorrow";
+  if (d.getFullYear() !== now.getFullYear()) {
+    return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  }
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
 export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString("en-IN", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
+  const day = formatShortDate(iso);
+  const time = d.toLocaleTimeString("en-IN", {
+    hour: "numeric",
     minute: "2-digit",
   });
+  return `${day}, ${time}`;
+}
+
+export function userInitials(name?: string | null, email?: string | null, fallback?: string | null): string {
+  const source = (name || "").trim();
+  if (source) {
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return source.slice(0, 2).toUpperCase();
+  }
+  if (fallback && fallback.trim() && fallback.trim().toUpperCase() !== "RO") {
+    return fallback.trim().slice(0, 2).toUpperCase();
+  }
+  const mailPrefix = (email || "").split("@")[0].trim();
+  return mailPrefix ? mailPrefix.slice(0, 2).toUpperCase() : "ME";
 }
 
 export function greetingForHour(hour: number): string {

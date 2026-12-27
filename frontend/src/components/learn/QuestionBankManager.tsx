@@ -99,45 +99,45 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h4 className="text-sm font-bold text-[var(--ink)]">Custom Question Bank</h4>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-left">
+        <div className="min-w-0">
+          <h4 className="text-sm font-semibold text-[var(--ink)] truncate">Question Bank</h4>
           <p className="text-xs text-[var(--ink-muted)]">
             120 starter MCQs included.
           </p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="soft" onClick={() => setAiOpen(true)}>
-            <Sparkles className="h-3.5 w-3.5" /> Generate with MAX
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={2} /> Generate
           </Button>
           <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-3.5 w-3.5" /> Add MCQ
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} /> Add MCQ
           </Button>
         </div>
       </div>
 
       {!data?.questions.length ? (
         <EmptyState
-          icon={<Plus className="h-5 w-5" />}
-          title="No custom questions added yet"
-          description="Add MCQs or generate with MAX AI."
+          icon={<Plus className="h-5 w-5" strokeWidth={2} />}
+          title="No custom MCQs"
+          description="Add MCQs or generate with MAX."
         />
       ) : (
         <div className="space-y-2">
           {data.questions.map((q) => (
-            <SurfaceCard key={q.id} className="p-3.5 flex items-start justify-between gap-3">
+            <SurfaceCard key={q.id} className="p-3.5 flex items-start justify-between gap-3 text-left">
               <div className="space-y-1 min-w-0">
                 <div className="flex gap-1.5">
                   <Badge tone="accent">{q.subject_short_name}</Badge>
                   <Badge tone="neutral">{q.difficulty}</Badge>
                 </div>
-                <p className="text-sm font-medium text-[var(--ink)]">{q.prompt}</p>
-                <p className="text-xs text-[var(--success)]">
+                <p className="text-sm font-medium text-[var(--ink)] break-words">{q.prompt}</p>
+                <p className="text-xs text-[var(--success)] break-words">
                   Answer: {q.options[q.correct_index ?? 0]}
                 </p>
               </div>
               <Button size="icon" variant="ghost" onClick={() => deleteQ.mutate(q.id)} aria-label="Delete question">
-                <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                <Trash2 className="h-4 w-4 text-[var(--danger)]" strokeWidth={2} />
               </Button>
             </SurfaceCard>
           ))}

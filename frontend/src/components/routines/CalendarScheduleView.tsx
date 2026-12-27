@@ -102,7 +102,7 @@ export function CalendarScheduleView() {
                   type="button"
                   onClick={() => setSelectedDate(iso)}
                   className={cn(
-                    "min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer border",
+                    "pressable min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer border",
                     isSel
                       ? "bg-[var(--accent)] text-white border-[var(--accent)] font-bold"
                       : isToday
@@ -123,8 +123,8 @@ export function CalendarScheduleView() {
       </SurfaceCard>
 
       <SurfaceCard className="lg:col-span-2 space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-[var(--ink)]">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-[var(--ink)] truncate">
             {formatShortDate(selectedDate)}
           </h3>
           {selectedDate === data?.today && <Badge tone="accent">Today</Badge>}
@@ -132,42 +132,43 @@ export function CalendarScheduleView() {
 
         {!activeDay ||
         (!activeDay.tasks.length && !activeDay.goals.length && !activeDay.routines.length) ? (
-          <p className="text-xs text-[var(--ink-muted)] py-6 text-center">
-            Nothing scheduled on this day.
+          <p className="text-xs text-[var(--ink-muted)] py-4 text-left">
+            Nothing scheduled.
           </p>
         ) : (
           <div className="space-y-3">
             {activeDay.tasks.map((t) => (
               <div key={t.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
                 <CheckCircle2
+                  strokeWidth={2}
                   className={cn(
                     "h-4 w-4 mt-0.5 shrink-0",
-                    t.status === "completed" ? "text-[var(--success)]" : "text-[var(--accent)]"
+                    t.status === "completed" ? "text-[var(--success)]" : "text-[var(--ink-muted)]"
                   )}
                 />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{t.title}</div>
+                <div className="min-w-0 text-left">
+                  <div className="text-xs font-semibold text-[var(--ink)] break-words">{t.title}</div>
                   <div className="text-[11px] text-[var(--ink-muted)]">
-                    Task {t.start_time ? `• ${t.start_time}` : ""} • {t.priority}
+                    Task{t.start_time ? ` • ${t.start_time}` : ""} • {t.priority}
                   </div>
                 </div>
               </div>
             ))}
             {activeDay.routines.map((r) => (
               <div key={r.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
-                <Repeat className="h-4 w-4 mt-0.5 text-indigo-500 shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{r.title}</div>
+                <Repeat strokeWidth={2} className="h-4 w-4 mt-0.5 text-[var(--ink-muted)] shrink-0" />
+                <div className="min-w-0 text-left">
+                  <div className="text-xs font-semibold text-[var(--ink)] break-words">{r.title}</div>
                   <div className="text-[11px] text-[var(--ink-muted)]">Routine • {r.time_of_day}</div>
                 </div>
               </div>
             ))}
             {activeDay.goals.map((g) => (
               <div key={g.id} className="flex items-start gap-2.5 p-2.5 rounded-xl border border-[var(--line)]">
-                <Target className="h-4 w-4 mt-0.5 text-[var(--success)] shrink-0" />
-                <div className="min-w-0">
-                  <div className="text-xs font-semibold text-[var(--ink)] truncate">{g.title}</div>
-                  <div className="text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">Goal deadline • {g.progress_pct}%</div>
+                <Target strokeWidth={2} className="h-4 w-4 mt-0.5 text-[var(--ink-muted)] shrink-0" />
+                <div className="min-w-0 text-left">
+                  <div className="text-xs font-semibold text-[var(--ink)] break-words">{g.title}</div>
+                  <div className="text-[11px] font-normal tabular-nums text-[var(--ink-muted)]">Goal • {g.progress_pct}%</div>
                 </div>
               </div>
             ))}

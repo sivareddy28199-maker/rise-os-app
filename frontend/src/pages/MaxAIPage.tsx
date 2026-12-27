@@ -2,9 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  Calendar,
+  Check,
   CheckCircle2,
   ChevronDown,
+  FileText,
+  Globe,
+  LineChart,
   MessageSquare,
+  Paperclip,
   Plus,
   RefreshCw,
   ShieldAlert,
@@ -12,14 +18,6 @@ import {
   Trash2,
   XCircle,
 } from "lucide-react";
-import {
-  Attachment01Icon,
-  Calendar03Icon,
-  ChartLineData01Icon,
-  File02Icon,
-  Globe02Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import GradientGlowCard from "@/components/max/GradientGlowCard";
 import PromptBar, {
@@ -46,14 +44,14 @@ const MAX_SOURCES: PromptBarSource[] = [
     key: "upload",
     name: "Upload file",
     description: "Text, Markdown, CSV, JSON or code",
-    icon: Attachment01Icon,
+    icon: Paperclip,
     attach: true,
   },
-  { key: "tasks", name: "Tasks", description: "Today's schedule & priorities", icon: Calendar03Icon },
-  { key: "habits", name: "Habits", description: "Active streaks & consistency", icon: Tick02Icon },
-  { key: "notes", name: "Notes", description: "Your saved study notes", icon: File02Icon },
-  { key: "weaknesses", name: "Weaknesses", description: "Quiz history & low-accuracy topics", icon: ChartLineData01Icon },
-  { key: "ssc", name: "SSC CGL", description: "Tier-I syllabus & strategy", icon: Globe02Icon },
+  { key: "tasks", name: "Tasks", description: "Today's schedule", icon: Calendar },
+  { key: "habits", name: "Habits", description: "Active streaks", icon: Check },
+  { key: "notes", name: "Notes", description: "Study notes", icon: FileText },
+  { key: "weaknesses", name: "Weaknesses", description: "Low-accuracy topics", icon: LineChart },
+  { key: "ssc", name: "SSC CGL", description: "Tier-I syllabus", icon: Globe },
 ];
 
 const MAX_COMMANDS: PromptBarCommand[] = [
@@ -573,35 +571,35 @@ export function MaxAIPage() {
       />
 
       {/* Minimal Header */}
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <div>
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
             MAX AI
           </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Your Personal AI Assistant</p>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">AI Assistant</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {messages.length > 0 && (
             <button
               type="button"
               onClick={startNewDraft}
-              className="h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] transition cursor-pointer"
+              className="pressable h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer"
               aria-label="Start new chat"
             >
-              <Plus className="h-[17px] w-[17px]" />
+              <Plus className="h-[17px] w-[17px]" strokeWidth={2} />
               <span className="hidden sm:inline">New chat</span>
             </button>
           )}
           <Badge tone={aiStatus?.configured ? "success" : "warning"}>
-            {aiStatus?.configured ? "Gemini Connected" : "Unconfigured"}
+            {aiStatus?.configured ? "Connected" : "Setup"}
           </Badge>
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] transition cursor-pointer tabular-nums"
+            className="pressable h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer tabular-nums"
             aria-label="Open conversations"
           >
-            <MessageSquare className="h-[17px] w-[17px]" />
+            <MessageSquare className="h-[17px] w-[17px]" strokeWidth={2} />
             <span>{conversations.length}</span>
           </button>
         </div>
@@ -634,16 +632,16 @@ export function MaxAIPage() {
                   }}
                   className="text-[11.5px] font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                 >
-                  <RefreshCw className={cn("h-3.5 w-3.5", (statusQ.isFetching || modelsQ.isFetching) && "animate-spin")} />
+                  <RefreshCw className={cn("h-3.5 w-3.5", (statusQ.isFetching || modelsQ.isFetching) && "animate-spin")} strokeWidth={2} />
                   Check
                 </span>
-                <ChevronDown className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-open:rotate-180" />
+                <ChevronDown className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-open:rotate-180" strokeWidth={2} />
               </span>
             </summary>
-            <div className="mt-2 pt-2 border-t border-[var(--line)] space-y-1.5 text-[11.5px] text-[var(--ink-muted)] leading-relaxed">
+            <div className="mt-2 pt-2 border-t border-[var(--line)] space-y-1.5 text-[11.5px] text-[var(--ink-muted)] leading-relaxed text-left">
               <p>
                 Set{" "}
-                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]">
+                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink)]">
                   GEMINI_API_KEY
                 </code>{" "}
                 on the backend and restart.
@@ -653,41 +651,27 @@ export function MaxAIPage() {
         </SurfaceCard>
       )}
 
-      {/* Main Conversation-First Container (Gemini / ChatGPT inspired) */}
-      <div className="flex flex-col min-h-[calc(100dvh-215px)] sm:min-h-[calc(100dvh-185px)] max-h-[calc(100dvh-185px)] lg:max-h-[calc(100dvh-135px)]">
-        {/* Scrollable Chat History / Spacious Welcome State */}
-        <div className="flex-1 overflow-y-auto pr-0.5 pb-4 flex flex-col">
+      {/* Keyboard-Safe Conversation Container */}
+      <div className="flex flex-col flex-1 min-h-[calc(100dvh-230px)] sm:min-h-[calc(100dvh-190px)] lg:min-h-[calc(100dvh-135px)]">
+        {/* Scrollable Chat History / Left-Aligned Welcome State */}
+        <div className="flex-1 overflow-y-auto overscroll-contain pb-4 flex flex-col min-h-0">
           {messages.length === 0 && !sendMsg.isPending ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-8 sm:py-12 gap-4">
-              <div className="relative flex items-center justify-center">
-                <div
-                  className="absolute inset-0 rounded-full blur-2xl opacity-45 dark:opacity-55 pointer-events-none"
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(66,133,244,0.45) 0%, rgba(124,93,250,0.28) 52%, transparent 75%)",
-                    transform: "scale(1.45)",
-                  }}
-                />
-                <MaxRobotMascot className="relative w-[86px] h-[86px] sm:w-[104px] sm:h-[104px] drop-shadow-[0_12px_26px_rgba(66,133,244,0.24)]" />
-              </div>
-
-              <div className="space-y-2 max-w-md">
-                <h3 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
-                  Hello,{" "}
-                  <span className="bg-gradient-to-r from-[#2575fc] via-[#7c5dfa] to-[#ec4899] bg-clip-text text-transparent">
-                    {firstName}
-                  </span>
+            <div className="flex-1 flex flex-col items-start justify-center text-left px-1 py-8 gap-4">
+              <MaxRobotMascot className="w-16 h-16 sm:w-20 sm:h-20" />
+              <div className="space-y-1.5 max-w-md">
+                <h3 className="text-[26px] sm:text-[32px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+                  Hello, <span className="text-[var(--accent)]">{firstName}</span>
                 </h3>
-                <p className="text-[15.5px] sm:text-[17px] font-normal text-[var(--ink-muted)] leading-relaxed">
-                  How can I help you today?
+                <p className="text-[15.5px] font-normal text-[var(--ink-muted)] leading-snug">
+                  How can I help today?
                 </p>
               </div>
             </div>
           ) : (
-            <div className="space-y-4 pt-1 pb-2">
+            <div className="space-y-4 pt-1 pb-2 text-left">
               {messages.length > 0 && (
-                <div className="flex items-center justify-center px-1 pb-1">
-                  <span className="text-[11.5px] font-medium text-[var(--ink-subtle)] truncate max-w-[85%] px-3 py-1 rounded-full bg-[var(--card-solid)]/55 border border-[var(--line)]">
+                <div className="flex items-center justify-start pb-1">
+                  <span className="text-[12px] font-medium text-[var(--ink-subtle)] break-words px-3 py-1 rounded-full bg-[var(--card-solid)] border border-[var(--line)]">
                     {detailQ.data?.conversation.title || "Conversation"}
                   </span>
                 </div>
@@ -700,28 +684,28 @@ export function MaxAIPage() {
                   <div
                     key={m.id}
                     className={cn(
-                      "flex flex-col gap-2",
+                      "flex flex-col gap-2 text-left",
                       isUser ? "items-end ml-auto max-w-[88%] sm:max-w-[78%]" : "items-start mr-auto max-w-[94%] sm:max-w-[84%]"
                     )}
                   >
                     {!isUser && (
-                      <div className="flex items-center gap-2 px-1">
-                        <span className="h-6 w-6 rounded-full btn-rise-gradient text-white flex items-center justify-center shadow-sm">
-                          <Sparkles className="h-3.5 w-3.5" />
+                      <div className="flex items-center gap-2">
+                        <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
+                          <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
                         </span>
                         <span className="text-[12.5px] font-semibold text-[var(--ink)]">MAX</span>
                         {modelLabel && (
-                          <span className="text-[11px] font-normal text-[var(--ink-subtle)]">{modelLabel}</span>
+                          <span className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{modelLabel}</span>
                         )}
                       </div>
                     )}
 
                     <div
                       className={cn(
-                        "rounded-[22px] px-4 py-3 text-[14.5px] font-normal whitespace-pre-wrap break-words",
+                        "rounded-[20px] px-4 py-3 text-[14.5px] font-normal whitespace-pre-wrap break-words text-left",
                         isUser
-                          ? "btn-rise-gradient text-white rounded-br-md leading-[1.58] shadow-[0_6px_18px_rgba(37,117,252,0.22)]"
-                          : "surface-card text-[var(--ink)] rounded-tl-md leading-[1.65]"
+                          ? "bg-[var(--accent)] text-white rounded-br-md leading-[1.55]"
+                          : "surface-card text-[var(--ink)] rounded-tl-md leading-[1.6]"
                       )}
                     >
                       {m.content}
@@ -740,17 +724,17 @@ export function MaxAIPage() {
 
               {sendMsg.isPending && (
                 <div className="flex flex-col gap-2 items-start mr-auto">
-                  <div className="flex items-center gap-2 px-1">
-                    <span className="h-6 w-6 rounded-full btn-rise-gradient text-white flex items-center justify-center shadow-sm">
-                      <Sparkles className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-2">
+                    <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
+                      <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
                     </span>
                     <span className="text-[12.5px] font-semibold text-[var(--ink)]">MAX</span>
                   </div>
-                  <div className="surface-card rounded-[22px] rounded-tl-md px-4 py-3 inline-flex items-center gap-2.5 text-[13px] font-medium text-[var(--ink-muted)]">
+                  <div className="surface-card rounded-[20px] rounded-tl-md px-4 py-3 inline-flex items-center gap-2.5 text-[13px] font-medium text-[var(--ink-muted)]">
                     <span className="inline-flex items-center gap-1" aria-hidden="true">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#4285f4] animate-bounce [animation-delay:-0.3s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#7c5dfa] animate-bounce [animation-delay:-0.15s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#ec4899] animate-bounce" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:-0.3s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:-0.15s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce" />
                     </span>
                     <span>Thinking…</span>
                   </div>
@@ -765,18 +749,18 @@ export function MaxAIPage() {
         {chatError && (
           <div
             role="alert"
-            className="mb-2.5 rounded-2xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-4 py-2.5 text-[12.5px] font-medium text-[var(--danger)]"
+            className="mb-2.5 rounded-2xl bg-[var(--danger-soft)] border border-[var(--danger)]/30 px-4 py-2.5 text-[12.5px] font-medium text-[var(--danger)] text-left"
           >
             {chatError}
           </div>
         )}
 
-        {/* Hover.dev-style Rotating Multicolour Gradient Border + Upgraded PromptBar Composer */}
-        <div className="pt-2 pb-1 w-full">
+        {/* Solid Hairline PromptBar Composer */}
+        <div className="pt-2 pb-1 w-full sticky bottom-0 bg-[var(--bg-canvas)]">
           <GradientGlowCard
             theme={isDark ? "dark" : "light"}
             active={sendMsg.isPending || listening}
-            borderRadius={26}
+            borderRadius={20}
             className="w-full"
           >
             <PromptBar
@@ -805,17 +789,17 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "rgba(17, 25, 46, 0.94)" : "rgba(255, 255, 255, 0.94)"}
+              background={isDark ? "#131c34" : "#ffffff"}
               color={isDark ? "#f1f5ff" : "#0f1c38"}
-              menuBackground={isDark ? "rgba(18, 27, 50, 0.97)" : "rgba(255, 255, 255, 0.98)"}
-              sparkColor={isDark ? "#905bff" : "#7c5dfa"}
-              sparkBoost={0.75}
+              menuBackground={isDark ? "#131c34" : "#ffffff"}
+              sparkColor={isDark ? "#4c96ff" : "#2563eb"}
+              sparkBoost={0}
               width="100%"
-              radius={24}
-              maxRows={6}
-              morphDuration={240}
-              squash={0.12}
-              tilt={8}
+              radius={19}
+              maxRows={5}
+              morphDuration={200}
+              squash={0.08}
+              tilt={6}
               pressScale={0.96}
             />
           </GradientGlowCard>
@@ -824,19 +808,19 @@ export function MaxAIPage() {
 
       {/* Conversations Drawer */}
       <ModalSheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Conversations">
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 text-left">
           <Button className="w-full" onClick={startNewDraft}>
-            <Plus className="h-[18px] w-[18px]" /> New Conversation
+            <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> New Chat
           </Button>
           {conversations.length === 0 ? (
-            <p className="text-[12.5px] text-[var(--ink-muted)] text-center py-6">No saved conversations yet.</p>
+            <p className="text-[13px] text-[var(--ink-muted)] text-left py-4">No conversations yet.</p>
           ) : (
             conversations.map((c) => (
               <div
                 key={c.id}
                 className={cn(
-                  "flex items-center justify-between gap-2 rounded-2xl border p-3",
-                  selectedId === c.id ? "border-[var(--accent)]/50 bg-[var(--accent-soft)]/45" : "border-[var(--line)]"
+                  "flex items-center justify-between gap-2 rounded-xl border p-3",
+                  selectedId === c.id ? "border-[var(--accent)]/40 bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--card-inset)]"
                 )}
               >
                 <button
@@ -848,12 +832,12 @@ export function MaxAIPage() {
                     setChatError("");
                     setAttachedFiles([]);
                   }}
-                  className="text-left text-[13px] font-medium truncate flex-1 cursor-pointer"
+                  className="pressable text-left text-[13.5px] font-medium break-words flex-1 cursor-pointer text-[var(--ink)]"
                 >
                   {c.title}
                 </button>
                 <Button size="icon" variant="ghost" onClick={() => deleteConv.mutate(c.id)} aria-label="Delete conversation">
-                  <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                  <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                 </Button>
               </div>
             ))

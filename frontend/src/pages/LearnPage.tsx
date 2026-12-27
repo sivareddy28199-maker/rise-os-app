@@ -285,30 +285,23 @@ export function LearnPage() {
   const learningPct = totalTopics > 0 ? Math.round((totalMastered / totalTopics) * 100) : 0;
   const dueRevCount = (revQ.data?.revisions || []).filter((r) => r.status !== "completed").length;
 
-  const subjectStyles = [
-    { bg: "bg-[#e8f1ff] dark:bg-[#2575fc]/20", color: "text-[#2575fc]" },
-    { bg: "bg-[#e6f7f1] dark:bg-[#0ea371]/20", color: "text-[#0ea371]" },
-    { bg: "bg-[#f0ecff] dark:bg-[#7c5dfa]/20", color: "text-[#7c5dfa]" },
-    { bg: "bg-[#fff4e5] dark:bg-[#e08209]/20", color: "text-[#e08209]" },
-  ];
-
   return (
     <div className="space-y-4">
-      {/* Reference Header */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div>
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
             Learn
           </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Learn • Practice • Revise</p>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Study & practice</p>
         </div>
         <button
           type="button"
           onClick={() => switchTab("notes")}
           aria-label="Search notes"
-          className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] hover:scale-105 transition cursor-pointer shrink-0"
+          className="pressable h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] transition cursor-pointer shrink-0"
         >
-          <Search className="h-[18px] w-[18px]" />
+          <Search className="h-[18px] w-[18px]" strokeWidth={2} />
         </button>
       </div>
 
@@ -318,8 +311,8 @@ export function LearnPage() {
         items={[
           { value: "subjects", label: "Subjects" },
           { value: "notes", label: "Notes" },
-          { value: "practice", label: "Practice & Mock" },
-          { value: "current_affairs", label: "Current Affairs" },
+          { value: "practice", label: "Practice" },
+          { value: "current_affairs", label: "Affairs" },
           { value: "revision", label: "Revision", badge: dueRevCount },
           { value: "timer", label: "Timer" },
         ]}
@@ -328,77 +321,76 @@ export function LearnPage() {
       {/* SUBJECTS */}
       {tab === "subjects" && (
         <div className="space-y-4">
-          {/* Your Learning Progress Hero Card */}
+          {/* Learning Progress Card */}
           <button
             type="button"
             onClick={() => switchTab("practice")}
-            className="hero-glass-blue w-full rounded-[24px] p-4 sm:p-5 flex items-center gap-4 text-left cursor-pointer hover:brightness-[1.01] transition"
+            className="pressable surface-card w-full rounded-[20px] p-4 flex items-center gap-4 text-left cursor-pointer transition"
           >
-            <BooksStackArt className="w-14 h-12 shrink-0" />
+            <BooksStackArt className="w-12 h-11 shrink-0" />
             <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="text-[12.5px] font-semibold text-[var(--ink-muted)]">Your Learning Progress</div>
+              <div className="text-[12.5px] font-semibold text-[var(--ink-muted)] truncate">Learning Progress</div>
               <div className="flex items-baseline gap-2">
                 <span className="text-[22px] font-bold tabular-nums text-[var(--ink)] leading-none">
                   {learningPct}%
                 </span>
-                <span className="text-xs font-medium text-[var(--ink-subtle)]">
-                  {totalMastered}/{totalTopics} topics mastered
+                <span className="text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
+                  {totalMastered}/{totalTopics} mastered
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-white/75 dark:bg-white/10 overflow-hidden max-w-sm">
+              <div className="h-1.5 rounded-full bg-[var(--line)] overflow-hidden max-w-sm">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#2575fc] to-[#7c5dfa] transition-all"
+                  className="h-full rounded-full bg-[var(--accent)] transition-all"
                   style={{ width: `${learningPct}%` }}
                 />
               </div>
             </div>
-            <ChevronRight className="h-5 w-5 text-[var(--ink-muted)] shrink-0" />
+            <ChevronRight className="h-5 w-5 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
           </button>
 
           {/* Subjects Header */}
-          <div className="flex items-center justify-between gap-2 px-0.5">
-            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">Subjects</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Subjects</h3>
             <Button size="sm" variant="soft" onClick={() => setNewSubjOpen(true)} className="shrink-0">
-              <Plus className="h-4 w-4" /> Add Subject
+              <Plus className="h-4 w-4" strokeWidth={2} /> Subject
             </Button>
           </div>
 
           {subjectsQ.isLoading ? (
             <Skeleton className="h-52 w-full" />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {subjects.map((s, idx) => {
-                const st = subjectStyles[idx % subjectStyles.length];
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {subjects.map((s) => {
                 const subjPct = s.topic_count > 0 ? Math.round((s.mastered_count / s.topic_count) * 100) : 0;
                 return (
-                  <SurfaceCard key={s.id} className="space-y-3 p-4">
+                  <SurfaceCard key={s.id} className="space-y-3 p-4 text-left">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className={cn("h-10 w-10 rounded-2xl flex items-center justify-center shrink-0", st.bg)}>
-                          <BookOpen className={cn("h-5 w-5", st.color)} />
+                        <div className="h-10 w-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                          <BookOpen className="h-5 w-5" strokeWidth={2} />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] truncate">{s.name}</h3>
+                          <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] break-words">{s.name}</h3>
                           <p className="text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
-                            {subjPct}% • {s.mastered_count}/{s.topic_count} mastered • {s.study_hours}h
+                            {subjPct}% • {s.mastered_count}/{s.topic_count} • {s.study_hours}h
                           </p>
                         </div>
                       </div>
-                      {s.is_system && <Badge tone="accent">Core</Badge>}
+                      {s.is_system && <Badge tone="neutral">Core</Badge>}
                     </div>
                     <div className="divide-y divide-[var(--line)]">
                       {s.topics.map((t) => (
                         <div key={t.id} className="py-1.5 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate">{t.name}</div>
+                            <div className="text-[12.5px] font-semibold text-[var(--ink)] break-words">{t.name}</div>
                             <div className="text-[11px] text-[var(--ink-subtle)]">
-                              {t.attempts > 0 ? `${t.accuracy}% accuracy (${t.attempts} Q)` : "No attempts yet"}
+                              {t.attempts > 0 ? `${t.accuracy}% • ${t.attempts} Q` : "Not attempted"}
                             </div>
                           </div>
                           <button
                             type="button"
                             onClick={() => { setEditTopic(t); setTMastery(t.mastery_status); setTConf(t.confidence); }}
-                            className="cursor-pointer shrink-0 min-h-[36px] inline-flex items-center px-1"
+                            className="pressable cursor-pointer shrink-0 min-h-[36px] inline-flex items-center px-1"
                           >
                             <Badge
                               className="py-1 px-3"
@@ -424,58 +416,58 @@ export function LearnPage() {
             </div>
           )}
 
-          {/* Quick Access 3-Tile Row (Reference Layout) */}
-          <div className="space-y-2.5 pt-1">
-            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] px-0.5">Quick Access</h3>
-            <div className="grid grid-cols-3 gap-2.5">
+          {/* Quick Access 3-Tile Row */}
+          <div className="space-y-2.5">
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Quick Access</h3>
+            <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => startQuiz.mutate("daily")}
                 disabled={startQuiz.isPending}
-                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+                className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-2xl bg-[#fff4e5] dark:bg-[#e08209]/20 text-[#e08209] flex items-center justify-center">
-                  <Sparkles className="h-4.5 w-4.5" />
+                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
+                  <Sparkles className="h-4.5 w-4.5" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-bold text-[var(--ink)]">Daily Quiz</div>
-                <div className="text-[10.5px] text-[var(--ink-subtle)]">10 Q • 10 min</div>
+                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Daily Quiz</div>
+                <div className="text-[10.5px] text-[var(--ink-subtle)]">10 Q • 10m</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab("practice")}
-                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+                className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-2xl bg-[#fff4e5] dark:bg-[#e08209]/20 text-[#d97706] flex items-center justify-center">
-                  <Trophy className="h-4.5 w-4.5" />
+                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
+                  <Trophy className="h-4.5 w-4.5" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-bold text-[var(--ink)]">Mock Test</div>
-                <div className="text-[10.5px] text-[var(--ink-subtle)]">100 Q • 60 min</div>
+                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Mock Test</div>
+                <div className="text-[10.5px] text-[var(--ink-subtle)]">100 Q • 60m</div>
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab("revision")}
-                className="surface-card rounded-[20px] p-3.5 flex flex-col items-center text-center gap-1.5 cursor-pointer hover:-translate-y-[1px] transition"
+                className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-2xl bg-[#e8f1ff] dark:bg-[#2575fc]/20 text-[#2575fc] flex items-center justify-center">
-                  <Clock className="h-4.5 w-4.5" />
+                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
+                  <Clock className="h-4.5 w-4.5" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-bold text-[var(--ink)]">Revision Plan</div>
+                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Revision</div>
                 <div className="text-[10.5px] text-[var(--ink-subtle)]">{dueRevCount} due</div>
               </button>
             </div>
           </div>
 
           {/* Keep Learning Banner */}
-          <div className="hero-glass-blue rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-4">
-            <div className="space-y-0.5">
-              <div className="text-[15px] font-bold text-[var(--ink)]">Keep Learning!</div>
+          <div className="surface-card rounded-[20px] p-4 flex items-center justify-between gap-4 text-left">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[15px] font-semibold text-[var(--ink)] truncate">Keep Learning</div>
               <p className="text-xs font-medium text-[var(--ink-muted)]">
-                Your hard work today builds a brighter tomorrow.
+                Small daily sessions add up.
               </p>
             </div>
-            <GradCapArt className="w-14 h-12 shrink-0" />
+            <GradCapArt className="w-12 h-11 shrink-0" />
           </div>
         </div>
       )}
@@ -485,36 +477,36 @@ export function LearnPage() {
         <div className="space-y-3">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="h-[18px] w-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
+              <Search className="h-[18px] w-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
               <Input className="pl-9" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
             </div>
             <Button onClick={() => { setEditNote(null); setNTitle(""); setNContent(""); setNTags(""); setNSubj(""); setNoteOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" /> Note
+              <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Note
             </Button>
           </div>
           {notesQ.isLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : !filteredNotes.length ? (
             <EmptyState
-              icon={<FileText className="h-6 w-6" />}
-              title="No study notes yet"
-              description="Save formulas, facts, and summaries."
-              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Note</Button>}
+              icon={<FileText className="h-5 w-5" strokeWidth={2} />}
+              title="No notes"
+              description="Save formulas and summaries."
+              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Note</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredNotes.map((n) => (
-                <SurfaceCard key={n.id} className="space-y-2.5">
+                <SurfaceCard key={n.id} className="space-y-2.5 text-left">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[var(--ink)]">{n.title}</h3>
-                    <button type="button" onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="cursor-pointer">
-                      <Pin className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
+                    <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
+                    <button type="button" onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1">
+                      <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
                     </button>
                   </div>
-                  <p className="text-xs text-[var(--ink-muted)] whitespace-pre-wrap line-clamp-4">{n.content}</p>
+                  <p className="text-xs text-[var(--ink-muted)] whitespace-pre-wrap line-clamp-4 break-words">{n.content}</p>
                   {n.ai_summary && (
-                    <div className="rounded-xl bg-[var(--accent-soft)]/70 p-2.5 text-[11px] text-[var(--ink)]">
-                      <strong>Saved Summary:</strong> {n.ai_summary}
+                    <div className="rounded-xl bg-[var(--accent-soft)] p-2.5 text-[11px] text-[var(--ink)] break-words">
+                      <strong>Summary:</strong> {n.ai_summary}
                     </div>
                   )}
                   <div className="flex flex-wrap gap-1">
@@ -522,14 +514,14 @@ export function LearnPage() {
                   </div>
                   <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2">
                     <Button size="sm" variant="soft" onClick={() => summarizeNote.mutate(n.id)} disabled={summarizeNote.isPending}>
-                      <Sparkles className="h-4 w-4" /> Summarize
+                      <Sparkles className="h-4 w-4" strokeWidth={2} /> Summarize
                     </Button>
                     <div className="flex gap-1">
                       <Button size="sm" variant="ghost" onClick={() => { setEditNote(n); setNTitle(n.title); setNContent(n.content); setNTags(n.tags.join(", ")); setNSubj(n.subject_id || ""); setNoteOpen(true); }}>
                         Edit
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delNote.mutate(n.id)} aria-label="Delete note">
-                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
                   </div>
@@ -542,73 +534,73 @@ export function LearnPage() {
 
       {/* PRACTICE & SSC CGL MOCK TESTS */}
       {tab === "practice" && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Primary SSC CGL Tier-I Full Mock Card */}
-          <SurfaceCard className="p-5 border-[var(--accent)]/30 bg-gradient-to-br from-[var(--accent-soft)] to-[var(--card)]">
+          <SurfaceCard className="p-4 border-[var(--accent)]/30 text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone="accent">SSC CGL Tier-I</Badge>
-                  <Badge tone="warning">+2 / −0.5 Marking</Badge>
+                  <Badge tone="warning">+2 / −0.5</Badge>
                 </div>
-                <h3 className="text-lg font-semibold text-[var(--ink)]">Full Tier-I Mock Test (100 Questions)</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-[var(--ink)] truncate">Tier-I Mock (100 Q)</h3>
                 <p className="text-xs text-[var(--ink-muted)] max-w-xl">
-                  25 Quant • 25 Reasoning • 25 English • 25 General Awareness • 60 minutes countdown • Max score 200 • Section switcher & full explanation review.
+                  Quant • Reasoning • English • GA • 60 min • Max 200 marks
                 </p>
               </div>
               <Button size="lg" onClick={() => startQuiz.mutate("mock_100")} disabled={startQuiz.isPending} className="shrink-0">
-                <Trophy className="h-[18px] w-[18px]" /> Start Full Mock
+                <Trophy className="h-[18px] w-[18px]" strokeWidth={2} /> Start Mock
               </Button>
             </div>
           </SurfaceCard>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <SurfaceCard className="space-y-2.5 flex flex-col justify-between">
+            <SurfaceCard className="space-y-2.5 flex flex-col justify-between text-left">
               <div className="space-y-1">
                 <Badge tone={dailyQ.data?.completed ? "success" : "accent"}>
-                  {dailyQ.data?.completed ? "Completed Today" : "1 Scored Attempt / Day"}
+                  {dailyQ.data?.completed ? "Done Today" : "Daily"}
                 </Badge>
-                <h4 className="text-sm font-bold">Daily Quiz (10 Q)</h4>
-                <p className="text-xs text-[var(--ink-muted)]">10 minutes • +2 / −0.5 mixed set</p>
+                <h4 className="text-sm font-semibold truncate">Daily Quiz (10 Q)</h4>
+                <p className="text-xs text-[var(--ink-muted)]">10 min • +2 / −0.5</p>
               </div>
               <Button variant={dailyQ.data?.completed ? "secondary" : "primary"} onClick={() => startQuiz.mutate("daily")}>
-                {dailyQ.data?.completed ? "Review Today's Quiz" : "Start Daily Quiz"}
+                {dailyQ.data?.completed ? "Review Quiz" : "Start Quiz"}
               </Button>
             </SurfaceCard>
 
-            <SurfaceCard className="space-y-2.5 flex flex-col justify-between">
+            <SurfaceCard className="space-y-2.5 flex flex-col justify-between text-left">
               <div className="space-y-1">
-                <Badge tone="neutral">Timed Sprint</Badge>
-                <h4 className="text-sm font-bold">Quick Mock (25 Q)</h4>
-                <p className="text-xs text-[var(--ink-muted)]">15 minutes • +2 / −0.5 balanced</p>
+                <Badge tone="neutral">Sprint</Badge>
+                <h4 className="text-sm font-semibold truncate">Quick Mock (25 Q)</h4>
+                <p className="text-xs text-[var(--ink-muted)]">15 min • +2 / −0.5</p>
               </div>
               <Button variant="secondary" onClick={() => startQuiz.mutate("mock_25")}>
-                Start 25-Q Mock
+                Start 25 Q
               </Button>
             </SurfaceCard>
 
-            <SurfaceCard className="space-y-2.5 flex flex-col justify-between">
+            <SurfaceCard className="space-y-2.5 flex flex-col justify-between text-left">
               <div className="space-y-1">
-                <Badge tone="neutral">Half Test</Badge>
-                <h4 className="text-sm font-bold">Mini Mock (50 Q)</h4>
-                <p className="text-xs text-[var(--ink-muted)]">30 minutes • +2 / −0.5 balanced</p>
+                <Badge tone="neutral">Half</Badge>
+                <h4 className="text-sm font-semibold truncate">Mini Mock (50 Q)</h4>
+                <p className="text-xs text-[var(--ink-muted)]">30 min • +2 / −0.5</p>
               </div>
               <Button variant="secondary" onClick={() => startQuiz.mutate("mock_50")}>
-                Start 50-Q Mock
+                Start 50 Q
               </Button>
             </SurfaceCard>
           </div>
 
           {/* Custom Topic Practice */}
-          <SurfaceCard className="space-y-3">
-            <h4 className="text-sm font-bold">Topic / Subject Practice (+1 / 0, Untimed)</h4>
+          <SurfaceCard className="space-y-3 text-left">
+            <h4 className="text-sm font-semibold truncate">Topic Practice</h4>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
               <Select value={pSubj} onChange={(e) => setPSubj(e.target.value)} aria-label="Practice subject">
                 <option value="">All Subjects</option>
                 {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Select>
               <Select value={pDiff} onChange={(e) => setPDiff(e.target.value)} aria-label="Practice difficulty">
-                <option value="">All Difficulties</option>
+                <option value="">All Levels</option>
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
                 <option value="hard">Hard</option>
@@ -616,24 +608,24 @@ export function LearnPage() {
               <Select value={String(pCount)} onChange={(e) => setPCount(Number(e.target.value))} aria-label="Question count">
                 {[5, 10, 15, 20, 30].map((n) => <option key={n} value={n}>{n} questions</option>)}
               </Select>
-              <Button onClick={() => startQuiz.mutate("practice")}>Start Practice</Button>
+              <Button onClick={() => startQuiz.mutate("practice")}>Start</Button>
             </div>
           </SurfaceCard>
 
           {/* Recent Attempts */}
           {(attemptsQ.data?.attempts || []).length > 0 && (
-            <SurfaceCard className="space-y-2.5">
-              <h4 className="text-sm font-bold">Recent Attempts</h4>
+            <SurfaceCard className="space-y-2.5 text-left">
+              <h4 className="text-sm font-semibold truncate">Recent Attempts</h4>
               <div className="divide-y divide-[var(--line)]">
                 {attemptsQ.data!.attempts.slice(0, 8).map((a) => (
                   <div key={a.id} className="py-2.5 flex items-center justify-between gap-2">
-                    <div>
-                      <div className="text-xs font-bold text-[var(--ink)]">{quizModeLabel(a.mode)}</div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-[var(--ink)] break-words">{quizModeLabel(a.mode)}</div>
                       <div className="text-[11px] text-[var(--ink-muted)]">
-                        {formatShortDate(a.attempt_date)} • {a.completed_at ? `${a.score}/${a.max_score} marks` : "In progress"}
+                        {formatShortDate(a.attempt_date)} • {a.completed_at ? `${a.score}/${a.max_score}` : "In progress"}
                       </div>
                     </div>
-                    <Button size="sm" variant="soft" onClick={() => navigate(`/learn/quiz?id=${a.id}`)}>
+                    <Button size="sm" variant="soft" onClick={() => navigate(`/learn/quiz?id=${a.id}`)} className="shrink-0">
                       {a.completed_at ? "Review" : "Resume"}
                     </Button>
                   </div>
@@ -653,8 +645,8 @@ export function LearnPage() {
       {/* REVISION PLANNER */}
       {tab === "revision" && (
         <div className="space-y-4">
-          <SurfaceCard className="space-y-3">
-            <h3 className="text-sm font-semibold">Spaced-Repetition Revision Queue (1d → 3d → 7d → 14d → 30d)</h3>
+          <SurfaceCard className="space-y-3 text-left">
+            <h3 className="text-sm font-semibold truncate">Spaced Revision Queue</h3>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -666,10 +658,10 @@ export function LearnPage() {
               <Input
                 value={revTitle}
                 onChange={(e) => setRevTitle(e.target.value)}
-                placeholder="Add a topic or formula to revise (e.g., Articles 12–35)"
+                placeholder="Topic or formula..."
               />
               <Button type="submit" disabled={addRevision.isPending}>
-                <Plus className="h-[18px] w-[18px]" /> Add
+                <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add
               </Button>
             </form>
           </SurfaceCard>
@@ -678,34 +670,34 @@ export function LearnPage() {
             <Skeleton className="h-36 w-full" />
           ) : !revQ.data?.revisions.length ? (
             <EmptyState
-              icon={<RotateCcw className="h-6 w-6" />}
-              title="No revision items scheduled"
-              description="Add topics to schedule spaced reviews."
+              icon={<RotateCcw className="h-5 w-5" strokeWidth={2} />}
+              title="No revisions"
+              description="Add topics for spaced review."
             />
           ) : (
             <div className="space-y-2">
               {revQ.data.revisions.map((r) => (
-                <SurfaceCard key={r.id} className="p-3.5 flex items-center justify-between gap-3">
+                <SurfaceCard key={r.id} className="p-3.5 flex items-center justify-between gap-3 text-left">
                   <div className="min-w-0">
-                    <div className={cn("text-sm font-semibold", r.status === "completed" && "line-through text-[var(--ink-muted)]")}>
+                    <div className={cn("text-sm font-semibold break-words", r.status === "completed" && "line-through text-[var(--ink-muted)]")}>
                       {r.title}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-[var(--ink-muted)]">
                       <span>{formatShortDate(r.scheduled_date)}</span>
-                      <Badge tone="neutral">{r.interval_days}d interval</Badge>
+                      <Badge tone="neutral">{r.interval_days}d</Badge>
                       {r.is_overdue && <Badge tone="danger">Overdue</Badge>}
-                      {r.is_due_today && <Badge tone="warning">Due Today</Badge>}
-                      {r.status === "completed" && <Badge tone="success">Reviewed</Badge>}
+                      {r.is_due_today && <Badge tone="warning">Today</Badge>}
+                      {r.status === "completed" && <Badge tone="success">Done</Badge>}
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     {r.status === "pending" && (
                       <Button size="sm" variant="soft" onClick={() => completeRevision.mutate(r.id)}>
-                        <CheckCircle2 className="h-4 w-4" /> Mark Reviewed
+                        <CheckCircle2 className="h-4 w-4" strokeWidth={2} /> Done
                       </Button>
                     )}
                     <Button size="icon" variant="ghost" onClick={() => deleteRevision.mutate(r.id)} aria-label="Delete revision">
-                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                     </Button>
                   </div>
                 </SurfaceCard>
@@ -718,13 +710,13 @@ export function LearnPage() {
       {/* STUDY TIMER & SESSION HISTORY */}
       {tab === "timer" && (
         <div className="space-y-4">
-          <SurfaceCard className="p-6 text-center space-y-5">
-            <div className="inline-flex gap-1.5">
+          <SurfaceCard className="p-5 text-left space-y-4">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" variant={timerMode === "pomodoro" ? "primary" : "secondary"} onClick={() => setTimerMode("pomodoro")} disabled={Boolean(activeSession)}>
-                Pomodoro Countdown
+                Timer
               </Button>
               <Button size="sm" variant={timerMode === "stopwatch" ? "primary" : "secondary"} onClick={() => setTimerMode("stopwatch")} disabled={Boolean(activeSession)}>
-                Free Stopwatch
+                Stopwatch
               </Button>
             </div>
 
@@ -734,20 +726,20 @@ export function LearnPage() {
                 : formatClock(timerMode === "pomodoro" ? targetMins * 60 : 0)}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-xl mx-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-xl">
               {timerMode === "pomodoro" && !activeSession && (
                 <Select value={String(targetMins)} onChange={(e) => setTargetMins(Number(e.target.value))}>
-                  {[15, 25, 45, 50, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}
+                  {[15, 25, 45, 50, 60, 90].map((m) => <option key={m} value={m}>{m} min</option>)}
                 </Select>
               )}
               <Select value={timerSubj} onChange={(e) => setTimerSubj(e.target.value)} disabled={Boolean(activeSession)}>
-                <option value="">No specific subject</option>
+                <option value="">Any subject</option>
                 {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Select>
               <Input
                 value={timerNotes}
                 onChange={(e) => setTimerNotes(e.target.value)}
-                placeholder="Session goal / note..."
+                placeholder="Session note..."
                 className={timerMode === "pomodoro" && !activeSession ? "" : "sm:col-span-2"}
               />
             </div>
@@ -755,20 +747,20 @@ export function LearnPage() {
             <div>
               {activeSession ? (
                 <Button size="lg" variant="danger" onClick={() => stopTimer.mutate(activeSession.id)} disabled={stopTimer.isPending}>
-                  <Square className="h-[18px] w-[18px]" /> Stop & Save Session
+                  <Square className="h-[18px] w-[18px]" strokeWidth={2} /> Stop & Save
                 </Button>
               ) : (
                 <Button size="lg" onClick={() => startTimer.mutate()} disabled={startTimer.isPending}>
-                  <Play className="h-[18px] w-[18px]" /> Start Focus Session
+                  <Play className="h-[18px] w-[18px]" strokeWidth={2} /> Start Focus
                 </Button>
               )}
             </div>
           </SurfaceCard>
 
-          <SurfaceCard className="space-y-3">
-            <h4 className="text-sm font-bold">Session History</h4>
+          <SurfaceCard className="space-y-3 text-left">
+            <h4 className="text-sm font-semibold truncate">Session History</h4>
             {!sessionsQ.data?.sessions.filter((s) => s.ended_at).length ? (
-              <p className="text-xs text-[var(--ink-muted)] py-4 text-center">No completed study sessions logged yet.</p>
+              <p className="text-xs text-[var(--ink-muted)] py-3 text-left">No sessions yet.</p>
             ) : (
               <div className="divide-y divide-[var(--line)]">
                 {sessionsQ.data!.sessions
@@ -779,17 +771,17 @@ export function LearnPage() {
                       <div key={s.id} className="py-2.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-[13px] font-semibold text-[var(--ink)] flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-[var(--accent)]" />
-                            <span className="capitalize">{s.session_type}</span>
+                            <Clock className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+                            <span className="capitalize truncate">{s.session_type}</span>
                             {subj && <Badge tone="neutral">{subj.short_name}</Badge>}
                           </div>
-                          <div className="text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums mt-0.5">
+                          <div className="text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums mt-0.5 break-words">
                             {formatShortDate(s.local_date)} • {formatDuration(s.duration_seconds)}
                             {s.notes ? ` • ${s.notes}` : ""}
                           </div>
                         </div>
                         <Button size="icon" variant="ghost" onClick={() => delSession.mutate(s.id)} aria-label="Delete session">
-                          <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                          <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                         </Button>
                       </div>
                     );

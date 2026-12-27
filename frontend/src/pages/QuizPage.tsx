@@ -150,17 +150,17 @@ export function QuizPage() {
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-8">
       {/* Compact Exam Header */}
-      <div className="glass-strong rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-16 z-10">
+      <div className="surface-card rounded-[20px] p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-2 z-10">
         <div className="flex items-center gap-2 min-w-0">
           <Button size="icon" variant="ghost" onClick={() => navigate("/learn?tab=practice")} aria-label="Exit to Learn">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           </Button>
-          <div className="min-w-0">
-            <div className="text-xs sm:text-sm font-bold text-[var(--ink)] truncate">
+          <div className="min-w-0 text-left">
+            <div className="text-xs sm:text-sm font-semibold text-[var(--ink)] truncate">
               {quizModeLabel(activeAttempt.mode)}
             </div>
             <div className="text-[11px] text-[var(--ink-muted)] tabular-nums">
-              {answeredCount}/{questions.length} answered • {marked.length} marked
+              {answeredCount}/{questions.length} done • {marked.length} marked
             </div>
           </div>
         </div>
@@ -173,11 +173,11 @@ export function QuizPage() {
                 : "bg-[var(--accent-soft)] text-[var(--accent)]"
             )}
           >
-            <Clock className="h-3.5 w-3.5" />
+            <Clock className="h-3.5 w-3.5" strokeWidth={2} />
             <span>{formatClock(timeLeft !== null ? timeLeft : elapsed)}</span>
           </div>
           <Button size="sm" variant="secondary" onClick={() => setPaletteOpen(true)} aria-label="Open question palette">
-            <Grid3X3 className="h-4 w-4" />
+            <Grid3X3 className="h-4 w-4" strokeWidth={2} />
           </Button>
           <Button size="sm" onClick={() => setConfirmOpen(true)}>Submit</Button>
         </div>
@@ -194,10 +194,10 @@ export function QuizPage() {
                 type="button"
                 onClick={() => setIndex(startIdx)}
                 className={cn(
-                  "px-3.5 min-h-[38px] rounded-xl text-xs font-bold whitespace-nowrap transition cursor-pointer border",
+                  "pressable px-3.5 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border",
                   active
                     ? "bg-[var(--accent)] text-white border-[var(--accent)]"
-                    : "bg-[var(--card)] text-[var(--ink-muted)] border-[var(--line-strong)]"
+                    : "bg-[var(--card-solid)] text-[var(--ink-muted)] border-[var(--line-strong)]"
                 )}
               >
                 {label}
@@ -209,7 +209,7 @@ export function QuizPage() {
 
       {/* Question Card */}
       {currentQ && (
-        <SurfaceCard className="p-5 sm:p-6 space-y-5">
+        <SurfaceCard className="p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone="accent">Q {index + 1} / {questions.length}</Badge>
@@ -221,11 +221,11 @@ export function QuizPage() {
               variant={isMarked ? "primary" : "ghost"}
               onClick={() => toggleMark(currentQ.id)}
             >
-              <Flag className="h-3.5 w-3.5" /> {isMarked ? "Marked" : "Mark"}
+              <Flag className="h-3.5 w-3.5" strokeWidth={2} /> {isMarked ? "Marked" : "Mark"}
             </Button>
           </div>
 
-          <p className="text-base sm:text-lg font-semibold text-[var(--ink)] leading-relaxed">
+          <p className="text-base sm:text-lg font-semibold text-[var(--ink)] leading-relaxed text-left break-words">
             {currentQ.prompt}
           </p>
 
@@ -238,10 +238,10 @@ export function QuizPage() {
                   type="button"
                   onClick={() => toggleOption(currentQ.id, oi)}
                   className={cn(
-                    "w-full text-left rounded-2xl border p-3.5 min-h-[52px] flex items-center gap-3 text-sm transition cursor-pointer",
+                    "pressable w-full text-left rounded-[16px] border p-3.5 min-h-[52px] flex items-center gap-3 text-sm transition cursor-pointer",
                     selected
                       ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink)] font-semibold"
-                      : "bg-[var(--card)] border-[var(--line-strong)] text-[var(--ink)] hover:border-[var(--accent)]/60"
+                      : "bg-[var(--card-solid)] border-[var(--line-strong)] text-[var(--ink)] hover:border-[var(--accent)]/60"
                   )}
                 >
                   <span
@@ -252,7 +252,7 @@ export function QuizPage() {
                   >
                     {String.fromCharCode(65 + oi)}
                   </span>
-                  <span>{opt}</span>
+                  <span className="break-words">{opt}</span>
                 </button>
               );
             })}
@@ -294,13 +294,13 @@ export function QuizPage() {
                 type="button"
                 onClick={() => { setIndex(i); setPaletteOpen(false); }}
                 className={cn(
-                  "min-h-[40px] rounded-xl text-xs font-bold tabular-nums border cursor-pointer transition",
+                  "pressable min-h-[40px] rounded-xl text-xs font-bold tabular-nums border cursor-pointer transition",
                   i === index && "ring-2 ring-[var(--accent)] ring-offset-1",
                   mk
                     ? "bg-[var(--warning-soft)] border-[var(--warning)] text-[var(--warning)]"
                     : ans
                     ? "bg-[var(--success-soft)] border-[var(--success)]/50 text-[var(--success)]"
-                    : "bg-[var(--card)] border-[var(--line-strong)] text-[var(--ink-muted)]"
+                    : "bg-[var(--card-solid)] border-[var(--line-strong)] text-[var(--ink-muted)]"
                 )}
               >
                 {i + 1}
@@ -318,7 +318,7 @@ export function QuizPage() {
         subtitle="Review before submitting."
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-3 gap-2.5 text-center">
+          <div className="grid grid-cols-3 gap-3 text-left">
             <div className="rounded-xl bg-[var(--success-soft)] p-3">
               <div className="text-lg font-bold text-[var(--success)] tabular-nums">{answeredCount}</div>
               <div className="text-[11px]">Answered</div>

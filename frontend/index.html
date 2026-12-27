@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#0b1124" />
     <meta name="description" content="Rise OS — Progress Over Excuses." />
@@ -13,8 +13,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Rise OS" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/brand/rise-os-logo.png" />
     <style>
       html, body, #root {
@@ -35,7 +36,7 @@
           var root = document.documentElement;
           root.classList.toggle("dark", isDark);
           root.style.colorScheme = isDark ? "dark" : "light";
-          root.style.backgroundColor = isDark ? "#0b1124" : "#eaf1fc";
+          root.style.backgroundColor = isDark ? "#0b1124" : "#f2f5fa";
         } catch (e) {
           document.documentElement.classList.add("dark");
         }

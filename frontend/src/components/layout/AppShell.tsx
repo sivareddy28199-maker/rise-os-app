@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { useAuth } from "@/lib/auth";
+import { userInitials } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
@@ -32,22 +33,61 @@ function screenKey(pathname: string): string {
   return "home";
 }
 
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const isEditable = (el: Element | null) => {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || (el as HTMLElement).isContentEditable;
+    };
+
+    const sync = () => {
+      const mobile = window.matchMedia("(max-width: 1023px)").matches;
+      if (!mobile) {
+        setOpen(false);
+        return;
+      }
+      const focused = isEditable(document.activeElement);
+      const vv = window.visualViewport;
+      const shrunk = vv ? window.innerHeight - vv.height > 120 : false;
+      setOpen(focused && (shrunk || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)));
+    };
+
+    window.addEventListener("focusin", sync);
+    window.addEventListener("focusout", sync);
+    window.addEventListener("resize", sync);
+    window.visualViewport?.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("focusin", sync);
+      window.removeEventListener("focusout", sync);
+      window.removeEventListener("resize", sync);
+      window.visualViewport?.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  return open;
+}
+
 export function AppShell() {
   const { user } = useAuth();
   const online = useOnlineStatus();
   const location = useLocation();
   const navigate = useNavigate();
   const screen = screenKey(location.pathname);
+  const keyboardOpen = useKeyboardOpen();
+  const initials = userInitials(user?.name, user?.email, user?.avatar_initials);
 
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
-      {/* Desktop Floating Glass Left Rail */}
-      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-[28px] p-4">
-        <div className="px-1 py-2 mb-5">
+      {/* Desktop Left Rail */}
+      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-[20px] p-4">
+        <div className="px-1 py-1 mb-5">
           <RiseBrandLockup size="sm" />
         </div>
 
-        <nav className="flex-1 space-y-1.5" aria-label="Primary navigation">
+        <nav className="flex-1 space-y-1" aria-label="Primary navigation">
           {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -55,15 +95,15 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "flex items-center gap-3 px-3.5 min-h-[44px] rounded-2xl text-[14px] font-medium tracking-[-0.008em] transition-all",
+                  "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-xl text-[14px] font-medium tracking-[-0.008em] text-left",
                   isActive
-                    ? "bg-[var(--card-solid)] text-[var(--accent)] shadow-[0_4px_14px_rgba(37,117,252,0.14)] border border-[var(--glass-border)]"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-solid)]/55"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] border border-transparent"
                 )
               }
             >
-              <Icon className="h-[20px] w-[20px]" strokeWidth={2.0} />
-              <span>{label}</span>
+              <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={2} />
+              <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -71,60 +111,67 @@ export function AppShell() {
         <button
           type="button"
           onClick={() => navigate("/profile")}
-          className="mt-3 pt-3.5 border-t border-[var(--line)] flex items-center gap-2.5 px-2 text-left cursor-pointer hover:opacity-85 transition"
+          className="pressable mt-3 pt-3 border-t border-[var(--line)] flex items-center gap-2.5 px-1 text-left cursor-pointer w-full"
         >
-          <div className="h-9 w-9 rounded-xl btn-rise-gradient text-white text-xs font-semibold flex items-center justify-center shrink-0">
-            {user?.avatar_initials || "RO"}
+          <div className="h-9 w-9 aspect-square rounded-xl bg-[var(--accent)] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+            {initials}
           </div>
           <div className="min-w-0 flex-1 leading-snug">
-            <div className="text-[13px] font-semibold truncate text-[var(--ink)]">{user?.name}</div>
+            <div className="text-[13px] font-semibold text-[var(--ink)] break-words line-clamp-1">{user?.name}</div>
             <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{user?.email}</div>
           </div>
         </button>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-[264px] min-w-0 flex flex-col pt-safe">
+      <div className="flex-1 lg:pl-[264px] min-w-0 flex flex-col pt-safe px-safe">
         {!online && (
           <div className="px-3 sm:px-5 lg:pr-6 pt-3">
-            <div className="max-w-[1040px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-[var(--warning)]">
-              <WifiOff className="h-[18px] w-[18px] shrink-0" />
-              <span>Offline — viewing cached content. Saving changes requires internet.</span>
+            <div className="max-w-[1040px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2 flex items-center gap-2 text-xs font-medium text-[var(--warning)] text-left">
+              <WifiOff className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+              <span>Offline. Changes need internet.</span>
             </div>
           </div>
         )}
 
-        <main className="flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-5 lg:pr-6 pt-4 pb-24 lg:pb-10 min-w-0">
+        <main
+          className={cn(
+            "flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-5 lg:pr-6 pt-4 lg:pb-10 min-w-0",
+            keyboardOpen ? "pb-4" : "pb-24"
+          )}
+        >
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Floating Liquid Glass Bottom Dock */}
-      <nav
-        aria-label="Bottom navigation"
-        className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-[26px] px-1.5 py-1.5"
-      >
-        <div className="grid grid-cols-6 gap-0.5">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              className={({ isActive }) =>
-                cn(
-                  "flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-[20px] text-[10.5px] font-medium transition-all select-none",
-                  isActive
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]"
-                    : "text-[var(--ink-muted)] active:scale-95"
-                )
-              }
-            >
-              <Icon className="h-[20px] w-[20px]" strokeWidth={2.0} />
-              <span className="leading-tight tracking-[-0.005em] truncate max-w-full px-0.5">{label}</span>
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      {/* Mobile Bottom Dock (hidden while keyboard is open to keep inputs usable) */}
+      {!keyboardOpen && (
+        <nav
+          aria-label="Bottom navigation"
+          className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-[20px] px-1.5 py-1.5"
+        >
+          <div className="grid grid-cols-6 gap-0.5">
+            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  cn(
+                    "pressable flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-xl text-[10.5px] font-medium select-none",
+                    isActive
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "text-[var(--ink-muted)]"
+                  )
+                }
+              >
+                <Icon className="h-[20px] w-[20px]" strokeWidth={2} />
+                <span className="leading-tight tracking-[-0.005em] truncate max-w-full px-0.5">{label}</span>
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

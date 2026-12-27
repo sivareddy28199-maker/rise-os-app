@@ -52,13 +52,13 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 pt-safe pb-safe">
-      <div className="w-full max-w-md space-y-6">
-        <div className="flex justify-center">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center p-4 sm:p-6 pt-safe pb-safe px-safe">
+      <div className="w-full max-w-md space-y-5">
+        <div className="flex justify-start px-1">
           <RiseBrandLockup size="lg" />
         </div>
 
-        <div className="glass-strong rounded-3xl p-5 sm:p-6 space-y-5">
+        <div className="surface-card rounded-[20px] p-5 space-y-5">
           <SegmentedTabs
             value={mode}
             onChange={(m) => {
@@ -67,25 +67,25 @@ export function AuthPage() {
             }}
             items={[
               { value: "login", label: "Sign In" },
-              { value: "signup", label: "Create Account" },
+              { value: "signup", label: "Sign Up" },
             ]}
             className="grid grid-cols-2 w-full"
           />
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
-              <Field label="Full Name">
+              <Field label="Name">
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Enter your name"
+                  placeholder="Your name"
                   autoComplete="name"
                   required
                 />
               </Field>
             )}
 
-            <Field label="Email Address">
+            <Field label="Email">
               <Input
                 type="email"
                 value={email}
@@ -98,13 +98,13 @@ export function AuthPage() {
 
             <Field
               label="Password"
-              hint={mode === "signup" ? "Minimum 8 characters. Stored securely with salted scrypt." : undefined}
+              hint={mode === "signup" ? "Min 8 characters." : undefined}
             >
               <Input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === "signup" ? "Create a strong password" : "Enter your password"}
+                placeholder={mode === "signup" ? "Create password" : "Enter password"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 required
               />
@@ -113,7 +113,7 @@ export function AuthPage() {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--danger)]"
+                className="rounded-xl bg-[var(--danger-soft)] px-3.5 py-2.5 text-xs font-semibold text-[var(--danger)] text-left"
               >
                 {error}
               </div>
@@ -123,32 +123,32 @@ export function AuthPage() {
               {submitting
                 ? mode === "login"
                   ? "Signing in..."
-                  : "Creating account..."
+                  : "Creating..."
                 : mode === "login"
                 ? "Sign In"
-                : "Create Account"}
+                : "Sign Up"}
             </Button>
           </form>
 
-          <div className="pt-2 border-t border-[var(--line)] grid grid-cols-3 gap-2 text-center">
-            <div className="flex flex-col items-center gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
-              <ShieldCheck className="h-4 w-4 text-[var(--success)]" />
-              <span>Private SQLite</span>
+          <div className="pt-3 border-t border-[var(--line)] grid grid-cols-3 gap-2 text-left">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+              <ShieldCheck className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+              <span>Private</span>
             </div>
-            <div className="flex flex-col items-center gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
-              <Smartphone className="h-4 w-4 text-[var(--accent)]" />
-              <span>Android PWA</span>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+              <Smartphone className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+              <span>Installable</span>
             </div>
-            <div className="flex flex-col items-center gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
-              <Sparkles className="h-4 w-4 text-[var(--warning)]" />
-              <span>SSC CGL Ready</span>
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+              <Sparkles className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+              <span>SSC CGL</span>
             </div>
           </div>
         </div>
 
-        <p className="text-center text-[11px] text-[var(--ink-subtle)] flex items-center justify-center gap-1">
-          <Lock className="h-3 w-3" />
-          <span>Each account is strictly isolated with HttpOnly cookie sessions.</span>
+        <p className="text-left text-[11.5px] text-[var(--ink-subtle)] flex items-center gap-1.5 px-1">
+          <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+          <span>Protected session cookie.</span>
         </p>
       </div>
     </div>

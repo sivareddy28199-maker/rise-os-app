@@ -489,7 +489,7 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--pb-fade);
-  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--pb-spark) 18%, transparent));
+  background: transparent;
 }
 
 .prompt-bar__light[data-on] {
@@ -556,9 +556,9 @@
   background: color-mix(in srgb, var(--pb-ink) 10%, var(--pb-bg));
   color: color-mix(in srgb, var(--pb-ink) 48%, var(--pb-bg));
   transition:
-    background-color 200ms ease,
-    color 200ms ease,
-    transform 160ms var(--pb-ease-out);
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 120ms var(--pb-ease-out);
 }
 
 .prompt-bar__send:disabled {
@@ -566,13 +566,16 @@
 }
 
 .prompt-bar__send[data-armed] {
-  background: linear-gradient(135deg, #2575fc 0%, #7c5dfa 100%);
+  background: var(--accent, #4c96ff);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgb(37 117 252 / 35%);
 }
 
 .prompt-bar__send[data-pressed] {
   transform: scale(var(--pb-press));
+}
+
+.prompt-bar__pick:active {
+  transform: scale(0.96);
 }
 
 .prompt-bar__glyph {

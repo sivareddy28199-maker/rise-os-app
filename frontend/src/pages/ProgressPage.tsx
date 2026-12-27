@@ -142,9 +142,9 @@ export function ProgressPage() {
             type="button"
             onClick={() => setRange(val)}
             className={cn(
-              "min-w-[48px] h-8 px-3.5 rounded-full text-xs font-bold transition cursor-pointer",
+              "pressable min-w-[48px] h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer",
               range === val
-                ? "btn-rise-gradient text-white"
+                ? "bg-[var(--accent)] text-white"
                 : "surface-inset text-[var(--ink-muted)] hover:text-[var(--ink)]"
             )}
           >
@@ -157,16 +157,16 @@ export function ProgressPage() {
 
   return (
     <div className="space-y-4">
-      {/* Reference Header */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div>
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
             Progress
           </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Track • Analyze • Improve</p>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">Reports &amp; trends</p>
         </div>
-        <div className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--accent)] shrink-0">
-          <Calendar className="h-[18px] w-[18px]" />
+        <div className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink-muted)] shrink-0">
+          <Calendar className="h-[18px] w-[18px]" strokeWidth={2} />
         </div>
       </div>
 
@@ -184,18 +184,18 @@ export function ProgressPage() {
 
       {/* Interactive ActivityRibbon driven by real daily_trend telemetry */}
       {section === "overview" && (
-        <div className="space-y-2">
+        <div className="space-y-2 text-left">
           <ActivityRibbon
             data={scoreSeries}
-            label="Overall Productivity"
+            label="Productivity"
             unit="/ 100"
-            color="#7c5dfa"
+            color="#4c96ff"
             maxScale={100}
             height={128}
             footer={rangeToggle}
           />
           {!hasScore && (
-            <p className="text-xs text-[var(--ink-muted)] px-1 text-center">
+            <p className="text-xs text-[var(--ink-muted)] px-1 text-left">
               Complete an activity to populate this curve.
             </p>
           )}
@@ -205,10 +205,10 @@ export function ProgressPage() {
       {section === "study" && (
         <ActivityRibbon
           data={studySeries}
-          label="Daily Study Hours"
+          label="Study Hours"
           unit="hrs"
           formatValue={(v) => v.toFixed(2)}
-          color="#2575fc"
+          color="#4c96ff"
           height={128}
           footer={rangeToggle}
         />
@@ -217,9 +217,9 @@ export function ProgressPage() {
       {section === "habits" && (
         <ActivityRibbon
           data={habitSeries}
-          label="Daily Habits Completed"
-          unit="habits"
-          color="#0ea371"
+          label="Habits"
+          unit="done"
+          color="#34d399"
           height={120}
           footer={rangeToggle}
         />
@@ -228,86 +228,83 @@ export function ProgressPage() {
       {section === "tasks" && (
         <ActivityRibbon
           data={taskSeries}
-          label="Daily Tasks Completed"
-          unit="tasks"
-          color="#7c5dfa"
+          label="Tasks"
+          unit="done"
+          color="#4c96ff"
           height={120}
           footer={rangeToggle}
         />
       )}
 
-      {/* 3 Compact Highlight KPI Tiles (Study Hours / Tasks Done / Habit Streak) */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-        <SurfaceCard className="p-3 sm:p-4 space-y-1">
+      {/* 3 Compact Highlight KPI Tiles */}
+      <div className="grid grid-cols-3 gap-3">
+        <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Clock className="h-4 w-4 text-[#2575fc] shrink-0" />
-            <span className="truncate">Study Hours</span>
+            <Clock className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <span className="truncate">Study</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.study_hours}h
           </div>
-          <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">Logged focus</div>
+          <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">Focus</div>
         </SurfaceCard>
 
-        <SurfaceCard className="p-3 sm:p-4 space-y-1">
+        <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <CheckCircle2 className="h-4 w-4 text-[#0ea371] shrink-0" />
-            <span className="truncate">Tasks Done</span>
+            <CheckCircle2 className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <span className="truncate">Tasks</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.tasks_completed}
             <span className="text-xs font-medium text-[var(--ink-subtle)]">/{kpis.tasks_total}</span>
           </div>
           <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
-            {kpis.task_completion_rate}% rate
+            {kpis.task_completion_rate}%
           </div>
         </SurfaceCard>
 
-        <SurfaceCard className="p-3 sm:p-4 space-y-1">
+        <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Flame className="h-4 w-4 text-[#e08209] shrink-0" />
-            <span className="truncate">Habit Streak</span>
+            <Flame className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <span className="truncate">Streak</span>
           </div>
-          <div className="text-[19px] sm:text-[24px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.current_streak}d
           </div>
           <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
-            Best: {kpis.longest_streak}d
+            Best {kpis.longest_streak}d
           </div>
         </SurfaceCard>
       </div>
 
       {/* Subject Performance + Daily Study Hours */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
         {(section === "overview" || section === "study") && (
-          <SurfaceCard className="space-y-3.5 p-4 sm:p-5">
+          <SurfaceCard className="space-y-3.5 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Subject Performance</h3>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Subject Performance</h3>
               <button
                 type="button"
                 onClick={() => navigate("/learn")}
-                className="text-xs font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                className="pressable text-xs font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
               >
-                View Details <ChevronRight className="h-4 w-4" />
+                Details <ChevronRight className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
             <div className="space-y-3">
-              {data.subject_breakdown.map((s, idx) => (
+              {data.subject_breakdown.map((s) => (
                 <div key={s.subject_id} className="grid grid-cols-12 items-center gap-2 text-xs">
-                  <span className="col-span-4 font-semibold text-[var(--ink)] truncate">
+                  <span className="col-span-4 font-medium text-[var(--ink)] break-words">
                     <span className="sm:hidden">{s.short_name || s.name}</span>
                     <span className="hidden sm:inline">{s.name}</span>
                   </span>
-                  <div className="col-span-6 h-2.5 rounded-full bg-[var(--line)] overflow-hidden">
+                  <div className="col-span-6 h-2 rounded-full bg-[var(--card-inset)] overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all"
-                      style={{
-                        width: `${s.accuracy}%`,
-                        backgroundColor: s.color || subjectBarColors[idx % subjectBarColors.length],
-                      }}
+                      className="h-full rounded-full bg-[var(--accent)] transition-all"
+                      style={{ width: `${s.accuracy}%` }}
                     />
                   </div>
-                  <span className="col-span-2 text-right font-bold tabular-nums text-[var(--ink)]">
+                  <span className="col-span-2 text-right font-semibold tabular-nums text-[var(--ink)]">
                     {s.attempts > 0 ? `${s.accuracy}%` : "—"}
                   </span>
                 </div>
@@ -315,19 +312,19 @@ export function ProgressPage() {
             </div>
             <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--ink-muted)]">
               <span>Quiz Accuracy ({kpis.quiz_attempts_count} Q)</span>
-              <span className="font-bold text-[var(--ink)] tabular-nums">{kpis.quiz_accuracy}%</span>
+              <span className="font-semibold text-[var(--ink)] tabular-nums">{kpis.quiz_accuracy}%</span>
             </div>
           </SurfaceCard>
         )}
 
         {(section === "overview" || section === "study") && (
-          <SurfaceCard className="space-y-3 p-4 sm:p-5">
+          <SurfaceCard className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)]">Daily Study Hours</h3>
-              <span className="text-[11px] text-[var(--ink-subtle)]">Last 10 days</span>
+              <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Daily Study Hours</h3>
+              <span className="text-[11px] text-[var(--ink-subtle)] shrink-0">Last 10 days</span>
             </div>
             {!hasStudy ? (
-              <p className="text-xs text-[var(--ink-muted)] py-12 text-center">
+              <p className="text-xs text-[var(--ink-muted)] py-8 text-left">
                 No study sessions logged yet.
               </p>
             ) : (
@@ -347,7 +344,7 @@ export function ProgressPage() {
                       labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
-                    <Bar dataKey="study_hours" name="Hours" fill="#6366f1" radius={[8, 8, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="study_hours" name="Hours" fill="#4c96ff" radius={[6, 6, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -356,54 +353,56 @@ export function ProgressPage() {
         )}
       </div>
 
-      {/* Goals & Mock History */}
+      {/* Goals & Mocks */}
       {(section === "overview" || section === "tasks" || section === "study") && (
-        <SurfaceCard className="space-y-3 p-4 sm:p-5">
-          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-            <Target className="h-[18px] w-[18px] text-[#0ea371]" /> Goals &amp; Mock History
+        <SurfaceCard className="space-y-3 p-4">
+          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)] truncate">
+            <Target className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <span className="truncate">Goals &amp; Mocks</span>
           </h3>
-          <div className="rounded-2xl surface-inset p-3.5 min-h-[60px] flex items-center justify-between gap-3">
-            <div className="text-xs font-bold text-[var(--ink)]">Goal Completion</div>
+          <div className="rounded-xl surface-inset p-3.5 min-h-[60px] flex items-center justify-between gap-3">
+            <div className="text-xs font-semibold text-[var(--ink)]">Goal Completion</div>
             <Badge tone="accent">{kpis.goals_avg_progress}% avg</Badge>
           </div>
           {data.mock_history.length > 0 ? (
             <div className="divide-y divide-[var(--line)]">
               {data.mock_history.slice(-5).reverse().map((m) => (
-                <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs text-left">
                   <div className="flex items-start gap-2 min-w-0">
-                    <Award className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" />
+                    <Award className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5" strokeWidth={2} />
                     <div className="min-w-0">
-                      <div className="font-semibold text-[var(--ink)] truncate">{quizModeLabel(m.mode)}</div>
-                      <div className="text-[10.5px] text-[var(--ink-subtle)]">{m.date}</div>
+                      <div className="font-semibold text-[var(--ink)] break-words">{quizModeLabel(m.mode)}</div>
+                      <div className="text-[11px] text-[var(--ink-subtle)]">{formatShortDate(m.date)}</div>
                     </div>
                   </div>
-                  <span className="font-bold tabular-nums shrink-0 text-[var(--accent)]">
+                  <span className="font-semibold tabular-nums shrink-0 text-[var(--accent)]">
                     {m.score}/{m.max_score} ({m.percentage}%)
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[var(--ink-muted)]">No mock tests yet.</p>
+            <p className="text-xs text-[var(--ink-muted)] text-left">No mock tests yet.</p>
           )}
         </SurfaceCard>
       )}
 
-      {/* Actionable Insights */}
+      {/* Insights */}
       {section === "overview" && data.insights.length > 0 && (
-        <SurfaceCard className="space-y-3 p-4 sm:p-5">
-          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
-            <AlertTriangle className="h-[18px] w-[18px] text-[var(--warning)]" /> Actionable Insights
+        <SurfaceCard className="space-y-3 p-4">
+          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)] truncate">
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <span className="truncate">Insights</span>
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {data.insights.map((ins, i) => (
               <div
                 key={i}
-                className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3"
+                className="rounded-xl surface-inset p-3.5 flex items-center justify-between gap-3 text-left"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-bold text-[var(--ink)]">{ins.title}</div>
-                  <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">{ins.detail}</div>
+                  <div className="text-xs font-semibold text-[var(--ink)] break-words">{ins.title}</div>
+                  <div className="text-[11.5px] text-[var(--ink-muted)] mt-0.5">{ins.detail}</div>
                 </div>
                 <Button
                   size="sm"

@@ -243,21 +243,21 @@ export function RoutinesPage() {
 
   return (
     <div className="space-y-4">
-      {/* Reference Header + Circular Blue FAB */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div>
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+      {/* Header + Solid Primary Add Button */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0 text-left">
+          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
             Routines
           </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Plan • Track • Achieve</p>
+          <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">Tasks, habits &amp; goals</p>
         </div>
         <button
           type="button"
           onClick={handleQuickAdd}
-          aria-label={`Add new ${tab === "calendar" ? "task" : tab.replace(/s$/, "")}`}
-          className="h-10 w-10 rounded-full btn-rise-gradient text-white flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition"
+          aria-label={`Add ${tab === "calendar" ? "task" : tab.replace(/s$/, "")}`}
+          className="pressable h-10 w-10 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center shrink-0 cursor-pointer"
         >
-          <Plus className="h-5 w-5" strokeWidth={2.5} />
+          <Plus className="h-5 w-5" strokeWidth={2.2} />
         </button>
       </div>
 
@@ -276,33 +276,33 @@ export function RoutinesPage() {
       {/* TASKS */}
       {tab === "tasks" && (
         <div className="space-y-4">
-          {/* Vibrant Blue Today's Progress Hero Banner */}
-          <div className="hero-solid-blue rounded-[26px] p-4 sm:p-5 text-white flex items-center justify-between gap-4 relative overflow-hidden">
-            <div className="space-y-2.5 z-10">
-              <div className="text-[13px] font-semibold text-white/90">Today&apos;s Progress</div>
+          {/* Solid Progress Banner */}
+          <div className="hero-solid-blue rounded-[20px] p-4 text-white flex items-center justify-between gap-4 text-left">
+            <div className="space-y-2.5 min-w-0">
+              <div className="text-[13px] font-semibold text-white/90 truncate">Progress</div>
               <div className="flex items-center gap-4">
                 <ProgressRing
                   value={progressPct}
-                  size={78}
-                  stroke={7}
+                  size={74}
+                  stroke={6}
                   color="#ffffff"
                   trackColor="rgba(255,255,255,0.28)"
                 >
-                  <span className="text-[19px] font-bold tabular-nums text-white leading-none">
+                  <span className="text-[18px] font-bold tabular-nums text-white leading-none">
                     {progressPct}%
                   </span>
                 </ProgressRing>
-                <div className="space-y-1">
+                <div className="space-y-0.5 min-w-0">
                   <div className="text-[15px] font-bold tabular-nums">
-                    {completedCount} of {totalCount} completed
+                    {completedCount} of {totalCount} done
                   </div>
-                  <div className="text-xs font-medium text-white/85 flex items-center gap-1.5">
-                    <span>{progressPct >= 75 ? "On Track!" : totalCount === 0 ? "Plan your day" : "Keep Going!"}</span>
+                  <div className="text-xs font-medium text-white/85">
+                    {progressPct >= 75 ? "On track" : totalCount === 0 ? "Plan your day" : "Keep going"}
                   </div>
                 </div>
               </div>
             </div>
-            <ChecklistArt className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 opacity-95" />
+            <ChecklistArt className="w-16 h-16 shrink-0 opacity-95" />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -338,47 +338,47 @@ export function RoutinesPage() {
             <Skeleton className="h-40 w-full" />
           ) : !allTasks.length ? (
             <EmptyState
-              icon={<CheckCircle2 className="h-6 w-6" />}
-              title="No tasks here yet"
+              icon={<CheckCircle2 className="h-5 w-5" strokeWidth={2} />}
+              title="No tasks"
               description="Add your first task."
               action={
                 <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
-                  <Plus className="h-[18px] w-[18px]" /> Add Task
+                  <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Task
                 </Button>
               }
             />
           ) : (
-            <SurfaceCard className="p-2 sm:p-3">
+            <SurfaceCard className="p-2">
               <ul className="divide-y divide-[var(--line)]">
                 {allTasks.map((t) => (
-                  <li key={t.id} className="p-2.5 sm:p-3 flex items-start gap-3 hover:bg-[var(--card-hover)]/60 rounded-2xl transition">
+                  <li key={t.id} className="p-2.5 flex items-start gap-3 hover:bg-[var(--card-hover)] rounded-xl transition">
                     <button
                       type="button"
                       onClick={() => toggleTask.mutate(t)}
                       aria-label="Toggle task completion"
-                      className="mt-0.5 cursor-pointer shrink-0"
+                      className="pressable mt-0.5 cursor-pointer shrink-0"
                     >
                       {t.status === "completed" ? (
-                        <span className="h-6 w-6 rounded-full bg-[#2575fc] text-white flex items-center justify-center shadow-xs">
-                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
+                          <Check className="h-3.5 w-3.5" strokeWidth={2.8} />
                         </span>
                       ) : (
-                        <span className="h-6 w-6 rounded-full border-2 border-[var(--line-strong)] bg-[var(--card-solid)]/80 block" />
+                        <span className="h-6 w-6 rounded-full border-2 border-[var(--line-strong)] bg-[var(--card-inset)] block" />
                       )}
                     </button>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className={cn("text-sm font-semibold text-[var(--ink)]", t.status === "completed" && "line-through text-[var(--ink-muted)]")}>
+                    <div className="min-w-0 flex-1 space-y-1 text-left">
+                      <div className={cn("text-sm font-semibold text-[var(--ink)] break-words", t.status === "completed" && "line-through text-[var(--ink-muted)]")}>
                         {t.title}
                       </div>
-                      {t.description && <p className="text-xs text-[var(--ink-muted)]">{t.description}</p>}
+                      {t.description && <p className="text-xs text-[var(--ink-muted)] break-words">{t.description}</p>}
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <Badge tone={t.priority === "high" ? "danger" : t.priority === "medium" ? "warning" : "neutral"}>
                           {t.priority}
                         </Badge>
                         <Badge tone="neutral">{t.category}</Badge>
                         {t.is_overdue && <Badge tone="danger">Overdue</Badge>}
-                        <span className="text-[var(--ink-muted)] inline-flex items-center gap-1 ml-1">
-                          <Clock className="h-3 w-3" /> {formatShortDate(t.scheduled_date)}{t.start_time ? ` ${t.start_time}` : ""}
+                        <span className="text-[var(--ink-muted)] inline-flex items-center gap-1 ml-0.5">
+                          <Clock className="h-3 w-3" strokeWidth={2} /> {formatShortDate(t.scheduled_date)}{t.start_time ? ` ${t.start_time}` : ""}
                         </span>
                         {t.due_date && (
                           <span className="text-[var(--ink-subtle)]">Due {formatShortDate(t.due_date)}</span>
@@ -387,10 +387,10 @@ export function RoutinesPage() {
                     </div>
                     <div className="flex items-center gap-0.5 shrink-0">
                       <Button size="icon" variant="ghost" onClick={() => { setEditTask(t); setTaskOpen(true); }} aria-label="Edit task">
-                        <Pencil className="h-[18px] w-[18px]" />
+                        <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delTask.mutate(t.id)} aria-label="Delete task">
-                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
                   </li>
@@ -399,23 +399,23 @@ export function RoutinesPage() {
             </SurfaceCard>
           )}
 
-          {/* Habit Tracker Weekly Preview Card (matches reference bottom card) */}
+          {/* Habit Tracker Weekly Preview Card */}
           {primaryHabit && (
-            <SurfaceCard className="p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[14px] font-semibold text-[var(--ink)]">Habit Tracker</h3>
+            <SurfaceCard className="p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Habit Tracker</h3>
                 <button
                   type="button"
                   onClick={() => switchTab("habits")}
-                  className="text-xs font-semibold text-[var(--accent)] hover:underline cursor-pointer"
+                  className="pressable text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer shrink-0"
                 >
-                  View All ›
+                  View all ›
                 </button>
               </div>
-              <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink)]">
-                <Flame className="h-[18px] w-[18px] text-[var(--warning)]" />
-                <span>{primaryHabit.current_streak} Day Streak</span>
-                <span className="text-xs font-medium text-[var(--ink-muted)] truncate">• {primaryHabit.name}</span>
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
+                <Flame className="h-[18px] w-[18px] text-[var(--warning)] shrink-0" strokeWidth={2} />
+                <span className="tabular-nums shrink-0">{primaryHabit.current_streak}d</span>
+                <span className="text-xs font-normal text-[var(--ink-muted)] break-words">• {primaryHabit.name}</span>
               </div>
               <div className="grid grid-cols-7 gap-2 pt-1">
                 {weekDays.map((day, idx) => {
@@ -427,17 +427,17 @@ export function RoutinesPage() {
                       type="button"
                       disabled={!cell}
                       onClick={() => cell && toggleHabit.mutate({ id: primaryHabit.id, log_date: cell.date })}
-                      className="flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-default"
+                      className="pressable flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-default"
                     >
                       <span
                         className={cn(
                           "h-7 w-7 rounded-full flex items-center justify-center transition",
                           done
-                            ? "bg-[#2575fc] text-white shadow-xs"
-                            : "border-2 border-[var(--line-strong)] bg-[var(--card-solid)]/80"
+                            ? "bg-[var(--accent)] text-white"
+                            : "border-2 border-[var(--line-strong)] bg-[var(--card-inset)]"
                         )}
                       >
-                        {done && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                        {done && <Check className="h-3.5 w-3.5" strokeWidth={2.8} />}
                       </span>
                       <span className="text-[10.5px] font-medium text-[var(--ink-muted)]">{day}</span>
                     </button>
@@ -455,25 +455,25 @@ export function RoutinesPage() {
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">Daily &amp; weekly checklists.</p>
             <Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" /> Routine
+              <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Routine
             </Button>
           </div>
           {routinesQ.isLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : !routinesQ.data?.routines.length ? (
             <EmptyState
-              icon={<Repeat className="h-6 w-6" />}
-              title="No routines yet"
+              icon={<Repeat className="h-5 w-5" strokeWidth={2} />}
+              title="No routines"
               description="Create a daily or weekly routine."
-              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Routine</Button>}
+              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Routine</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {routinesQ.data.routines.map((r) => (
                 <SurfaceCard key={r.id} className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-[var(--ink)]">{r.title}</h3>
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-[var(--ink)] break-words">{r.title}</h3>
                       <div className="flex items-center gap-2 text-[11px] text-[var(--ink-muted)] mt-0.5">
                         <span className="capitalize">{r.frequency}</span>
                         <span>• {r.time_of_day}</span>
@@ -496,14 +496,14 @@ export function RoutinesPage() {
                                   : [...r.checked_items, idx];
                                 logRoutine.mutate({ id: r.id, checked: next });
                               }}
-                              className="w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--line)]/50 cursor-pointer"
+                              className="pressable w-full flex items-center gap-2.5 text-left rounded-lg px-2 py-1.5 hover:bg-[var(--card-hover)] cursor-pointer"
                             >
                               {checked ? (
-                                <CheckCircle2 className="h-[18px] w-[18px] text-[var(--success)] shrink-0" />
+                                <CheckCircle2 className="h-[18px] w-[18px] text-[var(--success)] shrink-0" strokeWidth={2} />
                               ) : (
-                                <Circle className="h-[18px] w-[18px] text-[var(--ink-subtle)] shrink-0" />
+                                <Circle className="h-[18px] w-[18px] text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
                               )}
-                              <span className={cn("text-xs", checked && "line-through text-[var(--ink-muted)]")}>{step}</span>
+                              <span className={cn("text-xs break-words", checked && "line-through text-[var(--ink-muted)]")}>{step}</span>
                             </button>
                           </li>
                         );
@@ -512,14 +512,14 @@ export function RoutinesPage() {
                   )}
                   <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
                     <Button size="sm" variant="soft" onClick={() => routineToTask.mutate(r.id)}>
-                      <CalendarPlus className="h-4 w-4" /> Add to Today
+                      <CalendarPlus className="h-4 w-4" strokeWidth={2} /> Add to Today
                     </Button>
                     <div className="flex gap-1">
                       <Button size="icon" variant="ghost" onClick={() => { setEditRoutine(r); setRoutineOpen(true); }} aria-label="Edit routine">
-                        <Pencil className="h-[18px] w-[18px]" />
+                        <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delRoutine.mutate(r.id)} aria-label="Delete routine">
-                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
                   </div>
@@ -536,55 +536,54 @@ export function RoutinesPage() {
           <div className="flex justify-between items-center">
             <p className="text-xs text-[var(--ink-muted)]">28-day streaks &amp; history.</p>
             <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" /> Habit
+              <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Habit
             </Button>
           </div>
           {habitsQ.isLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : !habitsQ.data?.habits.length ? (
             <EmptyState
-              icon={<Flame className="h-6 w-6" />}
-              title="No habits tracked yet"
+              icon={<Flame className="h-5 w-5" strokeWidth={2} />}
+              title="No habits"
               description="Build daily or weekly habits."
-              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Habit</Button>}
+              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Habit</Button>}
             />
           ) : (
             <div className="space-y-3">
               {habitsQ.data.habits.map((h) => (
                 <SurfaceCard key={h.id} className="space-y-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
                       <button
                         type="button"
                         onClick={() => toggleHabit.mutate({ id: h.id })}
                         aria-label={`Toggle ${h.name}`}
                         className={cn(
-                          "h-10 w-10 rounded-xl flex items-center justify-center transition cursor-pointer shrink-0 border",
+                          "pressable h-10 w-10 rounded-xl flex items-center justify-center cursor-pointer shrink-0 border",
                           h.completed_today
-                            ? "text-white border-transparent"
-                            : "bg-[var(--card)] border-[var(--line-strong)] text-[var(--ink-subtle)]"
+                            ? "text-white border-transparent bg-[var(--accent)]"
+                            : "bg-[var(--card-inset)] border-[var(--line-strong)] text-[var(--ink-subtle)]"
                         )}
-                        style={h.completed_today ? { backgroundColor: h.color } : undefined}
                       >
-                        <Check className="h-5 w-5" />
+                        <Check className="h-5 w-5" strokeWidth={2.2} />
                       </button>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-[var(--ink)] truncate">{h.name}</div>
-                        <div className="flex items-center gap-2 text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums">
+                      <div className="min-w-0 text-left">
+                        <div className="text-sm font-semibold text-[var(--ink)] break-words">{h.name}</div>
+                        <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-normal text-[var(--ink-muted)] tabular-nums">
                           <span className="inline-flex items-center gap-1 font-medium text-[var(--warning)]">
-                            <Flame className="h-3 w-3" /> {h.current_streak} {h.streak_unit}
+                            <Flame className="h-3 w-3" strokeWidth={2} /> {h.current_streak} {h.streak_unit}
                           </span>
-                          <span>Best: {h.longest_streak} {h.streak_unit}</span>
+                          <span>Best {h.longest_streak} {h.streak_unit}</span>
                           <span>• {h.target_per_week}/wk</span>
                         </div>
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
                       <Button size="icon" variant="ghost" onClick={() => { setEditHabit(h); setHabitOpen(true); }} aria-label="Edit habit">
-                        <Pencil className="h-[18px] w-[18px]" />
+                        <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                       </Button>
                       <Button size="icon" variant="ghost" onClick={() => delHabit.mutate(h.id)} aria-label="Delete habit">
-                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                        <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                       </Button>
                     </div>
                   </div>
@@ -594,12 +593,12 @@ export function RoutinesPage() {
                         <button
                           key={cell.date}
                           type="button"
-                          title={`${cell.date}${cell.completed ? " (Done)" : ""}`}
+                          title={`${formatShortDate(cell.date)}${cell.completed ? " (Done)" : ""}`}
                           onClick={() => toggleHabit.mutate({ id: h.id, log_date: cell.date })}
-                          className="h-4 rounded-[4px] transition cursor-pointer"
+                          className="pressable h-4 rounded-[4px] cursor-pointer"
                           style={{
-                            backgroundColor: cell.completed ? h.color : "var(--line)",
-                            opacity: cell.completed ? 0.92 : 0.7,
+                            backgroundColor: cell.completed ? "var(--accent)" : "var(--card-inset)",
+                            opacity: cell.completed ? 1 : 0.85,
                           }}
                         />
                       ))}
@@ -624,32 +623,32 @@ export function RoutinesPage() {
               ))}
             </div>
             <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" /> Goal
+              <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Goal
             </Button>
           </div>
           {goalsQ.isLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : !goalsQ.data?.goals.length ? (
             <EmptyState
-              icon={<Target className="h-6 w-6" />}
-              title="No goals yet"
+              icon={<Target className="h-5 w-5" strokeWidth={2} />}
+              title="No goals"
               description="Set goals. Track milestones. Make progress."
-              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Goal</Button>}
+              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Goal</Button>}
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {goalsQ.data.goals.map((g) => (
                 <SurfaceCard key={g.id} className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-semibold text-[var(--ink)]">{g.title}</h3>
-                      <div className="flex items-center gap-1.5 mt-1">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-semibold text-[var(--ink)] break-words">{g.title}</h3>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
                         <Badge tone={g.status === "completed" ? "success" : "accent"}>{g.status}</Badge>
                         <Badge tone="neutral">{g.horizon === "short_term" ? "Short-term" : "Long-term"}</Badge>
                         {g.deadline && <span className="text-[11px] text-[var(--ink-muted)]">Due {formatShortDate(g.deadline)}</span>}
                       </div>
                     </div>
-                    <span className="text-sm font-bold tabular-nums text-[var(--accent)]">{g.progress_pct}%</span>
+                    <span className="text-sm font-bold tabular-nums text-[var(--accent)] shrink-0">{g.progress_pct}%</span>
                   </div>
                   <div className="space-y-1">
                     <div className="h-2 rounded-full bg-[var(--line)] overflow-hidden">
@@ -666,10 +665,10 @@ export function RoutinesPage() {
                           <button
                             type="button"
                             onClick={() => toggleMilestone.mutate({ g, mid: m.id })}
-                            className="flex items-center gap-2 text-xs py-1 cursor-pointer w-full text-left"
+                            className="pressable flex items-center gap-2 text-xs py-1 cursor-pointer w-full text-left"
                           >
-                            {m.done ? <CheckCircle2 className="h-4 w-4 text-[var(--success)]" /> : <Circle className="h-4 w-4 text-[var(--ink-subtle)]" />}
-                            <span className={cn(m.done && "line-through text-[var(--ink-muted)]")}>{m.title}</span>
+                            {m.done ? <CheckCircle2 className="h-4 w-4 text-[var(--success)] shrink-0" strokeWidth={2} /> : <Circle className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />}
+                            <span className={cn("break-words", m.done && "line-through text-[var(--ink-muted)]")}>{m.title}</span>
                           </button>
                         </li>
                       ))}
@@ -677,10 +676,10 @@ export function RoutinesPage() {
                   )}
                   <div className="flex justify-end gap-1 pt-2 border-t border-[var(--line)]">
                     <Button size="icon" variant="ghost" onClick={() => { setEditGoal(g); setGoalOpen(true); }} aria-label="Edit goal">
-                      <Pencil className="h-[18px] w-[18px]" />
+                      <Pencil className="h-[18px] w-[18px]" strokeWidth={2} />
                     </Button>
                     <Button size="icon" variant="ghost" onClick={() => delGoal.mutate(g.id)} aria-label="Delete goal">
-                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" />
+                      <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
                     </Button>
                   </div>
                 </SurfaceCard>

@@ -18,8 +18,8 @@ export function SurfaceCard({
     <div
       onClick={onClick}
       className={cn(
-        "surface-card rounded-[22px] p-4 sm:p-5 transition-all duration-150",
-        onClick && "cursor-pointer hover:border-[var(--line-strong)] hover:-translate-y-[1px]",
+        "surface-card rounded-[20px] p-4 text-left transition-[transform,background-color,border-color,opacity] duration-150",
+        onClick && "cursor-pointer hover:border-[var(--line-strong)] active:scale-[0.985] active:opacity-92",
         className
       )}
     >
@@ -35,11 +35,11 @@ export function GlassChrome({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={cn("glass-chrome rounded-[22px]", className)}>{children}</div>;
+  return <div className={cn("glass-chrome rounded-[20px]", className)}>{children}</div>;
 }
 
 /* -------------------------------------------------------------------------- */
-/* Buttons (vibrant blue gradient primary, frosted secondary, refined sizes)  */
+/* Buttons (solid colors, consistent pressed states)                          */
 /* -------------------------------------------------------------------------- */
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "soft" | "warning" | "dangerSoft";
 type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -54,31 +54,31 @@ export function Button({
   size?: ButtonSize;
 }) {
   const styles: Record<ButtonVariant, string> = {
-    primary: "btn-rise-gradient text-white active:scale-[0.98]",
+    primary: "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] active:scale-[0.97] active:opacity-90",
     secondary:
-      "bg-[var(--card-solid)]/85 text-[var(--ink)] border border-[var(--line-strong)] hover:bg-[var(--card-solid)] shadow-[0_2px_8px_rgba(37,99,235,0.06)] active:scale-[0.98]",
+      "bg-[var(--card-solid)] text-[var(--ink)] border border-[var(--line-strong)] hover:bg-[var(--card-hover)] active:scale-[0.97] active:opacity-90",
     soft:
-      "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/15 hover:bg-[var(--accent)]/18 active:scale-[0.98]",
+      "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20 hover:opacity-90 active:scale-[0.97] active:opacity-85",
     warning:
-      "bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning)]/25 hover:opacity-90 active:scale-[0.98]",
+      "bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning)]/25 hover:opacity-90 active:scale-[0.97] active:opacity-85",
     ghost:
-      "bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]",
+      "bg-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--line)] active:scale-[0.96] active:opacity-85",
     danger:
-      "bg-[var(--danger)] text-white shadow-[0_4px_12px_rgba(224,60,72,0.25)] hover:opacity-92 active:scale-[0.98]",
+      "bg-[var(--danger)] text-white hover:opacity-92 active:scale-[0.97] active:opacity-90",
     dangerSoft:
-      "bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/20 hover:opacity-90 active:scale-[0.98]",
+      "bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/20 hover:opacity-90 active:scale-[0.97] active:opacity-85",
   };
   const sizes: Record<ButtonSize, string> = {
-    sm: "min-h-[36px] px-3 text-[12.5px] font-medium tracking-[-0.005em] rounded-full gap-1.5",
-    md: "min-h-[40px] px-4 text-[14px] font-medium tracking-[-0.008em] rounded-full gap-1.5",
-    lg: "min-h-[46px] px-5 text-[14.5px] font-medium tracking-[-0.008em] rounded-full gap-2",
-    icon: "min-h-[38px] min-w-[38px] p-2 rounded-full justify-center",
+    sm: "min-h-[36px] px-3 text-[12.5px] font-medium tracking-[-0.005em] rounded-full gap-1.5 whitespace-nowrap",
+    md: "min-h-[42px] px-4 text-[14px] font-medium tracking-[-0.008em] rounded-full gap-1.5 whitespace-nowrap",
+    lg: "min-h-[48px] px-5 text-[14.5px] font-medium tracking-[-0.008em] rounded-full gap-2 whitespace-nowrap",
+    icon: "min-h-[40px] min-w-[40px] p-2 rounded-full justify-center",
   };
   return (
     <button
       {...props}
       className={cn(
-        "inline-flex items-center justify-center transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none",
+        "inline-flex items-center justify-center transition-[transform,background-color,border-color,opacity] duration-120 cursor-pointer disabled:opacity-50 disabled:pointer-events-none select-none",
         styles[variant],
         sizes[size],
         className
@@ -88,7 +88,7 @@ export function Button({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Inputs                                                                     */
+/* Inputs (16px minimum on mobile to avoid unwanted browser zoom)             */
 /* -------------------------------------------------------------------------- */
 export function Field({
   label,
@@ -102,7 +102,7 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block space-y-1.5">
+    <label className="block space-y-1.5 text-left">
       <span className="text-[12.5px] font-medium text-[var(--ink-muted)] leading-snug">{label}</span>
       {children}
       {error && <span className="block text-xs font-normal text-[var(--danger)] leading-relaxed">{error}</span>}
@@ -112,7 +112,7 @@ export function Field({
 }
 
 const inputBase =
-  "w-full min-h-[42px] rounded-2xl border border-[var(--line-strong)] bg-[var(--card-solid)]/90 px-3.5 py-2 text-[14.5px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition";
+  "w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--card-inset)] px-3.5 py-2 text-[16px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition scroll-mb-6";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -148,7 +148,7 @@ export function Badge({
   className?: string;
 }) {
   const map = {
-    neutral: "bg-[var(--line)] text-[var(--ink-muted)]",
+    neutral: "bg-[var(--card-inset)] text-[var(--ink-muted)] border border-[var(--line)]",
     accent: "bg-[var(--accent-soft)] text-[var(--accent)]",
     purple: "bg-[var(--accent-purple-soft)] text-[var(--accent-purple)]",
     success: "bg-[var(--success-soft)] text-[var(--success)]",
@@ -169,7 +169,7 @@ export function Badge({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Segmented Tabs (reference pill chips with vibrant blue active pill)        */
+/* Segmented Tabs (solid pills with crisp active & pressed states)            */
 /* -------------------------------------------------------------------------- */
 export function SegmentedTabs<T extends string>({
   items,
@@ -209,7 +209,7 @@ export function SegmentedTabs<T extends string>({
         role="tablist"
         className={cn(
           "flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5",
-          hasMoreRight && "tabs-fade-right pr-6",
+          hasMoreRight && "pr-4",
           fullWidth && "w-full",
           className
         )}
@@ -224,11 +224,11 @@ export function SegmentedTabs<T extends string>({
               aria-selected={active}
               onClick={() => onChange(item.value)}
               className={cn(
-                "relative inline-flex items-center justify-center gap-1.5 min-h-[36px] px-4 rounded-full text-[12.5px] sm:text-[13px] font-medium tracking-[-0.005em] whitespace-nowrap transition-all cursor-pointer flex-shrink-0",
+                "relative inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 rounded-full text-[12.5px] sm:text-[13px] font-medium tracking-[-0.005em] whitespace-nowrap transition-[transform,background-color,border-color,opacity] duration-120 cursor-pointer flex-shrink-0 active:scale-[0.96] active:opacity-90",
                 fullWidth && "flex-1",
                 active
-                  ? "btn-rise-gradient text-white"
-                  : "bg-[var(--card)] text-[var(--ink-muted)] border border-[var(--glass-border)] shadow-[0_2px_8px_rgba(37,99,235,0.06)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)]"
+                  ? "bg-[var(--accent)] text-white"
+                  : "bg-[var(--card-solid)] text-[var(--ink-muted)] border border-[var(--line)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)]"
               )}
             >
               <span>{item.label}</span>
@@ -251,7 +251,7 @@ export function SegmentedTabs<T extends string>({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Modal / Bottom Sheet                                                       */
+/* Modal / Bottom Sheet (keyboard-safe, single-line title, left-aligned)      */
 /* -------------------------------------------------------------------------- */
 export function ModalSheet({
   open,
@@ -284,7 +284,7 @@ export function ModalSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0f1c38]/32 backdrop-blur-[5px] p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#060b1a]/60 p-0 sm:p-4 pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -294,28 +294,36 @@ export function ModalSheet({
     >
       <div
         className={cn(
-          "glass-strong w-full rounded-t-[28px] sm:rounded-[26px] max-h-[90dvh] flex flex-col overflow-hidden pb-safe",
+          "glass-strong w-full rounded-t-[24px] sm:rounded-[20px] max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
           maxWidth
         )}
       >
-        <div className="sm:hidden w-10 h-1 rounded-full bg-[var(--line-strong)] mx-auto mt-2.5" />
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--line)] px-5 py-3.5">
-          <div>
-            <h2 className="text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ink)]">{title}</h2>
-            {subtitle && <p className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5 leading-relaxed">{subtitle}</p>}
+        <div className="sm:hidden w-10 h-1 rounded-full bg-[var(--line-strong)] mx-auto mt-2.5 shrink-0" />
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3 text-left shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-[16px] font-semibold leading-snug tracking-[-0.015em] text-[var(--ink)] truncate">
+              {title}
+            </h2>
+            {subtitle && (
+              <p className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5 leading-snug">
+                {subtitle}
+              </p>
+            )}
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close modal">
-            <X className="h-[18px] w-[18px]" />
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close modal" className="shrink-0">
+            <X className="h-[18px] w-[18px]" strokeWidth={2} />
           </Button>
         </div>
-        <div className="overflow-y-auto px-5 py-4 flex-1 bg-[var(--card-solid)]">{children}</div>
+        <div className="overflow-y-auto overscroll-contain scroll-pb-6 px-4 py-4 flex-1 bg-[var(--card-solid)] text-left">
+          {children}
+        </div>
       </div>
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* Progress Ring (supports optional gradient stroke & custom track color)     */
+/* Progress Ring (solid stroke, crisp tabular readout)                        */
 /* -------------------------------------------------------------------------- */
 export function ProgressRing({
   value,
@@ -323,7 +331,6 @@ export function ProgressRing({
   stroke = 7,
   color = "var(--accent)",
   trackColor = "var(--line-strong)",
-  gradient,
   children,
 }: {
   value: number;
@@ -331,25 +338,15 @@ export function ProgressRing({
   stroke?: number;
   color?: string;
   trackColor?: string;
-  gradient?: [string, string];
   children?: React.ReactNode;
 }) {
   const clamped = Math.min(100, Math.max(0, value));
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (clamped / 100) * circ;
-  const gradId = `ring-grad-${gradient ? gradient.join("").replace(/[^a-zA-Z0-9]/g, "") : "default"}-${size}`;
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        {gradient && (
-          <defs>
-            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={gradient[0]} />
-              <stop offset="100%" stopColor={gradient[1]} />
-            </linearGradient>
-          </defs>
-        )}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -363,7 +360,7 @@ export function ProgressRing({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={gradient ? `url(#${gradId})` : color}
+          stroke={color}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circ}
@@ -377,7 +374,7 @@ export function ProgressRing({
 }
 
 /* -------------------------------------------------------------------------- */
-/* EmptyState & Skeleton                                                      */
+/* EmptyState (left-aligned, compact, unified card style) & Skeleton          */
 /* -------------------------------------------------------------------------- */
 export function EmptyState({
   icon,
@@ -391,19 +388,19 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="surface-card rounded-[20px] px-6 py-9 text-center flex flex-col items-center gap-2.5">
-      <div className="h-11 w-11 rounded-2xl bg-[var(--card-inset)] text-[var(--accent)] flex items-center justify-center">
+    <div className="surface-card rounded-[20px] p-5 text-left flex flex-col items-start gap-3">
+      <div className="h-10 w-10 rounded-xl bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center">
         {icon}
       </div>
-      <div className="space-y-1 max-w-sm">
+      <div className="space-y-1 max-w-md">
         <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{title}</h3>
-        <p className="text-[13px] font-normal text-[var(--ink-muted)] leading-relaxed">{description}</p>
+        <p className="text-[13px] font-normal text-[var(--ink-muted)] leading-snug">{description}</p>
       </div>
-      {action && <div className="mt-1.5">{action}</div>}
+      {action && <div>{action}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-2xl bg-[var(--line-strong)]/50", className)} />;
+  return <div className={cn("animate-pulse rounded-[20px] bg-[var(--line-strong)]/40", className)} />;
 }

@@ -103,37 +103,34 @@ export function CurrentAffairsView() {
           setBookmarkedOnly(false);
         }}
         items={[
-          { value: "current_affairs", label: "Current Affairs Log" },
-          { value: "static_gk", label: "Curated Starter GK" },
+          { value: "current_affairs", label: "Current Affairs" },
+          { value: "static_gk", label: "Starter GK" },
         ]}
       />
 
       {/* Explicit separation banner so static reference is NEVER confused with live news */}
       {contentType === "current_affairs" ? (
-        <div className="rounded-2xl border border-[var(--line-strong)] bg-[var(--accent-soft)]/60 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink)]">
-          <Info className="h-4 w-4 text-[var(--accent)] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            <strong>No live news feed is attached yet.</strong> This log is reserved exclusively for
-            dated current affairs entries you add yourself — outdated starter GK is kept separately
-            under <em>Curated Starter GK</em>.
+        <div className="rounded-[20px] border border-[var(--line-strong)] bg-[var(--card-solid)] px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink-muted)] text-left">
+          <Info className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5" strokeWidth={2} />
+          <p className="leading-snug">
+            <strong className="text-[var(--ink)]">Manual log.</strong> No live feed attached — static facts live in Starter GK.
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[var(--warning)]/30 bg-[var(--warning-soft)]/60 px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink)]">
-          <Info className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            <strong>Curated Starter GK — Static Reference (Not Live News).</strong> Evergreen exam
-            facts covering Polity, History, Geography, Economy, and Science.
+        <div className="rounded-[20px] border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink)] text-left">
+          <Info className="h-4 w-4 text-[var(--warning)] shrink-0 mt-0.5" strokeWidth={2} />
+          <p className="leading-snug">
+            <strong>Starter GK (static reference).</strong> Evergreen exam facts, not live news.
           </p>
         </div>
       )}
 
       <div className="flex flex-col sm:flex-row gap-2.5">
         <div className="relative flex-1">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
+          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
           <Input
             className="pl-9"
-            placeholder={contentType === "static_gk" ? "Search static GK..." : "Search your current affairs..."}
+            placeholder={contentType === "static_gk" ? "Search GK..." : "Search entries..."}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -143,10 +140,10 @@ export function CurrentAffairsView() {
             variant={bookmarkedOnly ? "primary" : "secondary"}
             onClick={() => setBookmarkedOnly((p) => !p)}
           >
-            <Bookmark className="h-4 w-4" /> Saved
+            <Bookmark className="h-4 w-4" strokeWidth={2} /> Saved
           </Button>
           <Button onClick={() => setModalOpen(true)}>
-            <Plus className="h-4 w-4" /> Add Entry
+            <Plus className="h-4 w-4" strokeWidth={2} /> Add
           </Button>
         </div>
       </div>
@@ -155,21 +152,17 @@ export function CurrentAffairsView() {
         <Skeleton className="h-40 w-full" />
       ) : !data?.articles.length ? (
         <EmptyState
-          icon={<Newspaper className="h-6 w-6" />}
-          title={
-            contentType === "current_affairs"
-              ? "No current affairs entries yet"
-              : "No matching GK entries"
-          }
+          icon={<Newspaper className="h-5 w-5" strokeWidth={2} />}
+          title={contentType === "current_affairs" ? "No entries" : "No matches"}
           description={
             contentType === "current_affairs"
-              ? "Log daily news summaries, dates, and source links here — or switch to Curated Starter GK for evergreen revision."
-              : "Try clearing your search or bookmark filter."
+              ? "Log dated summaries or view Starter GK."
+              : "Clear search or saved filter."
           }
           action={
             contentType === "current_affairs" ? (
               <Button onClick={() => setModalOpen(true)}>
-                <Plus className="h-4 w-4" /> Log Current Affairs
+                <Plus className="h-4 w-4" strokeWidth={2} /> Add Entry
               </Button>
             ) : undefined
           }
@@ -177,7 +170,7 @@ export function CurrentAffairsView() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {data.articles.map((a) => (
-            <SurfaceCard key={a.id} className="space-y-2.5 flex flex-col justify-between">
+            <SurfaceCard key={a.id} className="space-y-2.5 flex flex-col justify-between text-left">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone={a.content_type === "static_gk" ? "warning" : "accent"}>
@@ -190,12 +183,12 @@ export function CurrentAffairsView() {
                     </span>
                   )}
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--ink)]">{a.title}</h3>
-                <p className="text-xs text-[var(--ink-muted)] leading-relaxed">{a.summary}</p>
+                <h3 className="text-sm font-semibold text-[var(--ink)] break-words">{a.title}</h3>
+                <p className="text-xs text-[var(--ink-muted)] leading-relaxed break-words">{a.summary}</p>
               </div>
               <div className="pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="text-[10px] text-[var(--ink-subtle)] truncate">{a.source_label}</span>
+                  <span className="text-[10.5px] text-[var(--ink-subtle)] truncate">{a.source_label}</span>
                   {a.source_url && (
                     <a
                       href={a.source_url}
@@ -204,7 +197,7 @@ export function CurrentAffairsView() {
                       className="text-[var(--accent)]"
                       aria-label="Open source link"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />
                     </a>
                   )}
                 </div>
@@ -215,7 +208,7 @@ export function CurrentAffairsView() {
                     aria-label="Toggle read"
                     onClick={() => updateState.mutate({ id: a.id, body: { is_read: !a.is_read } })}
                   >
-                    <CheckCircle2 className={cn("h-4 w-4", a.is_read ? "text-[var(--success)]" : "text-[var(--ink-subtle)]")} />
+                    <CheckCircle2 strokeWidth={2} className={cn("h-4 w-4", a.is_read ? "text-[var(--success)]" : "text-[var(--ink-subtle)]")} />
                   </Button>
                   <Button
                     size="icon"
@@ -223,7 +216,7 @@ export function CurrentAffairsView() {
                     aria-label="Toggle bookmark"
                     onClick={() => updateState.mutate({ id: a.id, body: { is_bookmarked: !a.is_bookmarked } })}
                   >
-                    <Bookmark className={cn("h-4 w-4", a.is_bookmarked ? "fill-[var(--accent)] text-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
+                    <Bookmark strokeWidth={2} className={cn("h-4 w-4", a.is_bookmarked ? "fill-[var(--accent)] text-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
                   </Button>
                   {!a.is_system && (
                     <Button
@@ -232,7 +225,7 @@ export function CurrentAffairsView() {
                       aria-label="Delete entry"
                       onClick={() => deleteEntry.mutate(a.id)}
                     >
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" />
+                      <Trash2 strokeWidth={2} className="h-4 w-4 text-[var(--danger)]" />
                     </Button>
                   )}
                 </div>

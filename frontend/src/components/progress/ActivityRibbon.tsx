@@ -451,12 +451,6 @@ export default function ActivityRibbon({
             preserveAspectRatio="none"
             fill="none"
           >
-            <defs>
-              <linearGradient id={id} x1="0" x2="0" y1="0" y2="100" gradientUnits="userSpaceOnUse">
-                <stop stopColor="var(--ac-ink)" stopOpacity=".38" />
-                <stop offset="1" stopColor="var(--ac-ink)" stopOpacity=".02" />
-              </linearGradient>
-            </defs>
             <path
               d={graphic.d}
               vectorEffect="non-scaling-stroke"
@@ -467,7 +461,7 @@ export default function ActivityRibbon({
               strokeLinejoin="round"
             />
             <g style={{ clipPath: 'inset(-10% calc(100% - var(--ac-x)) -10% -1%)' }}>
-              <path d={`${graphic.d}L1000 100H0Z`} fill={`url(#${id})`} />
+              <path d={`${graphic.d}L1000 100H0Z`} fill="var(--ac-ink)" fillOpacity="0.12" />
               <path
                 d={graphic.d}
                 vectorEffect="non-scaling-stroke"
