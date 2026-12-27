@@ -65,61 +65,56 @@
   visibility: hidden;
 }
 
-.rise-splash__halo {
-  display: none;
-}
-
 .rise-splash__logo-wrap {
   position: relative;
-  width: clamp(140px, 36vw, 180px);
-  aspect-ratio: 1 / 1;
-  border-radius: 22%;
-  overflow: hidden;
-  background: #0b1124;
-  border: 1px solid rgba(148, 184, 255, 0.18);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.50);
-  animation: rise-splash-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: rise-splash-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.rise-splash__logo {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  display: block;
+.rise-splash__wordmark {
+  margin-top: 18px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #f1f5ff;
+  animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
 }
 
 .rise-splash__tagline {
-  margin-top: 20px;
-  font-size: 13.5px;
+  margin-top: 8px;
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  color: rgba(198, 214, 245, 0.85);
-  animation: rise-splash-tagline 620ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #9dbacb;
+  animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .rise-splash__track {
-  margin-top: 24px;
-  width: 136px;
+  margin-top: 26px;
+  width: 132px;
   height: 3px;
   border-radius: 9999px;
   overflow: hidden;
-  background: rgba(148, 184, 255, 0.16);
-  animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  background: rgba(157, 186, 203, 0.20);
+  animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
 }
 
 .rise-splash__bar {
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: #4c96ff;
+  background: #4f7f9c;
   animation: rise-splash-bar 2.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rise-splash,
-  .rise-splash__halo,
   .rise-splash__logo-wrap,
+  .rise-splash__wordmark,
   .rise-splash__tagline,
   .rise-splash__track,
   .rise-splash__bar {

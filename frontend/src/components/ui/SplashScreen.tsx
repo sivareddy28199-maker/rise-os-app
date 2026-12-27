@@ -1,4 +1,5 @@
 import React from "react";
+import { RiseLogoMark } from "@/components/ui/BrandArt";
 import "./SplashScreen.css";
 
 export function SplashScreen({ exiting }: { exiting: boolean }) {
@@ -9,19 +10,11 @@ export function SplashScreen({ exiting }: { exiting: boolean }) {
       role="status"
       aria-label="Loading Rise OS"
     >
-      <div className="rise-splash__halo" aria-hidden="true" />
       <div className="rise-splash__logo-wrap">
-        <img
-          src="/brand/rise-os-logo.png"
-          alt="Rise OS"
-          className="rise-splash__logo"
-          width={512}
-          height={512}
-          decoding="sync"
-          fetchPriority="high"
-        />
+        <RiseLogoMark size={92} />
       </div>
-      <p className="rise-splash__tagline">Progress Over Excuses.</p>
+      <h1 className="rise-splash__wordmark">Rise OS</h1>
+      <p className="rise-splash__tagline">Become Better, Every Day.</p>
       <div className="rise-splash__track" aria-hidden="true">
         <div className="rise-splash__bar" />
       </div>

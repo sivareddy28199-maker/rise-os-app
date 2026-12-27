@@ -2,67 +2,97 @@ import React from "react";
 
 export function RiseLogoMark({
   size = 42,
+  variant = "tile",
   className = "",
 }: {
   size?: number;
+  variant?: "tile" | "bare";
   className?: string;
 }) {
+  const svg = (
+    <svg
+      viewBox="0 0 456 456"
+      fill="none"
+      aria-hidden="true"
+      className="w-full h-full select-none"
+    >
+      <g transform="translate(45.5 0)">
+        <rect x="0" y="292" width="103" height="164" rx="20" fill="#9dbacb" />
+        <rect x="131" y="210" width="103" height="246" rx="20" fill="#4f7f9c" />
+        <rect x="262" y="108" width="103" height="348" rx="20" fill="#1f4a63" />
+        <circle cx="313.5" cy="41" r="41" fill="#ee8aae" />
+      </g>
+    </svg>
+  );
+
+  if (variant === "bare") {
+    return (
+      <div
+        className={`shrink-0 aspect-square flex items-center justify-center ${className}`}
+        style={{ width: size, height: size }}
+      >
+        {svg}
+      </div>
+    );
+  }
+
+  const pad = Math.max(5, Math.round(size * 0.16));
+  const radius = Math.max(10, Math.round(size * 0.24));
+
   return (
     <div
-      className={`shrink-0 aspect-square overflow-hidden rounded-xl bg-[var(--card-inset)] flex items-center justify-center ${className}`}
-      style={{ width: size, height: size }}
+      className={`shrink-0 aspect-square bg-[#f4f7f9] border border-black/5 flex items-center justify-center ${className}`}
+      style={{ width: size, height: size, padding: pad, borderRadius: radius }}
     >
-      <img
-        src="/brand/rise-os-emblem.png"
-        alt=""
-        aria-hidden="true"
-        width={size}
-        height={size}
-        className="w-full h-full aspect-square object-contain p-1 select-none"
-        decoding="async"
-      />
+      {svg}
     </div>
   );
 }
 
 export function RiseBrandLockup({
   size = "sm",
+  align = "left",
   className = "",
 }: {
   size?: "sm" | "md" | "lg";
+  align?: "left" | "center";
   className?: string;
 }) {
   const config =
     size === "lg"
       ? {
           icon: 52,
-          gap: "gap-3",
-          title: "text-[26px] sm:text-[28px] leading-[1.08] tracking-[-0.03em]",
-          tagline: "text-[12px] sm:text-[13px] mt-0.5 tracking-[0.01em]",
+          gap: "gap-3.5",
+          title: "text-[26px] sm:text-[28px] leading-[1.06] tracking-[-0.03em]",
+          tagline: "text-[11px] sm:text-[11.5px] mt-1 tracking-[0.11em] uppercase",
         }
       : size === "md"
       ? {
           icon: 44,
-          gap: "gap-2.5",
-          title: "text-[20px] leading-[1.1] tracking-[-0.025em]",
-          tagline: "text-[11.5px] mt-0.5 tracking-[0.005em]",
+          gap: "gap-3",
+          title: "text-[20px] leading-[1.08] tracking-[-0.025em]",
+          tagline: "text-[10.5px] mt-0.5 tracking-[0.09em] uppercase",
         }
       : {
           icon: 38,
           gap: "gap-2.5",
           title: "text-[17px] leading-[1.1] tracking-[-0.022em]",
-          tagline: "text-[10.5px] mt-0.5 tracking-[0.002em]",
+          tagline: "text-[9.5px] mt-0.5 tracking-[0.06em] uppercase",
         };
 
   return (
-    <div className={`inline-flex items-center ${config.gap} min-w-0 ${className}`}>
+    <div
+      className={`inline-flex items-center ${config.gap} min-w-0 ${
+        align === "center" ? "flex-col text-center" : "text-left"
+      } ${className}`}
+    >
       <RiseLogoMark size={config.icon} />
-      <div className="min-w-0 text-left">
+      <div className={align === "center" ? "text-center" : "min-w-0 text-left"}>
         <div className={`font-bold text-[var(--ink)] whitespace-nowrap ${config.title}`}>
-          Rise <span className="text-[var(--accent)]">OS</span>
+          Rise OS
         </div>
         <div className={`font-medium text-[var(--ink-muted)] whitespace-nowrap ${config.tagline}`}>
-          Progress Over Excuses.
+          Become Better, Every Day.
         </div>
       </div>
     </div>

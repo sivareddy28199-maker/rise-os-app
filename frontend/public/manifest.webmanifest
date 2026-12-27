@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Rise OS — Progress Over Excuses.",
+  "name": "Rise OS — Become Better, Every Day.",
   "short_name": "Rise OS",
-  "description": "Progress Over Excuses. Daily routines, SSC CGL study, habits, goals, analytics, and MAX AI.",
+  "description": "Become Better, Every Day. Daily routines, SSC CGL study, habits, goals, analytics, and MAX AI.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
