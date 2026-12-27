@@ -49,6 +49,7 @@ export interface PromptBarModel {
   key: string;
   name: string;
   tag?: string;
+  warn?: boolean;
 }
 
 export interface PromptBarAttachment {
@@ -62,6 +63,7 @@ export interface PromptBarProps {
   sources?: PromptBarSource[];
   commands?: PromptBarCommand[];
   models?: PromptBarModel[];
+  modelNote?: string;
   defaultModel?: string;
   efforts?: string[];
   defaultEffort?: string;
@@ -243,6 +245,7 @@ export default function PromptBar({
   sources = DEFAULT_SOURCES,
   commands = DEFAULT_COMMANDS,
   models = DEFAULT_MODELS,
+  modelNote = '',
   defaultModel = '',
   efforts = DEFAULT_EFFORTS,
   defaultEffort = '',
@@ -326,10 +329,12 @@ export default function PromptBar({
     inputRef.current?.focus({ preventScroll: true });
   }, [appendDraft?.id]);
 
-  // Keep selected model synced when defaultModel changes initially
+  // Keep selected model synced when defaultModel or dynamic models load
   useEffect(() => {
-    if (defaultModel && !modelKey) setModelKey(defaultModel);
-  }, [defaultModel, modelKey]);
+    if (defaultModel && (!modelKey || (models.length > 0 && !models.some(m => m.key === modelKey)))) {
+      setModelKey(defaultModel);
+    }
+  }, [defaultModel, modelKey, models]);
 
   const model = models.find(m => m.key === modelKey) ?? models[0];
   const menuId = useId();
@@ -741,6 +746,9 @@ export default function PromptBar({
             </>
           ) : (
             <>
+              {open === 'model' && modelNote ? (
+                <div className="prompt-bar__menu-note">{modelNote}</div>
+              ) : null}
               <span ref={glowRef} className="prompt-bar__glow" aria-hidden="true" />
               {list.map((row, i) => (
                 <button
@@ -771,7 +779,14 @@ export default function PromptBar({
                   ) : null}
                   {open === 'model' ? (
                     <>
-                      {'tag' in row && row.tag ? <span className="prompt-bar__row-tag">{row.tag}</span> : null}
+                      {'tag' in row && row.tag ? (
+                        <span
+                          className="prompt-bar__row-tag"
+                          data-warn={'warn' in row && row.warn ? '' : undefined}
+                        >
+                          {row.tag}
+                        </span>
+                      ) : null}
                       <span className="prompt-bar__row-check" data-on={row.key === model?.key ? '' : undefined}>
                         <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2.5} />
                       </span>
@@ -779,7 +794,11 @@ export default function PromptBar({
                   ) : null}
                 </button>
               ))}
-              {list.length === 0 ? <div className="prompt-bar__empty">No matches for “{query}”</div> : null}
+              {list.length === 0 ? (
+                <div className="prompt-bar__empty">
+                  {open === 'model' ? 'No models available' : `No matches for “${query}”`}
+                </div>
+              ) : null}
             </>
           )}
         </div>

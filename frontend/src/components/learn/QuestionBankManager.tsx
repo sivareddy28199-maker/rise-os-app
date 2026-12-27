@@ -103,7 +103,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         <div>
           <h4 className="text-sm font-bold text-[var(--ink)]">Custom Question Bank</h4>
           <p className="text-xs text-[var(--ink-muted)]">
-            Starter bank includes 120 verified SSC CGL Tier-I MCQs. Add your own questions below.
+            120 starter MCQs included.
           </p>
         </div>
         <div className="flex gap-2">
@@ -120,7 +120,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         <EmptyState
           icon={<Plus className="h-5 w-5" />}
           title="No custom questions added yet"
-          description="Create custom MCQs or generate verified sets with MAX AI (powered by Google Gemini)."
+          description="Add MCQs or generate with MAX AI."
         />
       ) : (
         <div className="space-y-2">
@@ -226,7 +226,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         open={aiOpen}
         onClose={() => setAiOpen(false)}
         title="Generate Quiz with MAX AI"
-        subtitle="Requires Google Gemini configured on the backend. Nothing is saved until you confirm."
+        subtitle="Uses Gemini. Review before saving."
       >
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">

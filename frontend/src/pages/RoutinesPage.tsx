@@ -340,7 +340,7 @@ export function RoutinesPage() {
             <EmptyState
               icon={<CheckCircle2 className="h-6 w-6" />}
               title="No tasks here yet"
-              description="Add a task with priority, schedule time, and optional deadline."
+              description="Add your first task."
               action={
                 <Button onClick={() => { setEditTask(null); setTaskOpen(true); }}>
                   <Plus className="h-[18px] w-[18px]" /> Add Task
@@ -348,7 +348,7 @@ export function RoutinesPage() {
               }
             />
           ) : (
-            <SurfaceCard className="p-2 sm:p-3 space-y-2">
+            <SurfaceCard className="p-2 sm:p-3">
               <ul className="divide-y divide-[var(--line)]">
                 {allTasks.map((t) => (
                   <li key={t.id} className="p-2.5 sm:p-3 flex items-start gap-3 hover:bg-[var(--card-hover)]/60 rounded-2xl transition">
@@ -396,13 +396,6 @@ export function RoutinesPage() {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                onClick={() => { setEditTask(null); setTaskOpen(true); }}
-                className="w-full min-h-[42px] rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-sm font-bold flex items-center justify-center gap-1.5 hover:bg-[var(--accent)]/18 transition cursor-pointer"
-              >
-                <Plus className="h-[18px] w-[18px]" /> Add Task
-              </button>
             </SurfaceCard>
           )}
 
@@ -460,7 +453,7 @@ export function RoutinesPage() {
       {tab === "routines" && (
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <p className="text-xs text-[var(--ink-muted)]">Structured daily, weekly, and custom checklists.</p>
+            <p className="text-xs text-[var(--ink-muted)]">Daily &amp; weekly checklists.</p>
             <Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}>
               <Plus className="h-[18px] w-[18px]" /> Routine
             </Button>
@@ -470,8 +463,8 @@ export function RoutinesPage() {
           ) : !routinesQ.data?.routines.length ? (
             <EmptyState
               icon={<Repeat className="h-6 w-6" />}
-              title="Build your first routine"
-              description="Create repeatable morning, study, or evening routines with step-by-step checklists."
+              title="No routines yet"
+              description="Create a daily or weekly routine."
               action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Routine</Button>}
             />
           ) : (
@@ -541,7 +534,7 @@ export function RoutinesPage() {
       {tab === "habits" && (
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <p className="text-xs text-[var(--ink-muted)]">28-day consistency tracking with daily and weekly streaks.</p>
+            <p className="text-xs text-[var(--ink-muted)]">28-day streaks &amp; history.</p>
             <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}>
               <Plus className="h-[18px] w-[18px]" /> Habit
             </Button>
@@ -552,7 +545,7 @@ export function RoutinesPage() {
             <EmptyState
               icon={<Flame className="h-6 w-6" />}
               title="No habits tracked yet"
-              description="Create daily or weekly habits to build unstoppable momentum."
+              description="Build daily or weekly habits."
               action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Habit</Button>}
             />
           ) : (
@@ -640,7 +633,7 @@ export function RoutinesPage() {
             <EmptyState
               icon={<Target className="h-6 w-6" />}
               title="No goals yet"
-              description="Define measurable short-term and long-term goals with milestones and deadlines."
+              description="Set goals. Track milestones. Make progress."
               action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Goal</Button>}
             />
           ) : (

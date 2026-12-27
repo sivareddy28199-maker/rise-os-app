@@ -116,7 +116,7 @@ export function QuizPage() {
       <EmptyState
         icon={<Clock className="h-6 w-6" />}
         title="No quiz selected"
-        description="Launch a Daily Quiz, Topic Practice, or 100-question SSC CGL Tier-I Mock from Learn."
+        description="Start a quiz or mock test from Learn."
         action={<Button onClick={() => navigate("/learn?tab=practice")}>Go to Practice & Mock</Button>}
       />
     );
@@ -315,7 +315,7 @@ export function QuizPage() {
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
         title="Submit Test?"
-        subtitle="Check your summary before finalizing."
+        subtitle="Review before submitting."
       >
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2.5 text-center">

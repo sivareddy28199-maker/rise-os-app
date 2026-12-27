@@ -3,12 +3,108 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Protocol
 
 from app.config import Settings
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+_MODELS_CACHE_TTL_SECONDS = 300
+_NON_CHAT_MODEL_TOKENS = (
+    "embedding",
+    "imagen",
+    "-image",
+    "image-",
+    "nano-banana",
+    "lyria",
+    "tts",
+    "audio",
+    "veo",
+    "deep-research",
+    "antigravity-preview",
+    "omni-",
+    "computer-use",
+    "robotics",
+    "aqa",
+)
+
+# Lightweight in-memory cache of live discovered models + per-day request count & 429 status.
+# Note: Google Gemini's models.list() API does NOT expose remaining free-tier quota numbers.
+_MODELS_CACHE: dict[str, tuple[float, list[dict]]] = {}
+_MODEL_USAGE: dict[str, dict[str, dict]] = {}
+
+
+def _utc_day() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def record_model_outcome(
+    model_id: str,
+    *,
+    ok: bool,
+    rate_limited: bool = False,
+) -> None:
+    day = _utc_day()
+    bucket = _MODEL_USAGE.setdefault(day, {})
+    entry = bucket.setdefault(model_id, {"requests_used": 0, "rate_limited": False})
+    if ok:
+        entry["requests_used"] += 1
+        entry["rate_limited"] = False
+    elif rate_limited:
+        entry["rate_limited"] = True
+
+
+def _model_usage_snapshot(model_id: str) -> dict:
+    entry = _MODEL_USAGE.get(_utc_day(), {}).get(model_id, {"requests_used": 0, "rate_limited": False})
+    used = int(entry.get("requests_used", 0))
+    limited = bool(entry.get("rate_limited", False))
+    return {
+        "available": not limited,
+        "requests_used_today": used,
+        "remaining_requests": None,  # Gemini API does not expose remaining quota via API
+        "quota_exposed": False,
+        "status_label": "Quota hit" if limited else f"{used} used · Limit N/A",
+    }
+
+
+def _is_chat_model(model_id: str, supported_actions: list[str]) -> bool:
+    if "generateContent" not in supported_actions:
+        return False
+    low = model_id.lower()
+    return not any(tok in low for tok in _NON_CHAT_MODEL_TOKENS)
+
+
+def _model_capability_rank(model: dict) -> tuple:
+    """Sort discovered models from most capable to least capable using real metadata & version."""
+    mid = model["id"].lower()
+    version_match = re.search(r"(\d+(?:\.\d+)?)", mid)
+    version = float(version_match.group(1)) if version_match else 0.0
+
+    # Family & tier priority (higher = more capable)
+    if mid.startswith("gemma"):
+        family = 0
+        size_match = re.search(r"(\d+)b", mid)
+        tier = int(size_match.group(1)) if size_match else 0
+    else:
+        family = 1
+        if "argon" in mid or "carbon" in mid or "neon" in mid or "ultra" in mid:
+            tier = 50
+        elif "pro" in mid:
+            tier = 45
+        elif "helium" in mid or "hydrogen" in mid:
+            tier = 40
+        elif "flash-lite" in mid or "lite" in mid:
+            tier = 20
+        elif "flash" in mid:
+            tier = 30
+        else:
+            tier = 25
+
+    thinking_bonus = 1 if model.get("thinking") else 0
+    ctx = int(model.get("input_token_limit") or 0)
+    return (-family, -version, -tier, -thinking_bonus, -ctx, mid)
 
 
 class AIProviderError(Exception):
@@ -37,6 +133,8 @@ class LLMProvider(Protocol):
     name: str
 
     def status_info(self) -> dict: ...
+
+    async def list_models(self, force_refresh: bool = False) -> dict: ...
 
     async def complete(
         self,
@@ -135,6 +233,8 @@ class GeminiProvider:
         if not self.model:
             missing.append("GEMINI_MODEL")
 
+        cached_ids = [m["id"] for m in _MODELS_CACHE.get(self.api_key[-8:] if self.api_key else "", (0, []))[1][:5]]
+
         if missing:
             return {
                 "configured": False,
@@ -142,11 +242,8 @@ class GeminiProvider:
                 "model": self.model or None,
                 "key_set": bool(self.api_key),
                 "missing_env": missing,
-                "recommended_models": ["gemini-3.5-flash-lite", "gemini-4-hydrogen"],
-                "message": (
-                    "Add GEMINI_API_KEY on the backend to connect MAX AI to Google Gemini "
-                    f"(default model: {self.model or DEFAULT_GEMINI_MODEL})."
-                ),
+                "recommended_models": cached_ids or [self.model or DEFAULT_GEMINI_MODEL],
+                "message": "Set GEMINI_API_KEY on the backend to connect MAX AI.",
             }
 
         return {
@@ -155,8 +252,88 @@ class GeminiProvider:
             "model": self.model,
             "key_set": True,
             "missing_env": [],
-            "recommended_models": ["gemini-3.5-flash-lite", "gemini-4-hydrogen"],
+            "recommended_models": cached_ids or [self.model],
             "message": f"Connected to {self.name} ({self.model}).",
+        }
+
+    def _fetch_models_sync(self) -> list[dict]:
+        from google import genai
+        from google.genai import types
+
+        client = genai.Client(
+            api_key=self.api_key,
+            http_options=types.HttpOptions(
+                timeout=min(self.timeout_ms, 15000),
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
+        discovered: list[dict] = []
+        seen: set[str] = set()
+        for m in client.models.list():
+            raw_name = str(getattr(m, "name", "") or "")
+            mid = raw_name.removeprefix("models/").strip()
+            if not mid or mid in seen:
+                continue
+            actions = list(getattr(m, "supported_actions", None) or [])
+            if not _is_chat_model(mid, actions):
+                continue
+            seen.add(mid)
+            discovered.append(
+                {
+                    "id": mid,
+                    "name": str(getattr(m, "display_name", None) or mid).strip(),
+                    "input_token_limit": getattr(m, "input_token_limit", None),
+                    "output_token_limit": getattr(m, "output_token_limit", None),
+                    "thinking": bool(getattr(m, "thinking", False)),
+                    "supported_actions": actions,
+                }
+            )
+        discovered.sort(key=_model_capability_rank)
+        return discovered
+
+    async def list_models(self, force_refresh: bool = False) -> dict:
+        """Dynamically list all chat-capable models exposed by the configured Gemini API key."""
+        if not self.api_key:
+            return {
+                "configured": False,
+                "provider": self.name,
+                "default_model": self.model or None,
+                "quota_exposed": False,
+                "quota_note": "Gemini API does not report remaining request quota.",
+                "models": [],
+            }
+
+        cache_key = self.api_key[-8:]
+        now = time.monotonic()
+        cached = _MODELS_CACHE.get(cache_key)
+        if not force_refresh and cached and (now - cached[0]) < _MODELS_CACHE_TTL_SECONDS:
+            base_models = cached[1]
+        else:
+            try:
+                base_models = await asyncio.to_thread(self._fetch_models_sync)
+                _MODELS_CACHE[cache_key] = (now, base_models)
+            except Exception as exc:
+                if cached:
+                    base_models = cached[1]
+                else:
+                    raise AIProviderError(
+                        code="models_fetch_failed",
+                        message="Could not retrieve available Gemini models right now.",
+                        status_code=502,
+                    ) from exc
+
+        models_out = []
+        for m in base_models:
+            usage = _model_usage_snapshot(m["id"])
+            models_out.append({**m, **usage})
+
+        return {
+            "configured": True,
+            "provider": self.name,
+            "default_model": self.model,
+            "quota_exposed": False,
+            "quota_note": "Gemini API doesn't report remaining quota.",
+            "models": models_out,
         }
 
     def _call_sync(self, messages: list[dict], tools: list[dict] | None, temperature: float):
@@ -236,12 +413,10 @@ class GeminiProvider:
                 or "quota" in low
                 or "rate limit" in low
             ):
+                record_model_outcome(self.model, ok=False, rate_limited=True)
                 raise AIProviderError(
                     code="rate_limited",
-                    message=(
-                        f"Gemini free-tier quota or rate limit reached for model '{self.model}'. "
-                        "Wait and retry, or switch GEMINI_MODEL to gemini-3.5-flash-lite."
-                    ),
+                    message=f"Quota or rate limit reached for '{self.model}'. Try another available model.",
                     status_code=429,
                 ) from exc
             if "timeout" in exc_name or "timeout" in low or "timed out" in low or "deadline" in low:
@@ -253,7 +428,7 @@ class GeminiProvider:
             if status_code == 404 or "notfound" in exc_name or "not found" in low:
                 raise AIProviderError(
                     code="model_not_found",
-                    message=f"Gemini model '{self.model}' was not found. Use gemini-3.5-flash-lite or gemini-4-hydrogen.",
+                    message=f"Model '{self.model}' is unavailable for this API key.",
                     status_code=502,
                 ) from exc
             raise AIProviderError(
@@ -261,6 +436,8 @@ class GeminiProvider:
                 message="Google Gemini could not complete the request right now. Please try again.",
                 status_code=502,
             ) from exc
+
+        record_model_outcome(self.model, ok=True)
 
         text = (getattr(interaction, "output_text", None) or "").strip()
         calls: list[ProposedToolCall] = []

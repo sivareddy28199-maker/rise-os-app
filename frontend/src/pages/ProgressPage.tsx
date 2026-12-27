@@ -97,7 +97,7 @@ export function ProgressPage() {
       <EmptyState
         icon={<BarChart3 className="h-6 w-6" />}
         title="No analytics available"
-        description="Start completing tasks, habits, study sessions, or quizzes to unlock your reports."
+        description="Log activity to see your reports."
       />
     );
   }
@@ -108,7 +108,13 @@ export function ProgressPage() {
     study_hours: Number((d.study_minutes / 60).toFixed(2)),
     label: d.date.slice(5),
   }));
-  const hasStudy = chartData.some((d) => d.study_minutes > 0);
+  const studyChartData = data.daily_trend.slice(-10).map((d) => ({
+    ...d,
+    study_hours: Number((d.study_minutes / 60).toFixed(2)),
+    dayLabel: String(Number(d.date.slice(8, 10))),
+    fullDate: formatShortDate(d.date),
+  }));
+  const hasStudy = studyChartData.some((d) => d.study_minutes > 0);
   const hasScore = chartData.some((d) => d.score > 0);
   const windowLabel = range === "daily" ? "7D avg" : range === "weekly" ? "14D avg" : "30D avg";
 
@@ -190,7 +196,7 @@ export function ProgressPage() {
           />
           {!hasScore && (
             <p className="text-xs text-[var(--ink-muted)] px-1 text-center">
-              Complete a task, habit, study block, or quiz to populate your real productivity curve.
+              Complete an activity to populate this curve.
             </p>
           )}
         </div>
@@ -318,18 +324,18 @@ export function ProgressPage() {
           <SurfaceCard className="space-y-3 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold text-[var(--ink)]">Daily Study Hours</h3>
-              <span className="text-[11px] text-[var(--ink-subtle)]">Focus timer logs</span>
+              <span className="text-[11px] text-[var(--ink-subtle)]">Last 10 days</span>
             </div>
             {!hasStudy ? (
               <p className="text-xs text-[var(--ink-muted)] py-12 text-center">
-                No completed study timer sessions in this window yet.
+                No study sessions logged yet.
               </p>
             ) : (
               <div className="h-48 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
+                  <BarChart data={studyChartData} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="dayLabel" tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
                     <YAxis
                       tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }}
                       axisLine={false}
@@ -338,6 +344,7 @@ export function ProgressPage() {
                     />
                     <Tooltip
                       contentStyle={tooltipStyle}
+                      labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
                     <Bar dataKey="study_hours" name="Hours" fill="#6366f1" radius={[8, 8, 0, 0]} maxBarSize={28} />
@@ -355,13 +362,8 @@ export function ProgressPage() {
           <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)]">
             <Target className="h-[18px] w-[18px] text-[#0ea371]" /> Goals &amp; Mock History
           </h3>
-          <div className="rounded-2xl surface-inset p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-bold text-[var(--ink)]">Goal Completion</div>
-              <div className="text-[11px] text-[var(--ink-muted)]">
-                {kpis.goals_completed} completed out of {kpis.goals_total} active/done
-              </div>
-            </div>
+          <div className="rounded-2xl surface-inset p-3.5 min-h-[60px] flex items-center justify-between gap-3">
+            <div className="text-xs font-bold text-[var(--ink)]">Goal Completion</div>
             <Badge tone="accent">{kpis.goals_avg_progress}% avg</Badge>
           </div>
           {data.mock_history.length > 0 ? (
@@ -382,7 +384,7 @@ export function ProgressPage() {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-[var(--ink-muted)]">No completed mock tests yet.</p>
+            <p className="text-xs text-[var(--ink-muted)]">No mock tests yet.</p>
           )}
         </SurfaceCard>
       )}

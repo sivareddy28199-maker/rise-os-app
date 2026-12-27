@@ -39,7 +39,7 @@ import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import type { AIConversation, AIMessage, AIPendingAction, AIStatus } from "@/types/api";
+import type { AIConversation, AIMessage, AIModelsResponse, AIPendingAction, AIStatus } from "@/types/api";
 
 const MAX_SOURCES: PromptBarSource[] = [
   {
@@ -62,11 +62,6 @@ const MAX_COMMANDS: PromptBarCommand[] = [
   { key: "explain", name: "/explain", description: "Plain-English concept walkthrough" },
   { key: "habit", name: "/habit", description: "Propose a new daily habit" },
   { key: "quiz", name: "/quiz", description: "Practice SSC CGL questions" },
-];
-
-const MAX_MODELS: PromptBarModel[] = [
-  { key: "gemini-3.5-flash-lite", name: "Gemini 3.5 Lite", tag: "Default" },
-  { key: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen", tag: "20/day" },
 ];
 
 const TEXT_EXTENSIONS = /\.(txt|md|csv|tsv|json|js|jsx|ts|tsx|py|html|css|sql|xml|yaml|yml|log|ini|cfg)$/i;
@@ -117,9 +112,9 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function formatModelLabel(model?: string): string | null {
+function formatModelLabel(model: string | undefined, models: PromptBarModel[]): string | null {
   if (!model) return null;
-  const found = MAX_MODELS.find((m) => m.key === model);
+  const found = models.find((m) => m.key === model);
   return found ? found.name : model;
 }
 
@@ -247,6 +242,7 @@ export function MaxAIPage() {
   const { resolvedTheme } = useTheme();
   const qc = useQueryClient();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [draftMode, setDraftMode] = useState(false);
   const [chatError, setChatError] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<UploadedTextFile[]>([]);
@@ -276,13 +272,19 @@ export function MaxAIPage() {
     queryFn: () => api.get<AIStatus>("/api/ai/status"),
   });
 
+  const modelsQ = useQuery({
+    queryKey: ["ai-models"],
+    queryFn: () => api.get<AIModelsResponse>("/api/ai/models"),
+    staleTime: 60_000,
+  });
+
   const convsQ = useQuery({
     queryKey: ["ai-conversations"],
     queryFn: () => api.get<{ conversations: AIConversation[] }>("/api/ai/conversations"),
   });
 
   const conversations = convsQ.data?.conversations || [];
-  const selectedId = activeId || conversations[0]?.id || null;
+  const selectedId = draftMode ? null : activeId || conversations[0]?.id || null;
 
   const detailQ = useQuery({
     queryKey: ["ai-conversation", selectedId],
@@ -293,16 +295,15 @@ export function MaxAIPage() {
 
   const messages = detailQ.data?.messages || [];
 
-  const createConv = useMutation({
-    mutationFn: () => api.post<AIConversation>("/api/ai/conversations", { title: "New Conversation" }),
-    onSuccess: (c) => {
-      setActiveId(c.id);
-      setDrawerOpen(false);
-      setChatError("");
-      setAttachedFiles([]);
-      qc.invalidateQueries({ queryKey: ["ai-conversations"] });
-    },
-  });
+  const startNewDraft = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setDraftMode(true);
+    setActiveId(null);
+    setDrawerOpen(false);
+    setChatError("");
+    setAttachedFiles([]);
+  };
 
   const deleteConv = useMutation({
     mutationFn: (id: string) => api.delete(`/api/ai/conversations/${id}`),
@@ -337,8 +338,8 @@ export function MaxAIPage() {
           { signal: controller.signal }
         );
         convId = created.id;
+        setDraftMode(false);
         setActiveId(convId);
-        qc.invalidateQueries({ queryKey: ["ai-conversations"] });
       }
       return api.post(
         `/api/ai/conversations/${convId}/chat`,
@@ -359,6 +360,10 @@ export function MaxAIPage() {
       abortRef.current = null;
       if (e instanceof ApiError && e.detail === "Request cancelled.") return;
       setChatError(e instanceof ApiError ? e.detail : "MAX AI could not respond.");
+    },
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["ai-models"] });
+      qc.invalidateQueries({ queryKey: ["ai-conversations"] });
     },
   });
 
@@ -534,14 +539,25 @@ export function MaxAIPage() {
   const aiStatus = statusQ.data;
   const firstName = user?.name?.split(" ")[0] || "there";
   const isDark = resolvedTheme === "dark";
-  const recommendedModels = aiStatus?.recommended_models?.length
-    ? aiStatus.recommended_models
-    : ["gemini-3.5-flash-lite", "gemini-4-hydrogen"];
+  const liveModels = modelsQ.data?.models ?? [];
+  const modelOptions: PromptBarModel[] =
+    liveModels.length > 0
+      ? liveModels.map((m) => ({
+          key: m.id,
+          name: m.name,
+          tag: m.status_label,
+          warn: !m.available,
+        }))
+      : aiStatus?.model
+      ? [{ key: aiStatus.model, name: aiStatus.model, tag: "Default" }]
+      : [];
 
   const defaultModelKey =
-    aiStatus?.model && MAX_MODELS.some((m) => m.key === aiStatus.model)
+    modelsQ.data?.default_model && modelOptions.some((m) => m.key === modelsQ.data?.default_model)
+      ? modelsQ.data.default_model
+      : aiStatus?.model && modelOptions.some((m) => m.key === aiStatus.model)
       ? aiStatus.model
-      : MAX_MODELS[0].key;
+      : modelOptions[0]?.key || "";
 
   return (
     <div className="space-y-3 max-w-3xl mx-auto">
@@ -568,7 +584,7 @@ export function MaxAIPage() {
           {messages.length > 0 && (
             <button
               type="button"
-              onClick={() => createConv.mutate()}
+              onClick={startNewDraft}
               className="h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] transition cursor-pointer"
               aria-label="Start new chat"
             >
@@ -598,7 +614,7 @@ export function MaxAIPage() {
             <summary className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink)] cursor-pointer list-none select-none">
               <span className="flex items-center gap-2 min-w-0">
                 <span className="h-2 w-2 rounded-full bg-[var(--warning)] shrink-0" />
-                <span className="truncate">Gemini setup required (no fake replies)</span>
+                <span className="truncate">Gemini API key required</span>
               </span>
               <span className="flex items-center gap-1.5 shrink-0">
                 <span
@@ -607,49 +623,31 @@ export function MaxAIPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     statusQ.refetch();
+                    modelsQ.refetch();
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       statusQ.refetch();
+                      modelsQ.refetch();
                     }
                   }}
                   className="text-[11.5px] font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1"
                 >
-                  <RefreshCw className={cn("h-3.5 w-3.5", statusQ.isFetching && "animate-spin")} />
+                  <RefreshCw className={cn("h-3.5 w-3.5", (statusQ.isFetching || modelsQ.isFetching) && "animate-spin")} />
                   Check
                 </span>
                 <ChevronDown className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-open:rotate-180" />
               </span>
             </summary>
             <div className="mt-2 pt-2 border-t border-[var(--line)] space-y-1.5 text-[11.5px] text-[var(--ink-muted)] leading-relaxed">
-              <p>{aiStatus?.message || "Set your server-side Gemini API key to activate MAX AI."}</p>
               <p>
-                Configure{" "}
+                Set{" "}
                 <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]">
                   GEMINI_API_KEY
                 </code>{" "}
-                and{" "}
-                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]">
-                  GEMINI_MODEL
-                </code>{" "}
-                (default:{" "}
-                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]">
-                  gemini-3.5-flash-lite
-                </code>
-                ) on the backend and restart.
+                on the backend and restart.
               </p>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span>Recommended free-tier models:</span>
-                {recommendedModels.map((m) => (
-                  <code
-                    key={m}
-                    className="inline-block whitespace-nowrap px-1.5 py-0.5 rounded bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)]"
-                  >
-                    {m}
-                  </code>
-                ))}
-              </div>
             </div>
           </details>
         </SurfaceCard>
@@ -684,11 +682,6 @@ export function MaxAIPage() {
                   How can I help you today?
                 </p>
               </div>
-
-              <p className="text-[12px] text-[var(--ink-subtle)] max-w-sm leading-relaxed pt-1">
-                Use <code className="font-medium text-[var(--ink-muted)]">+</code> to attach text files or context,{" "}
-                <code className="font-medium text-[var(--ink-muted)]">/</code> for commands. Important edits and deletes always ask for your confirmation.
-              </p>
             </div>
           ) : (
             <div className="space-y-4 pt-1 pb-2">
@@ -702,7 +695,7 @@ export function MaxAIPage() {
 
               {messages.map((m) => {
                 const isUser = m.role === "user";
-                const modelLabel = !isUser ? formatModelLabel(m.provider_meta?.model) : null;
+                const modelLabel = !isUser ? formatModelLabel(m.provider_meta?.model, modelOptions) : null;
                 return (
                   <div
                     key={m.id}
@@ -790,11 +783,12 @@ export function MaxAIPage() {
               placeholder={
                 aiStatus?.configured
                   ? "Ask MAX anything…"
-                  : "Ask anything… (reports unconfigured error)"
+                  : "Ask anything… (API key required)"
               }
               sources={MAX_SOURCES}
               commands={MAX_COMMANDS}
-              models={MAX_MODELS}
+              models={modelOptions}
+              modelNote={modelsQ.data?.quota_note || undefined}
               defaultModel={defaultModelKey}
               efforts={[]}
               busy={sendMsg.isPending}
@@ -831,7 +825,7 @@ export function MaxAIPage() {
       {/* Conversations Drawer */}
       <ModalSheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Conversations">
         <div className="space-y-2.5">
-          <Button className="w-full" onClick={() => createConv.mutate()}>
+          <Button className="w-full" onClick={startNewDraft}>
             <Plus className="h-[18px] w-[18px]" /> New Conversation
           </Button>
           {conversations.length === 0 ? (
@@ -848,6 +842,7 @@ export function MaxAIPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setDraftMode(false);
                     setActiveId(c.id);
                     setDrawerOpen(false);
                     setChatError("");

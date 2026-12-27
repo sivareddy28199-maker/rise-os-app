@@ -375,6 +375,29 @@ export interface AIStatus {
   message: string;
 }
 
+export interface AIModelInfo {
+  id: string;
+  name: string;
+  input_token_limit: number | null;
+  output_token_limit: number | null;
+  thinking: boolean;
+  supported_actions: string[];
+  available: boolean;
+  requests_used_today: number;
+  remaining_requests: number | null;
+  quota_exposed: boolean;
+  status_label: string;
+}
+
+export interface AIModelsResponse {
+  configured: boolean;
+  provider: string;
+  default_model: string | null;
+  quota_exposed: boolean;
+  quota_note: string;
+  models: AIModelInfo[];
+}
+
 export interface AIConversation {
   id: string;
   title: string;

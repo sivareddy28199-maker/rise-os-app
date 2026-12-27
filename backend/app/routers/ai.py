@@ -73,6 +73,19 @@ def ai_status(provider: LLMProvider = Depends(get_ai_provider)):
     return provider.status_info()
 
 
+@router.get("/models")
+async def ai_models(
+    refresh: bool = False,
+    _user: User = Depends(get_current_user),
+    provider: LLMProvider = Depends(get_ai_provider),
+):
+    """Dynamically retrieve all chat-capable models available to the configured API key."""
+    try:
+        return await provider.list_models(force_refresh=refresh)
+    except AIProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
 @router.get("/health")
 async def ai_health(
     request: Request,
@@ -93,9 +106,15 @@ async def ai_health(
 
 @router.get("/conversations")
 def list_conversations(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    # Never display empty conversations with zero messages in chat history
+    has_messages = (
+        db.query(AIMessage.id)
+        .filter(AIMessage.conversation_id == AIConversation.id, AIMessage.user_id == user.id)
+        .exists()
+    )
     convs = (
         db.query(AIConversation)
-        .filter(AIConversation.user_id == user.id)
+        .filter(AIConversation.user_id == user.id, has_messages)
         .order_by(AIConversation.updated_at.desc())
         .all()
     )
@@ -191,10 +210,18 @@ async def chat_with_max(
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found.")
 
-    # Optional allow-listed model switch requested from MAX AI PromptBar
+    # Dynamically validate optional model selection against models available for this API key
     active_provider = provider
     if payload.model and isinstance(provider, GeminiProvider):
-        override_settings = settings.model_copy(update={"gemini_model": payload.model})
+        requested_model = payload.model.strip()
+        catalog = await provider.list_models(force_refresh=False)
+        valid_ids = {m["id"] for m in catalog.get("models", [])}
+        if valid_ids and requested_model not in valid_ids:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Model '{requested_model}' is not available for the configured API key.",
+            )
+        override_settings = settings.model_copy(update={"gemini_model": requested_model})
         active_provider = GeminiProvider(override_settings)
 
     # Fail honestly before persisting fake turns when provider is not configured

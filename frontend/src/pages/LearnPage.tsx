@@ -498,7 +498,7 @@ export function LearnPage() {
             <EmptyState
               icon={<FileText className="h-6 w-6" />}
               title="No study notes yet"
-              description="Capture formulas, vocabulary, and revision summaries tied to subjects."
+              description="Save formulas, facts, and summaries."
               action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }}><Plus className="h-[18px] w-[18px]" /> Add Note</Button>}
             />
           ) : (
@@ -680,7 +680,7 @@ export function LearnPage() {
             <EmptyState
               icon={<RotateCcw className="h-6 w-6" />}
               title="No revision items scheduled"
-              description="Add topics above and mark them reviewed to automatically advance intervals."
+              description="Add topics to schedule spaced reviews."
             />
           ) : (
             <div className="space-y-2">

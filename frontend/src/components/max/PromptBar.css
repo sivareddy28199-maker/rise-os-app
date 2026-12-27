@@ -45,8 +45,20 @@
 
 .prompt-bar__menu[data-kind='model'] {
   right: auto;
-  width: min(264px, 100%);
+  width: min(360px, 100%);
+  max-height: min(56dvh, 360px);
   transform-origin: bottom left;
+}
+
+.prompt-bar__menu-note {
+  position: relative;
+  z-index: 1;
+  padding: 6px 12px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--pb-ink) 10%, transparent);
+  color: var(--pb-muted);
+  font-size: 11px;
+  line-height: 15px;
 }
 
 @keyframes prompt-bar-pop {
@@ -100,7 +112,11 @@
 }
 
 .prompt-bar__row-name {
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
 }
@@ -120,6 +136,13 @@
   margin-left: auto;
   color: var(--pb-muted);
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prompt-bar__row-tag[data-warn] {
+  color: #fbbf24;
+  font-weight: 600;
 }
 
 .prompt-bar__row-check {

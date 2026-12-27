@@ -399,13 +399,9 @@ export function ProfilePage() {
         open={securityOpen}
         onClose={() => setSecurityOpen(false)}
         title="Account and Security"
-        subtitle="Manage your password, data reset, and account deletion."
+        subtitle="Password, reset, and account deletion."
       >
         <div className="space-y-4">
-          <p className="text-xs font-normal text-[var(--ink-muted)] leading-relaxed">
-            Your workspace is strictly isolated per account with password hashing and session-protected APIs.
-          </p>
-
           <div className="rounded-2xl surface-inset divide-y divide-[var(--line)] overflow-hidden">
             <button
               type="button"
@@ -418,7 +414,7 @@ export function ProfilePage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Change Password</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update your account sign-in password</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update your sign-in password</span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
@@ -435,7 +431,7 @@ export function ProfilePage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Reset Data</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or wipe all workspace data</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or reset workspace</span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
@@ -452,7 +448,7 @@ export function ProfilePage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13.5px] font-semibold text-[var(--danger)]">Delete Account</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Permanently delete your account and data</span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Delete account and data</span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" />
@@ -492,7 +488,7 @@ export function ProfilePage() {
         open={resetOpen}
         onClose={() => setResetOpen(false)}
         title="Reset Personal Data"
-        subtitle="This action cannot be undone. Please confirm carefully before resetting."
+        subtitle="This cannot be undone."
       >
         <div className="space-y-4">
           <Field label="Reset Scope">
@@ -500,8 +496,8 @@ export function ProfilePage() {
               value={resetScope}
               onChange={(e) => setResetScope(e.target.value as "progress_only" | "everything")}
             >
-              <option value="progress_only">Reset Progress Only (keeps notes & custom study content)</option>
-              <option value="everything">Reset Everything (wipes notes & custom content too; keeps login)</option>
+              <option value="progress_only">Progress only</option>
+              <option value="everything">Everything (keeps login)</option>
             </Select>
           </Field>
           <Field label='Type "RESET" to confirm'>
@@ -524,8 +520,8 @@ export function ProfilePage() {
       <ModalSheet
         open={delOpen}
         onClose={() => setDelOpen(false)}
-        title="Delete Account Permanently"
-        subtitle="Deletes your account and all associated data from SQLite."
+        title="Delete Account"
+        subtitle="Deletes your account and data."
       >
         <form
           onSubmit={(e) => {

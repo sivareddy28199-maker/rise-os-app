@@ -92,7 +92,7 @@ export function HomePage() {
       <EmptyState
         icon={<Info className="h-6 w-6" />}
         title="Unable to load your dashboard"
-        description={error instanceof ApiError ? error.detail : "Please check your connection and try again."}
+        description={error instanceof ApiError ? error.detail : "Check your connection and retry."}
         action={<Button onClick={() => qc.invalidateQueries({ queryKey: ["dashboard"] })}>Retry</Button>}
       />
     );
@@ -388,7 +388,7 @@ export function HomePage() {
         open={scoreInfoOpen}
         onClose={() => setScoreInfoOpen(false)}
         title="Daily Productivity Score"
-        subtitle="Computed strictly from today's real progress — capped per category (max 100)."
+        subtitle="Today's progress by category (max 100)."
       >
         <div className="space-y-4">
           {([
