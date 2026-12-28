@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useIsFetching, useQueryClient } from "@tanstack/react-query";
+import { useIsFetching, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
   BookOpen,
-  CalendarCheck2,
+  CheckCircle2,
+  Flame,
   Home,
   RefreshCw,
   Sparkles,
@@ -13,17 +14,23 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/profile/AvatarEditorModal";
-import { RiseBrandLockup } from "@/components/ui/BrandArt";
+import { RiseBrandLockup, RiseLogoMark } from "@/components/ui/BrandArt";
+import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
+import type { DashboardPayload } from "@/types/api";
 
-const NAV_ITEMS = [
+const BOTTOM_NAV_ITEMS = [
   { to: "/", label: "Home", icon: Home, end: true },
-  { to: "/routines", label: "Routines", icon: CalendarCheck2, end: false },
+  { to: "/routines", label: "Routines", icon: CheckCircle2, end: false },
   { to: "/learn", label: "Learn", icon: BookOpen, end: false },
-  { to: "/max", label: "MAX", icon: Sparkles, end: false },
+  { to: "/max", label: "MAX AI", icon: Sparkles, end: false, pink: true },
   { to: "/progress", label: "Progress", icon: BarChart3, end: false },
+];
+
+const SIDEBAR_NAV_ITEMS = [
+  ...BOTTOM_NAV_ITEMS,
   { to: "/profile", label: "Profile", icon: UserCircle2, end: false },
 ];
 
@@ -84,6 +91,20 @@ export function AppShell() {
   const screen = screenKey(location.pathname);
   const keyboardOpen = useKeyboardOpen();
 
+  // Deduplicated with HomePage via React Query cache to power top-bar streak pill
+  const { data: dash } = useQuery({
+    queryKey: ["dashboard"],
+    queryFn: () => api.get<DashboardPayload>("/api/dashboard"),
+    staleTime: 60_000,
+    enabled: Boolean(user),
+  });
+
+  const dateLabel = new Date().toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+
   useEffect(() => {
     if (online && wasOfflineRef.current) {
       wasOfflineRef.current = false;
@@ -103,70 +124,156 @@ export function AppShell() {
     }
   };
 
+  const streak = dash?.current_streak ?? 0;
+
   return (
-    <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
-      {/* Desktop Left Rail */}
-      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-2xl p-4">
-        <div className="px-1 py-1 mb-5">
-          <RiseBrandLockup size="sm" />
+    <div className="min-h-[100dvh] flex flex-col lg:flex-row relative" data-screen={screen}>
+      {/* Ambient Atmospheric Backdrop Orbs (for Frosted Glass refraction) */}
+      <div aria-hidden="true" className="rise-ambient-bg">
+        <div className="rise-ambient-orb rise-ambient-orb--1" />
+        <div className="rise-ambient-orb rise-ambient-orb--2" />
+        <div className="rise-ambient-orb rise-ambient-orb--3" />
+      </div>
+
+      {/* Desktop Left Frosted Glass Rail */}
+      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[240px] z-30 flex-col glass-chrome rounded-[28px] p-4">
+        <div className="px-2 py-2 mb-5">
+          <RiseBrandLockup size="sm" subtitle={dateLabel} />
         </div>
 
-        <nav className="flex-1 space-y-1" aria-label="Primary navigation">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        <nav className="flex-1 space-y-1.5" aria-label="Primary navigation">
+          {SIDEBAR_NAV_ITEMS.map(({ to, label, icon: Icon, end, pink }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-[14px] font-medium tracking-[-0.008em] text-left",
+                  "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-[14px] font-semibold text-left",
                   isActive
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/25"
-                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] border border-transparent"
+                    ? "bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15 text-[var(--primary)]"
+                    : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-inset)]"
                 )
               }
             >
-              <Icon className="h-[20px] w-[20px] shrink-0" strokeWidth={2} />
-              <span className="truncate">{label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={cn(
+                      "h-[20px] w-[20px] shrink-0",
+                      pink && "text-[var(--brand-pink)]"
+                    )}
+                    strokeWidth={isActive ? 2.4 : 2}
+                  />
+                  <span className="truncate">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => navigate("/profile")}
-          className="pressable mt-3 pt-3 border-t border-[var(--line)] flex items-center gap-2.5 px-1 text-left cursor-pointer w-full"
-        >
-          <UserAvatar
-            name={user?.name}
-            email={user?.email}
-            avatarInitials={user?.avatar_initials}
-            avatarData={user?.avatar_data}
-            size="sm"
-          />
-          <div className="min-w-0 flex-1 leading-snug">
-            <div className="text-[13px] font-semibold text-[var(--ink)] break-words line-clamp-1">{user?.name}</div>
-            <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{user?.email}</div>
+        <div className="mt-3 pt-3 border-t border-[var(--line)] space-y-2.5">
+          <div className="flex items-center justify-between px-2">
+            <span className="text-[12px] font-medium text-[var(--ink-muted)]">Current streak</span>
+            <span className="inline-flex items-center gap-1 rounded-full glass-pill px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--ink)]">
+              <Flame className="h-3.5 w-3.5 text-[var(--brand-pink)] fill-[var(--brand-pink)]" strokeWidth={1.8} />
+              <span>{streak}d</span>
+            </span>
           </div>
-        </button>
+          <button
+            type="button"
+            onClick={() => navigate("/profile")}
+            className="pressable flex items-center gap-2.5 px-2 py-1.5 rounded-2xl hover:bg-[var(--card-inset)] text-left cursor-pointer w-full"
+          >
+            <UserAvatar
+              name={user?.name}
+              email={user?.email}
+              avatarInitials={user?.avatar_initials}
+              avatarData={user?.avatar_data}
+              size="sm"
+            />
+            <div className="min-w-0 flex-1 leading-snug">
+              <div className="text-[13px] font-semibold text-[var(--ink)] truncate">{user?.name}</div>
+              <div className="text-[11px] text-[var(--ink-subtle)] truncate">{user?.email}</div>
+            </div>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-[264px] min-w-0 flex flex-col pt-safe px-safe">
+      <div className="relative z-10 flex-1 lg:pl-[272px] min-w-0 flex flex-col px-safe">
+        {/* Sticky Frosted Glass Top App Header (exact match to reference) */}
+        <header className="lg:hidden sticky top-0 z-20 glass-header pt-safe">
+          <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
+              aria-label="Rise OS Home"
+            >
+              <RiseLogoMark size={28} variant="bare" />
+              <div className="flex flex-col min-w-0">
+                <span className="font-display text-[16px] font-bold text-[var(--ink)] leading-none">
+                  Rise OS
+                </span>
+                <span className="text-[12px] font-semibold text-[var(--ink-muted)] tabular-nums leading-tight mt-0.5">
+                  {dateLabel}
+                </span>
+              </div>
+            </button>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Frosted Streak Pill Badge */}
+              <div
+                role="status"
+                aria-label={`${streak} day streak`}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full glass-pill text-[var(--ink)]"
+              >
+                <Flame
+                  className="h-[16px] w-[16px] text-[var(--brand-pink)] fill-[var(--brand-pink)]"
+                  strokeWidth={1.8}
+                />
+                <span className="text-[12px] font-semibold tabular-nums">{streak}d</span>
+              </div>
+
+              {/* Circular Profile Avatar (links directly to /profile Settings) */}
+              <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                aria-label={`${user?.name || "User"} profile and settings`}
+                className={cn(
+                  "pressable inline-flex items-center justify-center rounded-full overflow-hidden border shadow-sm cursor-pointer",
+                  screen === "profile"
+                    ? "ring-2 ring-[var(--primary)] border-transparent"
+                    : "border-white/90 dark:border-[#42474d]/50"
+                )}
+              >
+                <UserAvatar
+                  name={user?.name}
+                  email={user?.email}
+                  avatarInitials={user?.avatar_initials}
+                  avatarData={user?.avatar_data}
+                  size="sm"
+                />
+              </button>
+            </div>
+          </div>
+        </header>
+
         {!online && (
-          <div className="px-3 sm:px-5 lg:pr-6 pt-3">
+          <div className="px-4 sm:px-6 lg:pr-6 pt-3">
             <div
               role="status"
-              className="max-w-[1040px] mx-auto rounded-[16px] bg-[var(--warning-soft)] border border-[var(--warning)]/30 px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs font-medium text-[var(--warning)] text-left"
+              className="max-w-[960px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/25 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12.5px] font-medium text-[var(--on-warning-soft)] text-left"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <WifiOff className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
+                <WifiOff className="h-[17px] w-[17px] shrink-0" strokeWidth={2} />
                 <span className="leading-snug">Offline — showing saved data. Changes need internet.</span>
               </div>
               <button
                 type="button"
                 onClick={handleSync}
-                className="pressable inline-flex items-center gap-1 rounded-full bg-[var(--card-solid)] border border-[var(--warning)]/30 px-3 min-h-[32px] text-[11.5px] font-semibold text-[var(--warning)] shrink-0 cursor-pointer"
+                className="pressable inline-flex items-center gap-1 rounded-full bg-[var(--card-solid)]/80 px-3 min-h-[30px] text-[12px] font-semibold text-[var(--warning)] shrink-0 cursor-pointer"
               >
                 <RefreshCw className={cn("h-3.5 w-3.5", isFetching > 0 && "animate-spin")} strokeWidth={2} />
                 <span>Sync</span>
@@ -177,40 +284,56 @@ export function AppShell() {
 
         <main
           className={cn(
-            "flex-1 w-full max-w-[1040px] mx-auto px-4 sm:px-6 lg:pr-6 pt-5 lg:pb-12 min-w-0",
-            keyboardOpen ? "pb-4" : "pb-32"
+            "flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:pr-8 pt-4 lg:pt-7 lg:pb-12 min-w-0",
+            keyboardOpen ? "pb-4" : "pb-28"
           )}
         >
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Bottom Dock (hidden while keyboard is open to keep inputs usable) */}
+      {/* Expanding-Pill Floating Frosted Glass Bottom Navigation (exact match to reference) */}
       {!keyboardOpen && (
         <nav
           aria-label="Bottom navigation"
-          className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-2xl px-1.5 py-1.5"
+          className="lg:hidden fixed inset-x-0 dock-bottom mx-auto z-30 w-fit min-w-[320px] max-w-[95vw] h-[54px] glass-dock rounded-full flex items-center justify-between px-2 py-1.5 gap-1"
         >
-          <div className="grid grid-cols-6 gap-0.5">
-            {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  cn(
-                    "pressable flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-full text-[10.5px] font-medium select-none",
-                    isActive
-                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                      : "text-[var(--ink-muted)]"
-                  )
-                }
-              >
-                <Icon className="h-[20px] w-[20px]" strokeWidth={2} />
-                <span className="leading-tight tracking-[-0.004em] truncate max-w-full px-0.5">{label}</span>
-              </NavLink>
-            ))}
-          </div>
+          {BOTTOM_NAV_ITEMS.map(({ to, label, icon: Icon, end, pink }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              aria-label={label}
+              className={({ isActive }) =>
+                cn(
+                  "pressable flex items-center justify-center rounded-full relative h-10 min-w-[44px] transition-all duration-200 ease-out select-none",
+                  isActive
+                    ? "px-3.5 gap-1.5 bg-[var(--primary)]/10 dark:bg-[var(--primary)]/16 text-[var(--primary)]"
+                    : "px-2.5 gap-0 bg-transparent text-[var(--ink-muted)] hover:bg-[var(--card-inset)]"
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={cn(
+                      "h-[21px] w-[21px] shrink-0",
+                      pink && "text-[var(--brand-pink)]"
+                    )}
+                    strokeWidth={isActive ? 2.4 : 2}
+                  />
+                  <span
+                    className={cn(
+                      "overflow-hidden flex items-center transition-all duration-200 ease-out",
+                      isActive ? "max-w-[76px] opacity-100" : "max-w-0 opacity-0"
+                    )}
+                  >
+                    <span className="text-[12px] font-semibold whitespace-nowrap">{label}</span>
+                  </span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
       )}
     </div>

@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="en" style="background-color:#f2f6fa;color-scheme:light">
+<html lang="en" style="background-color:#e9f5ff;color-scheme:light">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#f2f6fa" />
+    <meta name="theme-color" content="#e9f5ff" />
     <meta name="description" content="Rise OS — Become better, every day." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,12 +20,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <style>
       html, body, #root {
-        background-color: #f2f6fa;
-        color: #0d223d;
+        background-color: #e9f5ff;
+        color: #0f1d25;
       }
       html.dark, html.dark body, html.dark #root {
-        background-color: #08172b;
-        color: #f0f5fb;
+        background-color: #07151d;
+        color: #d6e4f0;
       }
     </style>
     <script>
@@ -40,9 +41,9 @@
           var root = document.documentElement;
           root.classList.toggle("dark", isDark);
           root.style.colorScheme = isDark ? "dark" : "light";
-          root.style.backgroundColor = isDark ? "#08172b" : "#f2f6fa";
+          root.style.backgroundColor = isDark ? "#07151d" : "#e9f5ff";
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#08172b" : "#f2f6fa");
+          if (meta) meta.setAttribute("content", isDark ? "#07151d" : "#e9f5ff");
         } catch (e) {
           document.documentElement.classList.remove("dark");
         }

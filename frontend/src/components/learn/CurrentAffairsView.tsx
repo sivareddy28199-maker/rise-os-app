@@ -113,7 +113,7 @@ export function CurrentAffairsView() {
 
       {/* Explicit separation banner so static reference is NEVER confused with live news */}
       {contentType === "current_affairs" ? (
-        <div className="rounded-[20px] border border-[var(--line-strong)] bg-[var(--card-solid)] px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink-muted)] text-left">
+        <div className="surface-card rounded-[20px] px-4 py-3 flex items-start gap-2.5 text-xs text-[var(--ink-muted)] text-left">
           <Info className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5" strokeWidth={2} />
           <p className="leading-snug">
             <strong className="text-[var(--ink)]">Manual log.</strong> No live feed attached — static facts live in Starter GK.

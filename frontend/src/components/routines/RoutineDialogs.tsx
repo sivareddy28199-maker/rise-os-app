@@ -188,9 +188,9 @@ export function TaskDialog({
             label="Slide to create task"
             doneLabel="Task created"
             errorLabel="Add a title first"
-            handleColor="#2575fc"
-            trackLight="rgba(37, 117, 252, 0.11)"
-            trackDark="rgba(96, 165, 250, 0.16)"
+            handleColor="#1b435d"
+            trackLight="rgba(27, 67, 93, 0.12)"
+            trackDark="rgba(165, 203, 234, 0.18)"
             onConfirm={validateAndSave}
             onDone={() => scheduleClose(650)}
             onClose={onClose}
@@ -349,9 +349,9 @@ export function RoutineDialog({
             label="Slide to create routine"
             doneLabel="Routine created"
             errorLabel="Add a title first"
-            handleColor="#6366f1"
-            trackLight="rgba(99, 102, 241, 0.11)"
-            trackDark="rgba(129, 140, 248, 0.16)"
+            handleColor="#497796"
+            trackLight="rgba(73, 119, 150, 0.14)"
+            trackDark="rgba(158, 204, 238, 0.18)"
             onConfirm={validateAndSave}
             onDone={() => scheduleClose(650)}
             onClose={onClose}
@@ -365,7 +365,7 @@ export function RoutineDialog({
 /* -------------------------------------------------------------------------- */
 /* Habit Dialog                                                               */
 /* -------------------------------------------------------------------------- */
-const HABIT_COLORS = ["#0d223d", "#0f6fff", "#3b8bff", "#5a87b3", "#3b5876", "#9bb9d8"];
+const HABIT_COLORS = ["#1b435d", "#497796", "#94b4c9", "#f087a7", "#346381", "#002d44"];
 
 export function HabitDialog({
   open,
@@ -384,7 +384,7 @@ export function HabitDialog({
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("study");
   const [targetPerWeek, setTargetPerWeek] = useState(7);
-  const [color, setColor] = useState("#007aff");
+  const [color, setColor] = useState("#1b435d");
   const [err, setErr] = useState("");
   const scheduleClose = useDelayedClose(onClose, open);
 
@@ -394,7 +394,7 @@ export function HabitDialog({
     setDescription(initial?.description ?? "");
     setCategory(initial?.category ?? "study");
     setTargetPerWeek(initial?.target_per_week ?? 7);
-    setColor(initial?.color ?? "#007aff");
+    setColor(initial?.color ?? "#1b435d");
     setErr("");
   }, [open, initial]);
 
@@ -464,9 +464,9 @@ export function HabitDialog({
             label="Slide to create habit"
             doneLabel="Habit created"
             errorLabel="Add a name first"
-            handleColor="#0ea371"
-            trackLight="rgba(14, 163, 113, 0.11)"
-            trackDark="rgba(52, 211, 153, 0.16)"
+            handleColor="#006c49"
+            trackLight="rgba(0, 108, 73, 0.12)"
+            trackDark="rgba(111, 219, 168, 0.16)"
             onConfirm={validateAndSave}
             onDone={() => scheduleClose(650)}
             onClose={onClose}
@@ -627,9 +627,9 @@ export function GoalDialog({
             label="Slide to create goal"
             doneLabel="Goal created"
             errorLabel="Add a title first"
-            handleColor="#f59e0b"
-            trackLight="rgba(245, 158, 11, 0.13)"
-            trackDark="rgba(251, 191, 36, 0.16)"
+            handleColor="#7b2947"
+            trackLight="rgba(240, 135, 167, 0.16)"
+            trackDark="rgba(255, 177, 198, 0.16)"
             onConfirm={validateAndSave}
             onDone={() => scheduleClose(650)}
             onClose={onClose}

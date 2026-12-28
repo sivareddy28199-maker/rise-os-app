@@ -2,35 +2,92 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  BookOpenCheck,
+  ArrowUpRight,
   CheckCircle2,
-  Clock,
-  FilePlus2,
-  Flame,
-  Info,
+  ChevronRight,
+  Circle,
+  ListPlus,
   Loader2,
-  Play,
-  Plus,
-  Repeat,
   Sparkles,
-  Square,
-  Target,
-  Trophy,
+  Timer,
 } from "lucide-react";
 import { toast } from "sonner";
-import CometDial from "@/components/home/CometDial";
-import {
-  Badge,
-  Button,
-  FloatingActionButton,
-  ModalSheet,
-} from "@/components/ui/primitives";
-import { DisabledHint, ErrorState, HomeSkeleton, InlineError, SyncingPill } from "@/components/ui/states";
+import { Button, ModalSheet } from "@/components/ui/primitives";
+import { ErrorState, HomeSkeleton, InlineError, SyncingPill } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
-import { formatClock, formatDuration, formatShortDate, greetingForHour } from "@/lib/format";
+import { formatClock, formatShortDate, greetingForHour } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
-import type { DashboardPayload } from "@/types/api";
+import type { DashboardPayload, Task } from "@/types/api";
+
+const WEDGE_ANGLES = [
+  -83.5, -70.65, -57.8, -44.95, -32.1, -19.25, -6.4,
+  6.4, 19.25, 32.1, 44.95, 57.8, 70.65, 83.5,
+];
+
+function SegmentedScoreGauge({
+  score,
+  onClick,
+}: {
+  score: number;
+  onClick: () => void;
+}) {
+  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+  const filledCount = Math.round((clamped / 100) * WEDGE_ANGLES.length);
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Productivity score ${clamped} percent. Tap for breakdown.`}
+      className="pressable relative w-full max-w-[320px] flex flex-col items-center pt-1 cursor-pointer focus-visible:rounded-2xl"
+    >
+      <svg viewBox="0 0 320 170" className="w-full h-auto overflow-visible" aria-hidden="true">
+        <defs>
+          <path
+            id="rise-score-wedge"
+            d="M 152.4 62 Q 152.0 66 156.0 66 L 164.0 66 Q 168.0 66 167.6 62 L 171.3 28 Q 171.7 24 167.7 24 L 152.3 24 Q 148.3 24 148.7 28 Z"
+          />
+        </defs>
+        {WEDGE_ANGLES.map((angle, idx) => {
+          const isFilled = idx < filledCount;
+          let fillClass = "fill-[#d6e4f0]/85 dark:fill-[#1e2c34]/85";
+          if (isFilled) {
+            if (idx === filledCount - 1 && filledCount >= 2) {
+              fillClass = "fill-[#f087a7]";
+            } else if (idx === filledCount - 2 && filledCount >= 3) {
+              fillClass = "fill-[#497796] dark:fill-[#9eccee]";
+            } else {
+              fillClass = "fill-[#1b435d] dark:fill-[#a5cbea]";
+            }
+          }
+          return (
+            <use
+              key={angle}
+              href="#rise-score-wedge"
+              transform={`rotate(${angle} 160 158)`}
+              className={cn(fillClass, "transition-colors duration-300")}
+            />
+          );
+        })}
+      </svg>
+
+      <div className="absolute inset-x-0 bottom-1 flex flex-col items-center text-center gap-0.5 pointer-events-none">
+        <div className="flex items-baseline justify-center gap-0.5">
+          <span className="font-display text-[40px] font-bold leading-none tracking-[-0.02em] text-[var(--ink)] tabular-nums">
+            {clamped}
+          </span>
+          <span className="font-display text-[22px] font-semibold leading-none text-[var(--ink)] tabular-nums">
+            %
+          </span>
+        </div>
+        <span className="text-[12px] font-normal text-[var(--ink-muted)]">
+          Productivity Score
+        </span>
+      </div>
+    </button>
+  );
+}
 
 export function HomePage() {
   const qc = useQueryClient();
@@ -38,6 +95,8 @@ export function HomePage() {
   const online = useOnlineStatus();
   const [now, setNow] = useState(() => new Date());
   const [scoreInfoOpen, setScoreInfoOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickTitle, setQuickTitle] = useState("");
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -60,7 +119,7 @@ export function HomePage() {
   const startTimer = useMutation({
     mutationFn: () => api.post("/api/learn/sessions/start", { session_type: "focus" }),
     onSuccess: () => {
-      toast.success("Focus timer started.");
+      toast.success("Focus session started.");
       invalidateAll();
     },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not start timer."),
@@ -69,15 +128,39 @@ export function HomePage() {
   const stopTimer = useMutation({
     mutationFn: (id: string) => api.post(`/api/learn/sessions/${id}/stop`, {}),
     onSuccess: () => {
-      toast.success("Study session saved.");
+      toast.success("Focus session saved.");
       invalidateAll();
     },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not stop timer."),
   });
 
-  if (isLoading) {
-    return <HomeSkeleton />;
-  }
+  const toggleTask = useMutation({
+    mutationFn: (t: Task) =>
+      api.patch(`/api/tasks/${t.id}`, {
+        status: t.status === "completed" ? "pending" : "completed",
+      }),
+    onSuccess: () => invalidateAll(),
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not update task."),
+  });
+
+  const quickAddTask = useMutation({
+    mutationFn: (title: string) =>
+      api.post("/api/tasks", {
+        title,
+        scheduled_date: dash?.today,
+        priority: "medium",
+        category: "personal",
+      }),
+    onSuccess: () => {
+      setQuickTitle("");
+      setQuickAddOpen(false);
+      toast.success("Priority added.");
+      invalidateAll();
+    },
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not add priority."),
+  });
+
+  if (isLoading) return <HomeSkeleton />;
 
   if ((error || !dash) && !dash) {
     return (
@@ -97,64 +180,58 @@ export function HomePage() {
   const activeElapsed = dash.active_session
     ? Math.max(0, Math.floor((now.getTime() - new Date(dash.active_session.started_at).getTime()) / 1000))
     : 0;
-  const habitsDoneCount = dash.habits.filter((h) => h.completed_today).length;
-
   const firstName = dash.user_name.split(" ")[0];
-  const dateLabel = now.toLocaleDateString("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-  });
 
-  const quickActions = [
-    { label: "Task", icon: Plus, onClick: () => navigate("/routines?tab=tasks&new=1"), disabled: false },
-    { label: "Habit", icon: Repeat, onClick: () => navigate("/routines?tab=habits&new=1"), disabled: false },
-    { label: "Note", icon: FilePlus2, onClick: () => navigate("/learn?tab=notes&new=1"), disabled: false },
-    {
-      label: timerPending
-        ? "Saving…"
-        : dash.active_session
-        ? formatClock(activeElapsed)
-        : "Focus",
-      icon: timerPending ? Loader2 : dash.active_session ? Square : Play,
-      active: Boolean(dash.active_session),
-      loading: timerPending,
-      disabled: !online || timerPending,
-      onClick: () => (dash.active_session ? stopTimer.mutate(dash.active_session.id) : startTimer.mutate()),
-    },
-    { label: "Mock", icon: Trophy, onClick: () => navigate("/learn?tab=practice"), disabled: false },
-    { label: "MAX", icon: Sparkles, onClick: () => navigate("/max"), disabled: false },
-  ];
+  const pctOf = (completed: number, target: number) =>
+    target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : 0;
 
-  const overviewTiles = [
+  const { tasks: tScore, habits: hScore, study: sScore, quiz: qScore } = dash.score_breakdown;
+
+  const metricCards = [
     {
       label: "Tasks",
-      value: `${dash.tasks_today_completed}/${dash.tasks_today_total}`,
-      icon: CheckCircle2,
+      value: `${tScore.points}/${tScore.max_points}`,
+      pill: `${pctOf(tScore.points, tScore.max_points)}%`,
+      pillClass: "bg-[var(--brand-navy)] dark:bg-[var(--primary)] text-white dark:text-[var(--on-primary)]",
       to: "/routines?tab=tasks",
     },
     {
       label: "Habits",
-      value: `${habitsDoneCount}/${dash.habits.length}`,
-      icon: Repeat,
+      value: `${hScore.points}/${hScore.max_points}`,
+      pill: `${dash.current_streak}d`,
+      pillClass: "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)] text-white dark:text-[#00344d]",
       to: "/routines?tab=habits",
     },
     {
       label: "Study",
-      value: formatDuration(dash.study_today_seconds + activeElapsed),
-      icon: Clock,
+      value: `${sScore.points}/${sScore.max_points}`,
+      pill: `${pctOf(sScore.points, sScore.max_points)}%`,
+      pillClass: "bg-[var(--secondary-container)] text-[var(--on-secondary-container)]",
       to: "/learn?tab=timer",
     },
     {
-      label: "Goals",
-      value: String(dash.goals.length),
-      icon: Trophy,
-      to: "/routines?tab=goals",
+      label: "Focus",
+      value: `${qScore.points}/${qScore.max_points}`,
+      pill: `${pctOf(qScore.points, qScore.max_points)}%`,
+      pillClass: "bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)]",
+      to: "/progress",
     },
   ];
 
+  const handleQuickSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const val = quickTitle.trim();
+    if (!val || quickAddTask.isPending) return;
+    quickAddTask.mutate(val);
+  };
+
+  const priorities = dash.tasks_today.slice(0, 6);
+  const doneCount = dash.tasks_today_completed;
+  const totalCount = dash.tasks_today_total;
+  const topGoals = dash.goals.slice(0, 4);
+
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-6">
       {error && (
         <InlineError
           offline={!online}
@@ -164,236 +241,301 @@ export function HomePage() {
         />
       )}
 
-      {/* Greeting Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-0.5 min-w-0 text-left">
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+      {/* Greeting & Daily Overview */}
+      <section aria-label="Daily overview" className="flex flex-col gap-1 text-left">
+        <div className="flex items-center gap-2">
+          <h1 className="font-display text-[30px] sm:text-[34px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
             {greetingForHour(now.getHours())}, {firstName}
-          </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)] flex flex-wrap items-center gap-2">
-            <span>{dateLabel}</span>
-            {dash.overdue_count > 0 && <Badge tone="danger">{dash.overdue_count} overdue</Badge>}
-            {isFetching && !isLoading && online && <SyncingPill />}
-          </p>
+          </h1>
+          {isFetching && !isLoading && online && <SyncingPill />}
         </div>
-        <div
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--highlight-soft)] text-[var(--highlight-text)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
-          title="Current active streak"
-        >
-          <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
-          <span>{dash.current_streak}d</span>
-        </div>
-      </div>
+        <p className="text-[14px] font-normal text-[var(--ink-muted)]">
+          Let&apos;s make today productive
+          {dash.overdue_count > 0 && (
+            <span className="ml-2 inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+              {dash.overdue_count} overdue
+            </span>
+          )}
+        </p>
+      </section>
 
-      {/* Productivity Score — Single Architectural Deep Navy Hero (1:2 split) */}
-      {(() => {
-        const dialAccent =
-          dash.productivity_score >= 50
-            ? "#3b8bff"
-            : dash.productivity_score > 0
-            ? "#7cb3ff"
-            : "#9bb9d8";
-        const dialInk = "#f0f5fb";
-        const pillars = [
-          { label: "Tasks", comp: dash.score_breakdown.tasks },
-          { label: "Habits", comp: dash.score_breakdown.habits },
-          { label: "Study", comp: dash.score_breakdown.study },
-          { label: "Quiz", comp: dash.score_breakdown.quiz },
-        ];
-        return (
-          <button
-            type="button"
-            onClick={() => setScoreInfoOpen(true)}
-            className="hero-solid-blue pressable w-full rounded-[24px] p-5 sm:p-6 text-left cursor-pointer"
-            aria-label="View daily productivity score breakdown"
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-5 sm:gap-6">
-              <div className="sm:col-span-4 flex justify-center sm:justify-start shrink-0">
-                <CometDial
-                  value={dash.productivity_score}
-                  min={0}
-                  max={100}
-                  step={1}
-                  unit="%"
-                  caption="Score"
-                  label="Daily Productivity Score"
-                  accent={dialAccent}
-                  ink={dialInk}
-                  size={132}
-                  sweep={300}
-                  thickness={6}
-                  speed={25}
-                  tapBounce={0.2}
-                  flickBounce={0.1}
-                  momentum={1}
-                  cometReach={160}
-                  cometWidth={10}
-                  readOnly
-                  animateFromZero
-                />
-              </div>
+      {/* Open Segmented Productivity Score Gauge + 4 Compact Glass Metric Cards */}
+      <section aria-label="Productivity score" className="flex flex-col items-center gap-4">
+        <SegmentedScoreGauge
+          score={dash.productivity_score}
+          onClick={() => setScoreInfoOpen(true)}
+        />
 
-              <div className="sm:col-span-8 min-w-0 space-y-4 text-white">
-                <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-white/14">
-                  <div className="font-display text-[16px] font-semibold tracking-[-0.02em] text-white flex items-center gap-1.5 min-w-0">
-                    <span className="truncate">Productivity score</span>
-                    <Info className="h-4 w-4 text-[#9bb9d8] shrink-0" strokeWidth={2} />
-                  </div>
-                  <span className="h-2 w-2 rounded-full bg-[#ee8aae] shrink-0" aria-hidden="true" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-                  {pillars.map(({ label, comp }) => {
-                    const pct = comp.max_points ? Math.min(100, Math.round((comp.points / comp.max_points) * 100)) : 0;
-                    return (
-                      <div key={label} className="space-y-1.5 min-w-0">
-                        <div className="flex items-center justify-between text-[12px] leading-none">
-                          <span className="font-normal text-[#b7cde4]">{label}</span>
-                          <span className="font-semibold tabular-nums text-white">
-                            {comp.points}/{comp.max_points}
-                          </span>
-                        </div>
-                        <div className="h-1.5 rounded-full bg-white/14 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#3b8bff] transition-all duration-500"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </button>
-        );
-      })()}
-
-      {/* Overview — Open-Canvas Hairline Stat Strip */}
-      <section className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">Overview</h3>
-          <Link
-            to="/routines"
-            className="pressable text-[13px] font-medium text-[var(--accent-text)] hover:underline shrink-0"
-          >
-            View all
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-[var(--line)] bg-[var(--card-solid)]/60 rounded-2xl overflow-hidden">
-          {overviewTiles.map(({ label, value, icon: Icon, to }, idx) => (
-            <button
+        <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {metricCards.map(({ label, value, pill, pillClass, to }) => (
+            <Link
               key={label}
-              type="button"
-              onClick={() => navigate(to)}
-              className={cn(
-                "pressable px-4 py-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[var(--card-hover)]/65 transition-colors",
-                idx % 2 === 1 && "border-l border-[var(--line)]",
-                idx >= 2 && "border-t sm:border-t-0 border-[var(--line)]",
-                idx > 0 && "sm:border-l sm:border-[var(--line)]"
-              )}
+              to={to}
+              className="surface-card pressable rounded-[16px] px-3.5 py-2.5 flex flex-col justify-between gap-1.5 hover:bg-[var(--card-hover)]"
             >
-              <div className="space-y-0.5 min-w-0">
-                <div className="font-display text-[22px] font-bold tabular-nums text-[var(--ink)] leading-none">
-                  {value}
-                </div>
-                <div className="text-[12.5px] font-normal text-[var(--ink-muted)] leading-snug">{label}</div>
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-[12px] font-normal text-[var(--ink-muted)]">{label}</span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap",
+                    pillClass
+                  )}
+                >
+                  {pill}
+                  <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+                </span>
               </div>
-              <Icon className="h-[18px] w-[18px] text-[var(--ink-subtle)] shrink-0" strokeWidth={1.9} />
-            </button>
+              <span className="text-[16px] font-semibold text-[var(--ink)] tabular-nums leading-snug">
+                {value}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* Priority Goals (2/3) & Quick Actions (1/3) — Open Ledger Columns */}
+      {/* Quick Actions Strip */}
+      <section aria-label="Quick actions" className="flex flex-col gap-2.5">
+        <div className="chip-scroller items-center gap-2 no-scrollbar pb-0.5">
+          <button
+            type="button"
+            disabled={!online || timerPending}
+            onClick={() =>
+              dash.active_session
+                ? stopTimer.mutate(dash.active_session.id)
+                : startTimer.mutate()
+            }
+            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[12.5px] font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+          >
+            {timerPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Timer className="h-4 w-4" strokeWidth={2} />
+            )}
+            <span>
+              {dash.active_session ? formatClock(activeElapsed) : "25m Focus"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setQuickAddOpen((v) => !v)}
+            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-pill text-[var(--ink)] text-[12.5px] font-semibold hover:bg-[var(--card-hover)] cursor-pointer"
+          >
+            <ListPlus className="h-4 w-4" strokeWidth={2} />
+            <span>Add priority</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/max")}
+            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-pill text-[var(--ink)] text-[12.5px] font-semibold hover:bg-[var(--card-hover)] cursor-pointer"
+          >
+            <Sparkles className="h-4 w-4 text-[var(--brand-pink)]" strokeWidth={2} />
+            <span>Ask MAX</span>
+          </button>
+        </div>
+
+        {/* Inline Quick-Add Priority Form */}
+        {quickAddOpen && (
+          <form
+            onSubmit={handleQuickSubmit}
+            className="surface-card rounded-[16px] p-2 flex items-center gap-2"
+          >
+            <input
+              type="text"
+              value={quickTitle}
+              onChange={(e) => setQuickTitle(e.target.value)}
+              placeholder="What matters most today?"
+              aria-label="New priority title"
+              autoFocus
+              className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] px-2.5 py-1.5"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              loading={quickAddTask.isPending}
+              disabled={!quickTitle.trim() || !online}
+            >
+              Save
+            </Button>
+          </form>
+        )}
+
+        {/* Active Focus Banner */}
+        {dash.active_session && (
+          <div className="hero-solid-blue rounded-[16px] px-4 py-3 flex items-center justify-between gap-3 text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#f087a7] shrink-0" />
+              <div className="flex flex-col text-left">
+                <span className="text-[12px] font-semibold text-white/90">Deep work session</span>
+                <span className="font-mono text-[15px] font-semibold tabular-nums">
+                  {formatClock(activeElapsed)}
+                </span>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={timerPending}
+              onClick={() => stopTimer.mutate(dash.active_session!.id)}
+              className="pressable px-3.5 py-1 rounded-full bg-white/20 hover:bg-white/28 text-white text-[12px] font-semibold cursor-pointer"
+            >
+              End
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Today's Priorities + Active Goals */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-8 space-y-3">
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--line)]">
-            <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink)] flex items-center gap-2 min-w-0 truncate">
-              <BookOpenCheck className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
-              <span className="truncate">Priority goals</span>
-            </h3>
-            <Link to="/routines?tab=goals" className="pressable text-[13px] font-medium text-[var(--accent-text)] hover:underline shrink-0">
+        <section aria-label="Today's priorities" className="lg:col-span-7 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-[18px] font-semibold text-[var(--ink)]">
+              Today&apos;s priorities
+            </h2>
+            <span className="text-[12px] font-semibold text-[var(--ink-muted)] tabular-nums">
+              {doneCount} of {totalCount} done
+            </span>
+          </div>
+
+          {priorities.length === 0 ? (
+            <div className="surface-card rounded-[16px] px-4 py-5 flex items-center justify-between gap-3 text-left">
+              <span className="text-[13.5px] text-[var(--ink-muted)]">
+                No tasks scheduled for today yet.
+              </span>
+              <Button size="sm" variant="soft" onClick={() => setQuickAddOpen(true)}>
+                Add task
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {priorities.map((t) => {
+                const done = t.status === "completed";
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    disabled={!online || toggleTask.isPending}
+                    onClick={() => toggleTask.mutate(t)}
+                    className={cn(
+                      "pressable w-full text-left rounded-[16px] px-4 py-3 flex items-center gap-3 cursor-pointer disabled:opacity-60",
+                      done ? "surface-card opacity-75" : "surface-card hover:bg-[var(--card-hover)]"
+                    )}
+                  >
+                    {done ? (
+                      <CheckCircle2
+                        className="h-[22px] w-[22px] text-[var(--success)] shrink-0"
+                        strokeWidth={2}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Circle
+                        className="h-[22px] w-[22px] text-[var(--secondary)] shrink-0"
+                        strokeWidth={1.8}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0 flex flex-col">
+                      <span
+                        className={cn(
+                          "text-[15px] font-semibold leading-snug truncate",
+                          done ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]"
+                        )}
+                      >
+                        {t.title}
+                      </span>
+                      <span className="text-[12px] font-normal text-[var(--ink-muted)] capitalize">
+                        {t.category}
+                        {t.start_time ? ` · ${t.start_time}` : ""}
+                      </span>
+                    </div>
+                    {!done && t.priority === "high" && (
+                      <span
+                        className="w-2 h-2 rounded-full bg-[var(--brand-pink)] shrink-0"
+                        aria-label="High priority"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Active Goals */}
+        <section aria-label="Active goals" className="lg:col-span-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-[18px] font-semibold text-[var(--ink)]">
+              Active goals
+            </h2>
+            <Link
+              to="/routines?tab=goals"
+              className="text-[12px] font-semibold text-[var(--secondary)] hover:underline"
+            >
               All goals
             </Link>
           </div>
-          {dash.goals.length === 0 ? (
-            <div className="py-4 flex items-center justify-between gap-4 text-left">
-              <p className="text-[13.5px] text-[var(--ink-muted)]">
-                {dash.due_revisions_count > 0
-                  ? `${dash.due_revisions_count} revision due today.`
-                  : "No active goals yet."}
-              </p>
+
+          {topGoals.length === 0 ? (
+            <div className="surface-card rounded-[20px] p-4 flex items-center justify-between gap-3 text-left">
+              <span className="text-[13.5px] text-[var(--ink-muted)]">
+                Set a goal to track milestones.
+              </span>
               <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=goals&new=1")}>
                 Add goal
               </Button>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--line)]">
-              {dash.goals.map((g) => (
-                <div key={g.id} className="py-3.5 space-y-2 text-left">
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="text-[14px] font-medium text-[var(--ink)] flex items-start gap-2 min-w-0">
-                      <Target className="h-4 w-4 text-[var(--ink-subtle)] shrink-0 mt-0.5" strokeWidth={2} />
-                      <span className="break-words">{g.title}</span>
+            <div className="grid grid-cols-2 gap-3 items-stretch">
+              {topGoals.map((g, idx) => (
+                <Link
+                  key={g.id}
+                  to="/routines?tab=goals"
+                  className="surface-card pressable h-full rounded-[20px] p-4 flex flex-col justify-between gap-3 hover:bg-[var(--card-hover)]"
+                >
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span className="text-[14.5px] font-semibold leading-snug text-[var(--ink)] line-clamp-2">
+                      {g.title}
                     </span>
-                    <span className="text-[12.5px] font-semibold tabular-nums text-[var(--ink-muted)] shrink-0">
-                      {g.current_value}/{g.target_value} {g.unit}
-                    </span>
+                    {g.deadline ? (
+                      <span className="shrink-0 rounded-full bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)] px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap">
+                        {formatShortDate(g.deadline)}
+                      </span>
+                    ) : (
+                      <ChevronRight
+                        className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5"
+                        strokeWidth={2}
+                      />
+                    )}
                   </div>
-                  <div className="h-1.5 rounded-full bg-[var(--card-inset)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[var(--accent)] transition-all"
-                      style={{ width: `${g.progress_pct}%` }}
-                    />
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[11.5px] text-[var(--ink-muted)] tabular-nums truncate">
+                        {g.current_value}/{g.target_value} {g.unit}
+                      </span>
+                      <span className="font-mono text-[11.5px] font-semibold text-[var(--ink)] tabular-nums">
+                        {g.progress_pct}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-300",
+                          idx % 2 === 0
+                            ? "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)]"
+                            : "bg-[var(--brand-navy)] dark:bg-[var(--primary)]"
+                        )}
+                        style={{ width: `${Math.min(100, Math.max(0, g.progress_pct))}%` }}
+                      />
+                    </div>
                   </div>
-                  {g.deadline && (
-                    <div className="text-[12px] text-[var(--ink-subtle)]">Due {formatShortDate(g.deadline)}</div>
-                  )}
-                </div>
+                </Link>
               ))}
             </div>
           )}
         </section>
-
-        <section className="lg:col-span-4 space-y-3">
-          <div className="pb-2.5 border-b border-[var(--line)]">
-            <h3 className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">Quick actions</h3>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {quickActions.map(({ label, icon: Icon, active, disabled, loading, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                onClick={onClick}
-                disabled={disabled}
-                title={disabled && !online ? "Reconnect to start or stop focus timer" : undefined}
-                className={cn(
-                  "pressable flex flex-col items-start justify-between gap-2.5 p-3 rounded-xl text-[12.5px] font-medium cursor-pointer text-left border disabled:opacity-45 disabled:cursor-not-allowed transition-colors",
-                  active
-                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/30"
-                    : "bg-[var(--card-solid)] text-[var(--ink)] border-[var(--line)] hover:bg-[var(--card-hover)]"
-                )}
-              >
-                <Icon
-                  className={cn(
-                    "h-[18px] w-[18px]",
-                    loading && "animate-spin",
-                    active ? "text-[var(--accent-text)]" : "text-[var(--ink-muted)]"
-                  )}
-                  strokeWidth={2}
-                />
-                <span className="truncate max-w-full">{label}</span>
-              </button>
-            ))}
-          </div>
-          {!online && (
-            <DisabledHint>Focus timer needs internet to sync.</DisabledHint>
-          )}
-        </section>
       </div>
 
-      {/* Daily Productivity Score Breakdown Modal */}
+      {/* Productivity Score Breakdown Modal */}
       <ModalSheet
         open={scoreInfoOpen}
         onClose={() => setScoreInfoOpen(false)}
@@ -410,24 +552,29 @@ export function HomePage() {
             const pct = comp.max_points ? Math.round((comp.points / comp.max_points) * 100) : 0;
             return (
               <div key={label} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-[13px]">
                   <span className="font-semibold text-[var(--ink)]">{label}</span>
-                  <span className="tabular-nums text-[var(--ink-muted)]">
-                    {comp.completed}/{comp.target} {unit} •{" "}
+                  <span className="tabular-nums text-[var(--ink-muted)] font-mono text-[12px]">
+                    {comp.completed}/{comp.target} {unit} ·{" "}
                     <strong className="text-[var(--ink)]">
                       {comp.points}/{comp.max_points}
                     </strong>
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-[var(--card-inset)] overflow-hidden">
-                  <div className="h-full bg-[var(--accent)] rounded-full" style={{ width: `${pct}%` }} />
+                <div className="h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
+                  <div
+                    className="h-full bg-[var(--brand-navy)] dark:bg-[var(--primary)] rounded-full transition-all duration-300"
+                    style={{ width: `${Math.min(100, pct)}%` }}
+                  />
                 </div>
               </div>
             );
           })}
-          <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-sm font-bold">
+          <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-[15px] font-bold">
             <span>Total</span>
-            <span className="text-[var(--accent-text)] tabular-nums">{dash.productivity_score} / 100</span>
+            <span className="font-mono text-[var(--primary)] tabular-nums">
+              {dash.productivity_score} / 100
+            </span>
           </div>
           <Button
             variant="soft"
@@ -441,12 +588,6 @@ export function HomePage() {
           </Button>
         </div>
       </ModalSheet>
-
-      <FloatingActionButton
-        icon={<Plus className="h-5 w-5" strokeWidth={2.4} />}
-        label="Add Task"
-        onClick={() => navigate("/routines?tab=tasks&new=1")}
-      />
     </div>
   );
 }

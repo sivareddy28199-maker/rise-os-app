@@ -70,7 +70,7 @@ export function UserAvatar({
     <div
       aria-label={name ? `${name}'s initials` : "User initials"}
       className={cn(
-        "rounded-full aspect-square shrink-0 bg-[var(--accent)] text-white font-semibold flex items-center justify-center select-none",
+        "rounded-full aspect-square shrink-0 bg-[var(--primary)] text-[var(--on-primary)] font-semibold flex items-center justify-center select-none shadow-sm",
         dims,
         className
       )}

@@ -126,18 +126,18 @@ export function CalendarScheduleView() {
                   type="button"
                   onClick={() => setSelectedDate(iso)}
                   className={cn(
-                    "pressable min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-1 transition cursor-pointer border",
+                    "pressable min-h-[46px] rounded-[14px] flex flex-col items-center justify-center gap-1 transition cursor-pointer border",
                     isSel
-                      ? "bg-[var(--accent)] text-white border-[var(--accent)] font-bold"
+                      ? "bg-[var(--primary)] text-[var(--on-primary)] border-[var(--primary)] font-bold shadow-[var(--card-shadow)]"
                       : isToday
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/40 font-bold"
-                      : "border-transparent hover:bg-[var(--line)] text-[var(--ink)]"
+                      ? "bg-[var(--secondary-container)]/75 text-[var(--on-secondary-container)] border-[var(--secondary)]/30 font-bold"
+                      : "border-transparent hover:bg-[var(--card-hover)] text-[var(--ink)]"
                   )}
                 >
                   <span className="text-xs tabular-nums">{Number(iso.slice(8))}</span>
                   <div className="flex gap-0.5 h-1.5">
-                    {hasTask && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white" : "bg-[var(--accent)]")} />}
-                    {hasGoal && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white/80" : "bg-[var(--success)]")} />}
+                    {hasTask && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-[var(--brand-pink)]" : "bg-[var(--brand-muted-blue)]")} />}
+                    {hasGoal && <span className={cn("h-1.5 w-1.5 rounded-full", isSel ? "bg-white/80" : "bg-[var(--brand-pink)]")} />}
                   </div>
                 </button>
               );

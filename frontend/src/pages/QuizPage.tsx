@@ -159,13 +159,13 @@ export function QuizPage() {
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-8">
       {/* Compact Exam Header */}
-      <div className="surface-card rounded-[20px] p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-2 z-10">
+      <div className="glass-header rounded-[20px] p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-2 z-10">
         <div className="flex items-center gap-2 min-w-0">
           <Button size="icon" variant="ghost" onClick={() => navigate("/learn?tab=practice")} aria-label="Exit to Learn">
             <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           </Button>
           <div className="min-w-0 text-left">
-            <div className="text-xs sm:text-sm font-semibold text-[var(--ink)] truncate">
+            <div className="font-display text-xs sm:text-sm font-bold text-[var(--ink)] truncate">
               {quizModeLabel(activeAttempt.mode)}
             </div>
             <div className="text-[11px] text-[var(--ink-muted)] tabular-nums">
@@ -176,10 +176,10 @@ export function QuizPage() {
         <div className="flex items-center gap-2 shrink-0">
           <div
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-3 min-h-[38px] text-xs font-bold tabular-nums",
+              "inline-flex items-center gap-1.5 rounded-full px-3 min-h-[38px] font-mono text-xs font-semibold tabular-nums",
               timeLeft !== null && timeLeft < 300
                 ? "bg-[var(--danger-soft)] text-[var(--danger)]"
-                : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                : "bg-[var(--secondary-container)]/90 text-[var(--on-secondary-container)]"
             )}
           >
             <Clock className="h-3.5 w-3.5" strokeWidth={2} />
@@ -203,10 +203,10 @@ export function QuizPage() {
                 type="button"
                 onClick={() => setIndex(startIdx)}
                 className={cn(
-                  "pressable px-3.5 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer border",
+                  "pressable px-3.5 min-h-[38px] rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer",
                   active
-                    ? "bg-[var(--accent)] text-white border-[var(--accent)]"
-                    : "bg-[var(--card-solid)] text-[var(--ink-muted)] border-[var(--line-strong)]"
+                    ? "bg-[var(--primary)] text-[var(--on-primary)] shadow-[var(--card-shadow)]"
+                    : "glass-pill text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 )}
               >
                 {label}
@@ -249,14 +249,14 @@ export function QuizPage() {
                   className={cn(
                     "pressable w-full text-left rounded-[16px] border p-3.5 min-h-[52px] flex items-center gap-3 text-sm transition cursor-pointer",
                     selected
-                      ? "bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--ink)] font-semibold"
-                      : "bg-[var(--card-solid)] border-[var(--line-strong)] text-[var(--ink)] hover:border-[var(--accent)]/60"
+                      ? "bg-[var(--secondary-container)]/65 border-[var(--primary)] text-[var(--ink)] font-semibold"
+                      : "bg-[var(--card-low)] border-[var(--card-border)] text-[var(--ink)] hover:bg-[var(--card-hover)]"
                   )}
                 >
                   <span
                     className={cn(
-                      "h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0",
-                      selected ? "bg-[var(--accent)] text-white" : "bg-[var(--line)] text-[var(--ink-muted)]"
+                      "h-7 w-7 rounded-[10px] flex items-center justify-center font-mono text-xs font-semibold shrink-0",
+                      selected ? "bg-[var(--primary)] text-[var(--on-primary)]" : "bg-[var(--surface-highest)] text-[var(--ink-muted)]"
                     )}
                   >
                     {String.fromCharCode(65 + oi)}

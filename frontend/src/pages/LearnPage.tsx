@@ -298,18 +298,20 @@ export function LearnPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 text-left">
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0 text-left space-y-0.5">
+          <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
             Learn
-          </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Study & practice</p>
+          </h1>
+          <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
+            Study, notes &amp; SSC CGL mocks
+          </p>
         </div>
         <button
           type="button"
           onClick={() => switchTab("notes")}
           aria-label="Search notes"
-          className="pressable h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink)] transition cursor-pointer shrink-0"
+          className="pressable h-10 w-10 rounded-full glass-pill flex items-center justify-center text-[var(--ink)] transition cursor-pointer shrink-0"
         >
           <Search className="h-[18px] w-[18px]" strokeWidth={2} />
         </button>
@@ -335,22 +337,24 @@ export function LearnPage() {
           <button
             type="button"
             onClick={() => switchTab("practice")}
-            className="pressable surface-card-tinted w-full rounded-2xl p-4 flex items-center gap-4 text-left cursor-pointer transition"
+            className="pressable surface-card-tinted w-full rounded-[24px] p-4 flex items-center gap-4 text-left cursor-pointer transition"
           >
             <BooksStackArt className="w-12 h-11 shrink-0" />
             <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="text-[12.5px] font-semibold text-[var(--ink-muted)] truncate">Learning Progress</div>
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--ink-muted)] truncate">
+                Learning Progress
+              </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-[22px] font-bold tabular-nums text-[var(--ink)] leading-none">
+                <span className="font-mono text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-none">
                   {learningPct}%
                 </span>
                 <span className="text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
                   {totalMastered}/{totalTopics} mastered
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-[var(--line)] overflow-hidden max-w-sm">
+              <div className="h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden max-w-sm">
                 <div
-                  className="h-full rounded-full bg-[var(--accent)] transition-all"
+                  className="h-full rounded-full bg-[var(--primary)] transition-all"
                   style={{ width: `${learningPct}%` }}
                 />
               </div>
@@ -359,8 +363,13 @@ export function LearnPage() {
           </button>
 
           {/* Subjects Header */}
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Subjects</h3>
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <h3 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)] truncate">
+              Subjects
+            </h3>
+            <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
+              {subjects.length} subjects
+            </span>
           </div>
 
           {subjectsQ.error && subjectsQ.data && (
@@ -390,24 +399,30 @@ export function LearnPage() {
                   <SurfaceCard key={s.id} className="space-y-3 p-4 text-left">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-10 w-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+                        <div className="h-10 w-10 rounded-[14px] bg-[var(--secondary-container)]/85 text-[var(--on-secondary-container)] flex items-center justify-center shrink-0">
                           <BookOpen className="h-5 w-5" strokeWidth={2} />
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-[14px] font-semibold tracking-[-0.01em] text-[var(--ink)] break-words">{s.name}</h3>
-                          <p className="text-[11px] font-medium text-[var(--ink-muted)] tabular-nums">
+                          <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] break-words">{s.name}</h3>
+                          <p className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
                             {subjPct}% • {s.mastered_count}/{s.topic_count} • {s.study_hours}h
                           </p>
                         </div>
                       </div>
                       {s.is_system && <Badge tone="neutral">Core</Badge>}
                     </div>
+                    <div className="h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)] transition-all"
+                        style={{ width: `${subjPct}%` }}
+                      />
+                    </div>
                     <div className="divide-y divide-[var(--line)]">
                       {s.topics.map((t) => (
                         <div key={t.id} className="py-1.5 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <div className="text-[12.5px] font-semibold text-[var(--ink)] break-words">{t.name}</div>
-                            <div className="text-[11px] text-[var(--ink-subtle)]">
+                            <div className="text-[13px] font-semibold text-[var(--ink)] break-words">{t.name}</div>
+                            <div className="text-[11px] text-[var(--ink-subtle)] tabular-nums">
                               {t.attempts > 0 ? `${t.accuracy}% • ${t.attempts} Q` : "Not attempted"}
                             </div>
                           </div>
@@ -442,19 +457,21 @@ export function LearnPage() {
 
           {/* Quick Access 3-Tile Row */}
           <div className="space-y-2.5">
-            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Quick Access</h3>
-            <div className="grid grid-cols-3 gap-3">
+            <h3 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)] truncate px-0.5">
+              Quick Access
+            </h3>
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => startQuiz.mutate("daily")}
                 disabled={startQuiz.isPending}
                 className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
-                  <Sparkles className="h-4.5 w-4.5" strokeWidth={2} />
+                <div className="h-9 w-9 rounded-[12px] bg-[var(--tertiary-container)]/85 text-[var(--on-tertiary-container)] flex items-center justify-center">
+                  <Sparkles className="h-[18px] w-[18px]" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Daily Quiz</div>
-                <div className="text-[10.5px] text-[var(--ink-subtle)]">10 Q • 10m</div>
+                <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate w-full">Daily Quiz</div>
+                <div className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums">10 Q • 10m</div>
               </button>
 
               <button
@@ -462,11 +479,11 @@ export function LearnPage() {
                 onClick={() => switchTab("practice")}
                 className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
-                  <Trophy className="h-4.5 w-4.5" strokeWidth={2} />
+                <div className="h-9 w-9 rounded-[12px] bg-[var(--secondary-container)]/85 text-[var(--on-secondary-container)] flex items-center justify-center">
+                  <Trophy className="h-[18px] w-[18px]" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Mock Test</div>
-                <div className="text-[10.5px] text-[var(--ink-subtle)]">100 Q • 60m</div>
+                <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate w-full">Mock Test</div>
+                <div className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums">100 Q • 60m</div>
               </button>
 
               <button
@@ -474,11 +491,11 @@ export function LearnPage() {
                 onClick={() => switchTab("revision")}
                 className="pressable surface-card rounded-[20px] p-3.5 flex flex-col items-start text-left gap-1.5 cursor-pointer transition"
               >
-                <div className="h-9 w-9 rounded-xl bg-[var(--line)] text-[var(--ink)] flex items-center justify-center">
-                  <Clock className="h-4.5 w-4.5" strokeWidth={2} />
+                <div className="h-9 w-9 rounded-[12px] bg-[var(--card-inset)] text-[var(--ink)] flex items-center justify-center">
+                  <Clock className="h-[18px] w-[18px]" strokeWidth={2} />
                 </div>
-                <div className="text-xs font-semibold text-[var(--ink)] truncate w-full">Revision</div>
-                <div className="text-[10.5px] text-[var(--ink-subtle)]">{dueRevCount} due</div>
+                <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate w-full">Revision</div>
+                <div className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums">{dueRevCount} due</div>
               </button>
             </div>
           </div>
@@ -570,30 +587,35 @@ export function LearnPage() {
             <InlineError offline message="Offline — reconnect to start quizzes or mock tests." />
           )}
           {/* Primary SSC CGL Tier-I Full Mock Card */}
-          <SurfaceCard className="p-4 border-[var(--accent)]/30 text-left">
+          <div className="hero-solid-blue rounded-[24px] p-5 text-white text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone="accent">SSC CGL Tier-I</Badge>
-                  <Badge tone="warning">+2 / −0.5</Badge>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold">
+                    SSC CGL Tier-I
+                  </span>
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--brand-pink)] text-[#3f001c] font-mono text-[11px] font-semibold">
+                    +2 / −0.5
+                  </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-semibold text-[var(--ink)] truncate">Tier-I Mock (100 Q)</h3>
-                <p className="text-xs text-[var(--ink-muted)] max-w-xl">
+                <h3 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-white truncate">
+                  Tier-I Mock (100 Q)
+                </h3>
+                <p className="text-[12.5px] text-white/80 max-w-xl">
                   Quant • Reasoning • English • GA • 60 min • Max 200 marks
                 </p>
               </div>
-              <Button
-                size="lg"
-                loading={startQuiz.isPending && startQuiz.variables === "mock_100"}
+              <button
+                type="button"
                 disabled={!online || startQuiz.isPending}
                 onClick={() => startQuiz.mutate("mock_100")}
-                className="shrink-0"
+                className="pressable shrink-0 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-white text-[#002d44] font-semibold text-[13.5px] shadow-sm cursor-pointer disabled:opacity-50"
               >
-                {!(startQuiz.isPending && startQuiz.variables === "mock_100") && <Trophy className="h-[18px] w-[18px]" strokeWidth={2} />}
-                Start Mock
-              </Button>
+                <Trophy className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                {startQuiz.isPending && startQuiz.variables === "mock_100" ? "Starting…" : "Start Mock"}
+              </button>
             </div>
-          </SurfaceCard>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <SurfaceCard className="space-y-2.5 flex flex-col justify-between text-left">
@@ -819,7 +841,7 @@ export function LearnPage() {
               <DisabledHint>Stop the active session to switch mode.</DisabledHint>
             )}
 
-            <div className="text-5xl sm:text-6xl font-bold tabular-nums tracking-tight text-[var(--ink)]">
+            <div className="font-mono text-5xl sm:text-6xl font-semibold tabular-nums tracking-tight text-[var(--ink)]">
               {activeSession
                 ? formatClock(timerMode === "pomodoro" ? remainingCountdown : elapsed)
                 : formatClock(timerMode === "pomodoro" ? targetMins * 60 : 0)}
@@ -911,11 +933,11 @@ export function LearnPage() {
               label="Slide to add subject"
               doneLabel="Subject added"
               errorLabel="Add a name first"
-              handleColor="#2575fc"
-              trackColor={isDark ? "rgba(96, 165, 250, 0.16)" : "rgba(37, 117, 252, 0.11)"}
-              labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
-              successColor={isDark ? "#10b981" : "#0ea371"}
-              dangerColor={isDark ? "#f43f5e" : "#e03c48"}
+              handleColor="#1b435d"
+              trackColor={isDark ? "rgba(165, 203, 234, 0.16)" : "rgba(27, 67, 93, 0.12)"}
+              labelColor={isDark ? "rgba(214,228,240,0.88)" : undefined}
+              successColor={isDark ? "#6fdba8" : "#006c49"}
+              dangerColor={isDark ? "#ffb4ab" : "#ba1a1a"}
               holdMs={950}
               onConfirm={async () => {
                 if (!subjName.trim()) throw new Error("Subject name is required.");
@@ -947,7 +969,7 @@ export function LearnPage() {
             </Select>
           </Field>
           <Field label={`Confidence (${tConf}/5)`}>
-            <input type="range" min={1} max={5} value={tConf} onChange={(e) => setTConf(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
+            <input type="range" min={1} max={5} value={tConf} onChange={(e) => setTConf(Number(e.target.value))} className="w-full accent-[var(--primary)]" />
           </Field>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" disabled={saveMastery.isPending} onClick={() => setEditTopic(null)}>Cancel</Button>
@@ -982,11 +1004,11 @@ export function LearnPage() {
                 label="Slide to save note"
                 doneLabel="Note saved"
                 errorLabel="Add title & content"
-                handleColor="#0f6fff"
-                trackColor={isDark ? "rgba(59, 139, 255, 0.16)" : "rgba(15, 111, 255, 0.12)"}
-                labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
-                successColor={isDark ? "#10b981" : "#0ea371"}
-                dangerColor={isDark ? "#f43f5e" : "#e03c48"}
+                handleColor="#1b435d"
+                trackColor={isDark ? "rgba(165, 203, 234, 0.16)" : "rgba(27, 67, 93, 0.12)"}
+                labelColor={isDark ? "rgba(214,228,240,0.88)" : undefined}
+                successColor={isDark ? "#6fdba8" : "#006c49"}
+                dangerColor={isDark ? "#ffb4ab" : "#ba1a1a"}
                 holdMs={950}
                 onConfirm={async () => {
                   if (!nTitle.trim() || !nContent.trim()) throw new Error("Title and content are required.");

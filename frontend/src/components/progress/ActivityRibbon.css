@@ -1,13 +1,16 @@
 .activity-ribbon {
-  --ac-muted: var(--ink-muted, #3b5876);
-  --ac-base: var(--card-solid, #102642);
-  color: var(--ink, #0d223d);
-  background: var(--card-solid, #ffffff);
-  border: 1px solid var(--line, rgba(13, 34, 61, 0.11));
+  --ac-muted: var(--ink-muted, #42474d);
+  --ac-base: var(--card-solid, #13212a);
+  color: var(--ink, #0f1d25);
+  background: var(--card, rgba(255, 255, 255, 0.68));
+  backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px)) saturate(1.4);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.9));
+  box-shadow: var(--card-shadow);
   max-width: 100%;
   width: 100%;
-  padding: 16px;
-  border-radius: 16px;
+  padding: 18px;
+  border-radius: 20px;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.015em;
@@ -29,14 +32,14 @@
   gap: 8px;
   font-family: var(--font-display);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 22px;
   letter-spacing: -0.02em;
-  color: var(--ink, #0d223d);
+  color: var(--ink, #0f1d25);
 }
 
 .activity-ribbon__label svg {
-  color: var(--ac-ink, #0f6fff);
+  color: var(--ac-ink, #1b435d);
 }
 
 .activity-ribbon__delta {
@@ -214,20 +217,20 @@
 .activity-ribbon__stamp {
   left: clamp(24px, var(--ac-x), 100% - 24px);
   transform: translateX(-50%);
-  color: #ffffff;
-  background: var(--ink, #0d223d);
-  border-radius: 8px;
+  color: var(--on-primary, #ffffff);
+  background: var(--primary, #002d44);
+  border-radius: 999px;
   min-width: 54px;
   max-width: 44%;
-  padding-inline: 8px;
+  padding-inline: 10px;
   text-align: center;
   font-weight: 600;
   font-size: 11px;
 }
 
 .dark .activity-ribbon__stamp {
-  color: #08172b;
-  background: #f0f5fb;
+  color: var(--on-primary, #05344d);
+  background: var(--primary, #a5cbea);
 }
 
 .activity-ribbon__footer {

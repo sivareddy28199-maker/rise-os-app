@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Eye, EyeOff, Mail } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { RiseLogoMark } from "@/components/ui/BrandArt";
-import { Button, Field, Input, ModalSheet } from "@/components/ui/primitives";
+import { Button, Input, ModalSheet } from "@/components/ui/primitives";
 import { DisabledHint, InlineError, SuccessNotice } from "@/components/ui/states";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -29,10 +29,6 @@ function saveLastAuthMethod(method: AuthMethod) {
     // ignore storage quota / privacy mode errors
   }
 }
-
-// Only list social providers that are genuinely configured on the backend.
-// Currently the standalone FastAPI + SQLite backend configures email/password auth only.
-const CONFIGURED_SOCIAL_PROVIDERS: ReadonlyArray<"apple" | "google"> = [];
 
 export function AuthPage() {
   const { user, login, register } = useAuth();
@@ -105,30 +101,24 @@ export function AuthPage() {
   const isLogin = mode === "login";
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center pt-safe pb-safe px-safe">
-      <main className="w-full max-w-[432px] px-4 py-8 sm:px-6 space-y-6">
-        {/* Official Brand Header */}
-        <header className="space-y-5 text-left px-0.5">
-          <div className="inline-flex items-center gap-3">
-            <RiseLogoMark size={46} />
-            <div className="min-w-0">
-              <div className="font-display text-[22px] font-bold tracking-[-0.032em] leading-[1.06] text-[var(--ink)]">
-                Rise OS
-              </div>
-              <div className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5">
-                Become better, every day.
-              </div>
-            </div>
-          </div>
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center relative pt-safe pb-safe px-safe">
+      {/* Ambient Atmospheric Backdrop Orbs */}
+      <div aria-hidden="true" className="rise-ambient-bg">
+        <div className="rise-ambient-orb rise-ambient-orb--1" />
+        <div className="rise-ambient-orb rise-ambient-orb--2" />
+        <div className="rise-ambient-orb rise-ambient-orb--3" />
+      </div>
 
-          <div className="space-y-1">
-            <h1 className="text-[28px] sm:text-[30px] font-bold tracking-[-0.032em] leading-[1.12] text-[var(--ink)]">
-              {isLogin ? "Welcome back" : "Create account"}
+      <main className="relative z-10 w-full max-w-[440px] px-4 py-8 sm:px-6 flex flex-col gap-6">
+        {/* Centered App Icon & Heading (exact match to reference) */}
+        <header className="flex flex-col items-center text-center gap-3">
+          <RiseLogoMark size={80} className="rounded-[24px]" />
+          <div className="flex flex-col gap-1">
+            <h1 className="font-display text-[32px] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--ink)]">
+              {isLogin ? "Welcome back" : "Create your account"}
             </h1>
-            <p className="text-[14px] font-normal text-[var(--ink-muted)] leading-snug">
-              {isLogin
-                ? "Sign in to continue to your workspace."
-                : "Set up your private Rise OS workspace."}
+            <p className="text-[14px] font-normal text-[var(--ink-muted)]">
+              Become better, every day.
             </p>
           </div>
         </header>
@@ -140,69 +130,101 @@ export function AuthPage() {
           />
         )}
 
-        {/* Architectural Flat Auth Sheet */}
-        <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
-          {CONFIGURED_SOCIAL_PROVIDERS.length > 0 && (
-            <div className="flex items-center gap-3 text-[12px] text-[var(--ink-subtle)]">
-              <span className="h-px flex-1 bg-[var(--line)]" />
-              <span>or</span>
-              <span className="h-px flex-1 bg-[var(--line)]" />
-            </div>
-          )}
-
-          {/* Email Sign-In / Sign-Up Method Header */}
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
-            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-muted)]">
-              <Mail className="h-4 w-4 shrink-0" strokeWidth={2} />
-              <span>Continue with email</span>
-            </span>
+        {/* Frosted Glass Auth Card */}
+        <section aria-label={isLogin ? "Sign in form" : "Sign up form"}>
+          <form
+            onSubmit={handleSubmit}
+            noValidate
+            className="surface-card rounded-[28px] p-6 flex flex-col gap-4"
+          >
             {lastMethod === "email" && (
-              <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-text)]">
-                Last used
-              </span>
+              <div className="flex items-center justify-between gap-2 pb-1">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink-muted)]">
+                  <Mail className="h-3.5 w-3.5" strokeWidth={2} />
+                  <span>Email account</span>
+                </span>
+                <span className="inline-flex items-center rounded-full bg-[var(--secondary-container)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--on-secondary-container)]">
+                  Last used
+                </span>
+              </div>
             )}
-          </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <Field label="Name">
+              <div className="flex flex-col gap-1.5 text-left">
+                <label htmlFor="auth-name" className="text-[12px] font-semibold text-[var(--ink)]">
+                  Full name
+                </label>
+                <div className="relative flex items-center">
+                  <User
+                    className="h-[18px] w-[18px] text-[var(--ink-muted)] absolute left-3.5 pointer-events-none"
+                    strokeWidth={1.9}
+                    aria-hidden="true"
+                  />
+                  <Input
+                    id="auth-name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    autoComplete="name"
+                    disabled={submitting || succeeded}
+                    className="pl-10"
+                    required
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-1.5 text-left">
+              <label htmlFor="auth-email" className="text-[12px] font-semibold text-[var(--ink)]">
+                Email address
+              </label>
+              <div className="relative flex items-center">
+                <Mail
+                  className="h-[18px] w-[18px] text-[var(--ink-muted)] absolute left-3.5 pointer-events-none"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
                 <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  autoComplete="name"
+                  id="auth-email"
+                  type="email"
+                  inputMode="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
                   disabled={submitting || succeeded}
+                  className="pl-10"
                   required
                 />
-              </Field>
-            )}
+              </div>
+            </div>
 
-            <Field label="Email">
-              <Input
-                type="email"
-                inputMode="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                disabled={submitting || succeeded}
-                required
-              />
-            </Field>
-
-            <Field
-              label="Password"
-              hint={!isLogin ? "Minimum 8 characters." : undefined}
-            >
-              <div className="relative">
+            <div className="flex flex-col gap-1.5 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="auth-password" className="text-[12px] font-semibold text-[var(--ink)]">
+                  Password
+                </label>
+                {!isLogin && (
+                  <span className="text-[12px] font-normal text-[var(--ink-muted)]">
+                    Min. 8 chars
+                  </span>
+                )}
+              </div>
+              <div className="relative flex items-center">
+                <Lock
+                  className="h-[18px] w-[18px] text-[var(--ink-muted)] absolute left-3.5 pointer-events-none"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
                 <Input
+                  id="auth-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isLogin ? "Enter password" : "Create password"}
+                  placeholder={isLogin ? "Enter your password" : "Create a password"}
                   autoComplete={isLogin ? "current-password" : "new-password"}
                   disabled={submitting || succeeded}
-                  className="pr-11"
+                  className="pl-10 pr-11"
                   required
                 />
                 <button
@@ -210,16 +232,16 @@ export function AuthPage() {
                   onClick={() => setShowPassword((prev) => !prev)}
                   disabled={submitting || succeeded}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="pressable absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 rounded-lg flex items-center justify-center text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="pressable absolute right-2 h-8 w-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:bg-[var(--card-inset)] cursor-pointer disabled:opacity-45"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-[18px] w-[18px]" strokeWidth={2} />
+                    <EyeOff className="h-[18px] w-[18px]" strokeWidth={1.9} />
                   ) : (
-                    <Eye className="h-[18px] w-[18px]" strokeWidth={2} />
+                    <Eye className="h-[18px] w-[18px]" strokeWidth={1.9} />
                   )}
                 </button>
               </div>
-            </Field>
+            </div>
 
             {error && (
               <InlineError
@@ -230,7 +252,7 @@ export function AuthPage() {
 
             {succeeded && (
               <SuccessNotice
-                message={isLogin ? "Signed in — opening Rise OS…" : "Account created — opening Rise OS…"}
+                message={isLogin ? "Signed in — opening Rise OS…" : "Welcome to Rise OS! Your workspace is ready."}
               />
             )}
 
@@ -242,64 +264,51 @@ export function AuthPage() {
                 loading={submitting}
                 disabled={!online || succeeded}
               >
-                {succeeded
-                  ? "Opening…"
-                  : submitting
-                  ? isLogin
-                    ? "Signing in…"
-                    : "Creating account…"
-                  : isLogin
-                  ? "Sign in"
-                  : "Create account"}
+                <span>
+                  {succeeded
+                    ? "Opening…"
+                    : submitting
+                    ? isLogin
+                      ? "Signing in…"
+                      : "Creating account…"
+                    : isLogin
+                    ? "Sign in"
+                    : "Create account"}
+                </span>
+                {!submitting && !succeeded && (
+                  <ArrowRight className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                )}
               </Button>
               {!online && (
                 <DisabledHint>Requires an internet connection.</DisabledHint>
               )}
             </div>
           </form>
-
-          {/* Clean Sign In / Sign Up Switch */}
-          <div className="pt-3 border-t border-[var(--line)] text-left text-[13px] text-[var(--ink-muted)]">
-            {isLogin ? (
-              <>
-                New to Rise OS?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("signup")}
-                  disabled={submitting || succeeded}
-                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  Create an account
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  disabled={submitting || succeeded}
-                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  Sign in
-                </button>
-              </>
-            )}
-          </div>
         </section>
 
-        {/* Subtle Legal Links */}
-        <footer className="px-1 text-[11.5px] leading-relaxed text-[var(--ink-subtle)] text-left">
-          By continuing, you agree to our{" "}
-          <button
-            type="button"
-            onClick={() => setLegalSheet("terms")}
-            className="underline underline-offset-2 hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
-          >
-            Terms of Service
-          </button>{" "}
-          and{" "}
-          <span className="whitespace-nowrap">
+        {/* Centered Footer Switch & Legal Notice */}
+        <footer className="flex flex-col items-center gap-2 text-center">
+          <p className="text-[14px] text-[var(--ink-muted)]">
+            {isLogin ? "New to Rise OS?" : "Already have an account?"}{" "}
+            <button
+              type="button"
+              onClick={() => switchMode(isLogin ? "signup" : "login")}
+              disabled={submitting || succeeded}
+              className="font-semibold text-[var(--primary)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
+            >
+              {isLogin ? "Create account" : "Sign in"}
+            </button>
+          </p>
+          <p className="text-[12px] text-[var(--ink-muted)] max-w-[300px] leading-snug">
+            By continuing, you agree to our{" "}
+            <button
+              type="button"
+              onClick={() => setLegalSheet("terms")}
+              className="underline underline-offset-2 hover:text-[var(--ink)] cursor-pointer"
+            >
+              Terms
+            </button>{" "}
+            and{" "}
             <button
               type="button"
               onClick={() => setLegalSheet("privacy")}
@@ -308,7 +317,7 @@ export function AuthPage() {
               Privacy Policy
             </button>
             .
-          </span>
+          </p>
         </footer>
       </main>
 
@@ -318,7 +327,7 @@ export function AuthPage() {
         onClose={() => setLegalSheet(null)}
         title="Privacy Policy"
       >
-        <div className="space-y-3 text-[13px] text-[var(--ink-muted)] leading-relaxed">
+        <div className="space-y-3 text-[13.5px] text-[var(--ink-muted)] leading-relaxed">
           <p>
             Rise OS keeps your workspace private per account. Tasks, habits, goals, notes, study
             sessions, and quiz history are stored in your configured SQLite database and protected
@@ -330,7 +339,7 @@ export function AuthPage() {
           </p>
           <p>
             You can reset your progress or permanently delete your account and associated records
-            at any time under Profile → Account &amp; Security.
+            at any time under Profile → Privacy &amp; Security.
           </p>
         </div>
       </ModalSheet>
@@ -341,14 +350,14 @@ export function AuthPage() {
         onClose={() => setLegalSheet(null)}
         title="Terms of Service"
       >
-        <div className="space-y-3 text-[13px] text-[var(--ink-muted)] leading-relaxed">
+        <div className="space-y-3 text-[13.5px] text-[var(--ink-muted)] leading-relaxed">
           <p>
             Rise OS is a personal productivity and study workspace. You are responsible for keeping
             your sign-in password secure and verifying any study notes or AI-generated suggestions
             before relying on them.
           </p>
           <p>
-            You can update your password inside Profile → Account &amp; Security while signed in.
+            You can update your password inside Profile → Privacy &amp; Security while signed in.
             Actions requested through MAX AI that create, modify, or delete records require your
             explicit confirmation before being saved.
           </p>

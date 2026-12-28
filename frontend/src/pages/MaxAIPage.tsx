@@ -580,24 +580,24 @@ export function MaxAIPage() {
         aria-hidden="true"
       />
 
-      {/* Minimal Header */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Top MAX AI Status & History Bar (exact match to reference) */}
+      <section aria-label="MAX AI header" className="flex items-center justify-between gap-3">
         <div className="min-w-0 text-left">
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+          <h1 className="font-display text-[24px] font-semibold leading-tight text-[var(--ink)] truncate">
             MAX AI
-          </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">AI Assistant</p>
+          </h1>
+          <p className="text-[12.5px] font-normal text-[var(--ink-muted)] truncate">AI Assistant</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {messages.length > 0 && (
             <button
               type="button"
               onClick={startNewDraft}
-              className="pressable h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer"
+              className="pressable h-9 px-3 rounded-full glass-pill inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer"
               aria-label="Start new chat"
             >
-              <Plus className="h-[17px] w-[17px]" strokeWidth={2} />
-              <span className="hidden sm:inline">New chat</span>
+              <Plus className="h-[16px] w-[16px]" strokeWidth={2.2} />
+              <span className="hidden sm:inline">New</span>
             </button>
           )}
           <Badge tone={aiStatus?.configured ? "success" : "warning"}>
@@ -605,15 +605,99 @@ export function MaxAIPage() {
           </Badge>
           <button
             type="button"
-            onClick={() => setDrawerOpen(true)}
-            className="pressable h-9 px-3 rounded-full surface-card inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer tabular-nums"
-            aria-label="Open conversations"
+            onClick={() => setDrawerOpen((v) => !v)}
+            className={cn(
+              "pressable h-9 px-3 rounded-full glass-pill inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer tabular-nums",
+              drawerOpen && "ring-2 ring-[var(--primary)]/30"
+            )}
+            aria-label={`Chat history, ${conversations.length} conversations`}
+            aria-expanded={drawerOpen}
           >
-            <MessageSquare className="h-[17px] w-[17px]" strokeWidth={2} />
+            <MessageSquare className="h-[16px] w-[16px] text-[var(--ink-muted)]" strokeWidth={2} />
             <span>{conversations.length}</span>
           </button>
         </div>
-      </div>
+      </section>
+
+      {/* Collapsible Frosted Glass Recent Chats Drawer */}
+      {drawerOpen && (
+        <section
+          aria-label="Recent conversations"
+          className="surface-card rounded-[20px] p-3.5 flex flex-col gap-2 text-left"
+        >
+          <div className="flex items-center justify-between gap-2 px-1">
+            <span className="text-[15px] font-semibold text-[var(--ink)]">Recent Chats</span>
+            <div className="flex items-center gap-1.5">
+              <Button size="sm" variant="soft" onClick={startNewDraft}>
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.2} />
+                New chat
+              </Button>
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(false)}
+                aria-label="Close recent chats"
+                className="pressable h-8 w-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:bg-[var(--card-inset)] cursor-pointer"
+              >
+                <ChevronDown className="h-4 w-4 rotate-180" strokeWidth={2} />
+              </button>
+            </div>
+          </div>
+
+          {convsQ.error && (
+            <InlineError
+              offline={!online}
+              message="Couldn't load conversations."
+              onRetry={() => convsQ.refetch()}
+              retrying={convsQ.isFetching}
+            />
+          )}
+
+          {conversations.length === 0 && !convsQ.isLoading ? (
+            <p className="text-[13px] text-[var(--ink-muted)] px-1 py-3">
+              No conversations yet. Send a message below to start one.
+            </p>
+          ) : (
+            <div className="max-h-60 overflow-y-auto no-scrollbar flex flex-col gap-1">
+              {conversations.map((c) => (
+                <div
+                  key={c.id}
+                  className={cn(
+                    "flex items-center justify-between gap-2 rounded-[14px] px-3 py-2 transition-colors",
+                    selectedId === c.id
+                      ? "bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15"
+                      : "hover:bg-[var(--card-hover)]"
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftMode(false);
+                      setActiveId(c.id);
+                      setDrawerOpen(false);
+                      setChatError("");
+                      setAttachedFiles([]);
+                    }}
+                    className="pressable text-left text-[13.5px] font-medium truncate flex-1 cursor-pointer text-[var(--ink)]"
+                  >
+                    {c.title}
+                  </button>
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="min-h-[32px] min-w-[32px] p-1"
+                    loading={deleteConv.isPending && deleteConv.variables === c.id}
+                    disabled={!online}
+                    onClick={() => deleteConv.mutate(c.id)}
+                    aria-label="Delete conversation"
+                  >
+                    <Trash2 className="h-4 w-4 text-[var(--danger)]" strokeWidth={2} />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Status / Models error notice */}
       {(statusQ.isError || modelsQ.isError) && online && (
@@ -627,11 +711,11 @@ export function MaxAIPage() {
         />
       )}
 
-      {/* Compact single-row Gemini status bar (honest state + collapsible details) */}
+      {/* Honest Gemini Configuration Status Bar */}
       {!statusQ.isLoading && aiStatus && !aiStatus.configured && (
-        <SurfaceCard className="px-3.5 py-2.5 border-[var(--warning)]/35 bg-[var(--warning-soft)]/35">
+        <SurfaceCard className="px-3.5 py-2.5 border-[var(--warning)]/35 bg-[var(--warning-soft)]/55">
           <details className="group">
-            <summary className="flex items-center justify-between gap-2 text-[12px] font-semibold text-[var(--ink)] cursor-pointer list-none select-none">
+            <summary className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[var(--ink)] cursor-pointer list-none select-none">
               <span className="flex items-center gap-2 min-w-0">
                 <span className="h-2 w-2 rounded-full bg-[var(--warning)] shrink-0" />
                 <span className="truncate">Gemini API key required</span>
@@ -652,7 +736,7 @@ export function MaxAIPage() {
                       modelsQ.refetch();
                     }
                   }}
-                  className="text-[11.5px] font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
+                  className="text-[12px] font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1"
                 >
                   <RefreshCw className={cn("h-3.5 w-3.5", (statusQ.isFetching || modelsQ.isFetching) && "animate-spin")} strokeWidth={2} />
                   Check
@@ -660,10 +744,10 @@ export function MaxAIPage() {
                 <ChevronDown className="h-4 w-4 text-[var(--ink-muted)] transition-transform group-open:rotate-180" strokeWidth={2} />
               </span>
             </summary>
-            <div className="mt-2 pt-2 border-t border-[var(--line)] space-y-1.5 text-[11.5px] text-[var(--ink-muted)] leading-relaxed text-left">
+            <div className="mt-2 pt-2 border-t border-[var(--line)] space-y-1.5 text-[12px] text-[var(--ink-muted)] leading-relaxed text-left">
               <p>
                 Set{" "}
-                <code className="inline-block whitespace-nowrap px-1 py-0.5 rounded bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink)]">
+                <code className="inline-block whitespace-nowrap px-1.5 py-0.5 rounded bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink)] font-mono">
                   GEMINI_API_KEY
                 </code>{" "}
                 on the backend and restart.
@@ -674,9 +758,9 @@ export function MaxAIPage() {
       )}
 
       {/* Keyboard-Safe Conversation Container */}
-      <div className="flex flex-col flex-1 min-h-[calc(100dvh-230px)] sm:min-h-[calc(100dvh-190px)] lg:min-h-[calc(100dvh-135px)]">
-        {/* Scrollable Chat History / Left-Aligned Welcome State */}
-        <div className="flex-1 overflow-y-auto overscroll-contain pb-4 flex flex-col min-h-0">
+      <div className="flex flex-col flex-1 min-h-[calc(100dvh-250px)] sm:min-h-[calc(100dvh-220px)] lg:min-h-[calc(100dvh-145px)]">
+        {/* Scrollable Chat History / Reference Welcome State */}
+        <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-4 flex flex-col min-h-0">
           {selectedId && detailQ.isLoading ? (
             <ChatMessagesSkeleton />
           ) : selectedId && detailQ.error && !detailQ.data ? (
@@ -695,22 +779,40 @@ export function MaxAIPage() {
               />
             </div>
           ) : messages.length === 0 && !sendMsg.isPending ? (
-            <div className="flex-1 flex flex-col items-start justify-center text-left px-1 py-8 gap-4">
-              <MaxRobotMascot className="w-16 h-16 sm:w-20 sm:h-20" />
-              <div className="space-y-1.5 max-w-md">
-                <h3 className="text-[26px] sm:text-[32px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
+            <div className="flex-1 flex flex-col items-start justify-center text-left py-8 gap-4">
+              <MaxRobotMascot className="w-16 h-16" />
+              <div className="space-y-1 max-w-md">
+                <h2 className="font-display text-[32px] sm:text-[36px] font-bold tracking-[-0.02em] leading-[1.16] text-[var(--ink)]">
                   Hello, {firstName}
-                </h3>
-                <p className="text-[15.5px] font-normal text-[var(--ink-muted)] leading-snug">
+                </h2>
+                <p className="text-[16px] font-normal text-[var(--ink-muted)] leading-snug">
                   How can I help today?
                 </p>
               </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={!online}
+                  onClick={() => handleSend("Plan my afternoon around deep work and today's priorities.", { effort: "" })}
+                  className="pressable px-3.5 py-1.5 rounded-full glass-pill text-[12.5px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer disabled:opacity-50"
+                >
+                  Plan my afternoon
+                </button>
+                <button
+                  type="button"
+                  disabled={!online}
+                  onClick={() => handleSend("Review my current streak, habits, and suggest one improvement.", { effort: "" })}
+                  className="pressable px-3.5 py-1.5 rounded-full glass-pill text-[12.5px] font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] cursor-pointer disabled:opacity-50"
+                >
+                  Review my streak
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="space-y-4 pt-1 pb-2 text-left">
+            <div className="space-y-3.5 pt-1 pb-2 text-left">
               {messages.length > 0 && (
                 <div className="flex items-center justify-start pb-1">
-                  <span className="text-[12px] font-medium text-[var(--ink-subtle)] break-words px-3 py-1 rounded-full bg-[var(--card-solid)] border border-[var(--line)]">
+                  <span className="text-[12px] font-semibold text-[var(--ink-muted)] break-words px-3 py-1 rounded-full glass-pill">
                     {detailQ.data?.conversation.title || "Conversation"}
                   </span>
                 </div>
@@ -723,35 +825,37 @@ export function MaxAIPage() {
                   <div
                     key={m.id}
                     className={cn(
-                      "flex flex-col gap-2 text-left",
-                      isUser ? "items-end ml-auto max-w-[88%] sm:max-w-[78%]" : "items-start mr-auto max-w-[94%] sm:max-w-[84%]"
+                      "flex flex-col gap-1.5 text-left",
+                      isUser ? "items-end ml-auto max-w-[84%] sm:max-w-[76%]" : "items-start mr-auto max-w-[94%] sm:max-w-[84%]"
                     )}
                   >
-                    {!isUser && (
-                      <div className="flex items-center gap-2">
-                        <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
-                          <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
-                        </span>
-                        <span className="text-[12.5px] font-semibold text-[var(--ink)]">MAX</span>
-                        {modelLabel && (
-                          <span className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{modelLabel}</span>
-                        )}
-                      </div>
-                    )}
-
-                    <div
-                      className={cn(
-                        "rounded-[20px] px-4 py-3 text-[14.5px] font-normal whitespace-pre-wrap break-words text-left",
-                        isUser
-                          ? "bg-[var(--accent)] text-white rounded-br-md leading-[1.55]"
-                          : "surface-card text-[var(--ink)] rounded-tl-md leading-[1.6]"
+                    <div className={cn("flex items-start gap-2.5", isUser && "flex-row-reverse")}>
+                      {!isUser && (
+                        <div className="w-8 h-8 rounded-[12px] glass-pill flex items-center justify-center shrink-0 mt-0.5">
+                          <Sparkles className="h-[17px] w-[17px] text-[var(--brand-pink)]" strokeWidth={2.2} />
+                        </div>
                       )}
-                    >
-                      {m.content}
+                      <div className="space-y-1 min-w-0">
+                        {!isUser && modelLabel && (
+                          <div className="text-[11px] font-medium text-[var(--ink-subtle)] px-1 truncate">
+                            MAX · {modelLabel}
+                          </div>
+                        )}
+                        <div
+                          className={cn(
+                            "rounded-[20px] px-4 py-3 text-[14px] font-normal whitespace-pre-wrap break-words text-left leading-[1.55]",
+                            isUser
+                              ? "bg-[var(--primary)] text-[var(--on-primary)] shadow-sm"
+                              : "surface-card text-[var(--ink)]"
+                          )}
+                        >
+                          {m.content}
+                        </div>
+                      </div>
                     </div>
 
                     {m.pending_actions?.length > 0 && (
-                      <div className="w-full space-y-2">
+                      <div className={cn("w-full space-y-2", !isUser && "pl-10")}>
                         {m.pending_actions.map((act) => (
                           <PendingActionCard key={act.id} action={act} onResolved={handleActionResolved} />
                         ))}
@@ -762,18 +866,15 @@ export function MaxAIPage() {
               })}
 
               {sendMsg.isPending && (
-                <div className="flex flex-col gap-2 items-start mr-auto">
-                  <div className="flex items-center gap-2">
-                    <span className="h-6 w-6 rounded-full bg-[var(--accent)] text-white flex items-center justify-center">
-                      <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
-                    </span>
-                    <span className="text-[12.5px] font-semibold text-[var(--ink)]">MAX</span>
+                <div className="flex items-start gap-2.5 mr-auto">
+                  <div className="w-8 h-8 rounded-[12px] glass-pill flex items-center justify-center shrink-0 mt-0.5">
+                    <Sparkles className="h-[17px] w-[17px] text-[var(--brand-pink)] animate-pulse" strokeWidth={2.2} />
                   </div>
-                  <div className="surface-card rounded-[20px] rounded-tl-md px-4 py-3 inline-flex items-center gap-2.5 text-[13px] font-medium text-[var(--ink-muted)]">
+                  <div className="surface-card rounded-[20px] px-4 py-3 inline-flex items-center gap-2.5 text-[13.5px] font-medium text-[var(--ink-muted)]">
                     <span className="inline-flex items-center gap-1" aria-hidden="true">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:-0.3s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:-0.15s]" />
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] animate-bounce" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-pink)] animate-bounce [animation-delay:-0.3s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-muted-blue)] animate-bounce [animation-delay:-0.15s]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-navy)] dark:bg-[var(--primary)] animate-bounce" />
                     </span>
                     <span>Thinking…</span>
                   </div>
@@ -794,24 +895,24 @@ export function MaxAIPage() {
           />
         )}
 
-        {/* Solid Hairline PromptBar Composer */}
-        <div className="pt-2 pb-1 w-full sticky bottom-0 bg-[var(--bg-canvas)] space-y-1.5">
+        {/* Frosted Glass Prompt Composer */}
+        <div className="pt-2 pb-1 w-full sticky bottom-0 space-y-1.5">
           {!online && (
             <DisabledHint>Offline — reconnect to send messages to MAX.</DisabledHint>
           )}
           <GradientGlowCard
             theme={isDark ? "dark" : "light"}
             active={sendMsg.isPending || listening}
-            borderRadius={20}
-            className={cn("w-full", !online && "opacity-75")}
+            borderRadius={28}
+            className={cn("w-full shadow-lg", !online && "opacity-75")}
           >
             <PromptBar
               placeholder={
                 !online
                   ? "Offline — reconnect to chat…"
                   : aiStatus?.configured
-                  ? "Ask MAX anything…"
-                  : "Ask anything… (API key required)"
+                  ? "Ask MAX anything..."
+                  : "Ask anything... (API key required)"
               }
               sources={MAX_SOURCES}
               commands={MAX_COMMANDS}
@@ -837,13 +938,13 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "#102642" : "#ffffff"}
-              color={isDark ? "#f0f5fb" : "#0d223d"}
-              menuBackground={isDark ? "#102642" : "#ffffff"}
-              sparkColor={isDark ? "#3b8bff" : "#0f6fff"}
+              background={isDark ? "rgba(19, 33, 42, 0.85)" : "rgba(255, 255, 255, 0.84)"}
+              color={isDark ? "#d6e4f0" : "#0f1d25"}
+              menuBackground={isDark ? "#13212a" : "#ffffff"}
+              sparkColor="#f087a7"
               sparkBoost={0}
               width="100%"
-              radius={19}
+              radius={27}
               maxRows={5}
               morphDuration={200}
               squash={0.08}
@@ -853,60 +954,6 @@ export function MaxAIPage() {
           </GradientGlowCard>
         </div>
       </div>
-
-      {/* Conversations Drawer */}
-      <ModalSheet open={drawerOpen} onClose={() => setDrawerOpen(false)} title="Conversations">
-        <div className="space-y-2.5 text-left">
-          <Button className="w-full" onClick={startNewDraft}>
-            <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> New Chat
-          </Button>
-          {convsQ.error && (
-            <InlineError
-              offline={!online}
-              message="Couldn't load conversations."
-              onRetry={() => convsQ.refetch()}
-              retrying={convsQ.isFetching}
-            />
-          )}
-          {conversations.length === 0 && !convsQ.isLoading ? (
-            <p className="text-[13px] text-[var(--ink-muted)] text-left py-4">No conversations yet.</p>
-          ) : (
-            conversations.map((c) => (
-              <div
-                key={c.id}
-                className={cn(
-                  "flex items-center justify-between gap-2 rounded-xl border p-3",
-                  selectedId === c.id ? "border-[var(--accent)]/40 bg-[var(--accent-soft)]" : "border-[var(--line)] bg-[var(--card-inset)]"
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraftMode(false);
-                    setActiveId(c.id);
-                    setDrawerOpen(false);
-                    setChatError("");
-                    setAttachedFiles([]);
-                  }}
-                  className="pressable text-left text-[13.5px] font-medium break-words flex-1 cursor-pointer text-[var(--ink)]"
-                >
-                  {c.title}
-                </button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  loading={deleteConv.isPending && deleteConv.variables === c.id}
-                  disabled={!online}
-                  onClick={() => deleteConv.mutate(c.id)}
-                  aria-label="Delete conversation"
-                >
-                  <Trash2 className="h-[18px] w-[18px] text-[var(--danger)]" strokeWidth={2} />
-                </Button>
-              </div>
-            ))
-          )}
-        </div>
-      </ModalSheet>
     </div>
   );
 }

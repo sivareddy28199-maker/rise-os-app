@@ -1,12 +1,12 @@
 .slide-commit {
-  --sc-track: #e8effc;
-  --sc-ink: #2575fc;
-  --sc-ok: #0ea371;
-  --sc-no: #e03c48;
+  --sc-track: rgba(27, 67, 93, 0.12);
+  --sc-ink: #1b435d;
+  --sc-ok: #006c49;
+  --sc-no: #ba1a1a;
   --sc-on-ink: #ffffff;
   --sc-on-ok: #ffffff;
   --sc-on-no: #ffffff;
-  --sc-label: color-mix(in srgb, var(--sc-ink) 80%, var(--ink, #0d223d));
+  --sc-label: color-mix(in srgb, var(--sc-ink) 80%, var(--ink, #0f1d25));
   --sc-radius: 32px;
   --sc-grip-r: 28px;
   --sc-pad: 4px;

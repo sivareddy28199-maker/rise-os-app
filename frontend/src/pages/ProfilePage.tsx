@@ -111,7 +111,7 @@ function SettingRow({
   const inner = (
     <>
       <span className="flex items-center gap-3 min-w-0">
-        <span className="h-9 w-9 rounded-lg bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+        <span className="h-9 w-9 rounded-[12px] bg-[var(--secondary-container)]/70 border border-[var(--card-border)] text-[var(--on-secondary-container)] flex items-center justify-center shrink-0">
           <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
         </span>
         <span className="text-[14.5px] font-medium text-[var(--ink)] truncate">
@@ -120,7 +120,7 @@ function SettingRow({
       </span>
       <span className="flex items-center gap-1.5 shrink-0">
         {value && (
-          <span className="text-[12.5px] font-normal text-[var(--ink-subtle)] truncate max-w-[110px]">
+          <span className="text-[12.5px] font-medium text-[var(--ink-subtle)] truncate max-w-[110px]">
             {value}
           </span>
         )}
@@ -139,7 +139,7 @@ function SettingRow({
       <button
         type="button"
         onClick={onClick}
-        className="pressable w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] transition-colors cursor-pointer"
+        className="pressable w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] transition-colors cursor-pointer"
       >
         {inner}
       </button>
@@ -147,7 +147,7 @@ function SettingRow({
   }
 
   return (
-    <div className="w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-3 text-left">
+    <div className="w-full min-h-[54px] px-4 py-2.5 flex items-center justify-between gap-3 text-left">
       {inner}
     </div>
   );
@@ -155,7 +155,7 @@ function SettingRow({
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-[13px] font-medium text-[var(--ink-muted)] px-1">
+    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-muted)] px-1">
       {children}
     </h2>
   );
@@ -369,17 +369,17 @@ export function ProfilePage() {
           type="button"
           onClick={handleBack}
           aria-label="Go back"
-          className="pressable h-10 w-10 rounded-full bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)] flex items-center justify-center hover:bg-[var(--card-hover)] cursor-pointer shrink-0"
+          className="pressable h-10 w-10 rounded-full glass-pill text-[var(--ink)] flex items-center justify-center hover:bg-[var(--card-hover)] cursor-pointer shrink-0"
         >
           <ArrowLeft className="h-[19px] w-[19px]" strokeWidth={2} />
         </button>
-        <h1 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+        <h1 className="font-display text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
           Settings
         </h1>
       </header>
 
-      {/* Profile Identity Header (open canvas with hairline divider) */}
-      <section className="pb-5 border-b border-[var(--line)] flex items-center gap-3.5 text-left">
+      {/* Profile Identity Card (frosted glass) */}
+      <section className="surface-card rounded-[24px] p-4 flex items-center gap-3.5 text-left">
         <button
           type="button"
           onClick={() => setAvatarOpen(true)}
@@ -393,16 +393,16 @@ export function ProfilePage() {
             avatarData={user?.avatar_data}
             size="lg"
           />
-          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center group-hover:text-[var(--accent-text)]">
+          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--primary)] text-[var(--on-primary)] border border-[var(--card-border)] flex items-center justify-center shadow-sm">
             <Camera className="h-3.5 w-3.5" strokeWidth={2} />
           </span>
         </button>
 
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="font-display text-[18px] font-semibold tracking-[-0.02em] leading-snug text-[var(--ink)] break-words">
+          <div className="font-display text-[18px] font-bold tracking-[-0.02em] leading-snug text-[var(--ink)] break-words">
             {user?.name || "Account"}
           </div>
-          <div className="text-[13.5px] font-normal text-[var(--ink-muted)] break-all">
+          <div className="text-[13px] font-normal text-[var(--ink-muted)] break-all">
             {user?.email}
           </div>
         </div>
@@ -420,7 +420,7 @@ export function ProfilePage() {
       {/* Account */}
       <section className="space-y-2 text-left">
         <SectionHeading>Account</SectionHeading>
-        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="surface-card rounded-[20px] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={UserCog}
             label="Account Settings"
@@ -437,7 +437,7 @@ export function ProfilePage() {
       {/* Preferences */}
       <section className="space-y-2 text-left">
         <SectionHeading>Preferences</SectionHeading>
-        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="surface-card rounded-[20px] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={Bell}
             label="Notifications"
@@ -457,13 +457,13 @@ export function ProfilePage() {
                 className={cn(
                   "pressable relative inline-flex h-[28px] w-[48px] items-center rounded-full border transition-colors duration-200 cursor-pointer disabled:opacity-70 shrink-0",
                   isDark
-                    ? "bg-[var(--accent)] border-[var(--accent)]"
-                    : "bg-[var(--card-inset)] border-[var(--line-strong)]"
+                    ? "bg-[var(--primary)] border-[var(--primary)]"
+                    : "bg-[var(--surface-highest)] border-[var(--line-strong)]"
                 )}
               >
                 <span
                   className={cn(
-                    "inline-block h-[22px] w-[22px] rounded-full bg-white transition-transform duration-200",
+                    "inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform duration-200",
                     isDark ? "translate-x-[22px]" : "translate-x-[2px]"
                   )}
                 />
@@ -482,7 +482,7 @@ export function ProfilePage() {
       {/* Support */}
       <section className="space-y-2 text-left">
         <SectionHeading>Support</SectionHeading>
-        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="surface-card rounded-[20px] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={HelpCircle}
             label="Help & Support"
@@ -499,16 +499,16 @@ export function ProfilePage() {
 
       {/* Logout */}
       <section className="pt-1">
-        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden">
+        <div className="surface-card rounded-[20px] overflow-hidden">
           <button
             type="button"
             onClick={logout}
-            className="pressable w-full min-h-[52px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
+            className="pressable w-full min-h-[54px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
           >
-            <span className="h-9 w-9 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
+            <span className="h-9 w-9 rounded-[12px] bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
               <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
             </span>
-            <span className="text-[14.5px] font-medium text-[var(--danger)]">
+            <span className="text-[14.5px] font-semibold text-[var(--danger)]">
               Logout
             </span>
           </button>

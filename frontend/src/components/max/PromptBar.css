@@ -566,8 +566,8 @@
 }
 
 .prompt-bar__send[data-armed] {
-  background: var(--accent, #0f6fff);
-  color: #ffffff;
+  background: var(--primary, #002d44);
+  color: var(--on-primary, #ffffff);
 }
 
 .prompt-bar__send[data-pressed] {

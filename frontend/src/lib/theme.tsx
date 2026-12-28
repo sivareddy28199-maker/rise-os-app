@@ -47,11 +47,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const isDark = resolvedTheme === "dark";
     root.classList.toggle("dark", isDark);
     root.style.colorScheme = isDark ? "dark" : "light";
-    root.style.backgroundColor = isDark ? "#08172b" : "#f2f6fa";
+    root.style.backgroundColor = isDark ? "#07151d" : "#e9f5ff";
     root.setAttribute("data-glass", glassMode);
 
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", isDark ? "#08172b" : "#f2f6fa");
+    if (meta) meta.setAttribute("content", isDark ? "#07151d" : "#e9f5ff");
 
     localStorage.setItem("rise_glass", glassMode);
   }, [resolvedTheme, glassMode]);

@@ -33,16 +33,18 @@ import { ErrorState, InlineError, ProgressSkeleton, SyncingPill } from "@/compon
 import { api, ApiError } from "@/lib/api";
 import { formatShortDate, quizModeLabel } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import type { AnalyticsPayload } from "@/types/api";
 
 const tooltipStyle = {
-  backgroundColor: "var(--card-solid)",
-  border: "1px solid var(--line-strong)",
-  borderRadius: "14px",
+  backgroundColor: "var(--glass-strong-bg)",
+  backdropFilter: "blur(16px)",
+  border: "1px solid var(--card-border)",
+  borderRadius: "16px",
   fontSize: "12px",
   color: "var(--ink)",
-  boxShadow: "var(--card-shadow)",
+  boxShadow: "var(--glass-shadow)",
 };
 
 type ProgressSection = "overview" | "study" | "habits" | "tasks";
@@ -50,8 +52,14 @@ type ProgressSection = "overview" | "study" | "habits" | "tasks";
 export function ProgressPage() {
   const navigate = useNavigate();
   const online = useOnlineStatus();
+  const { resolvedTheme } = useTheme();
+  const isDark = resolvedTheme === "dark";
   const [range, setRange] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [section, setSection] = useState<ProgressSection>("overview");
+
+  const accentPrimary = isDark ? "#a5cbea" : "#1b435d";
+  const accentSecondary = isDark ? "#9eccee" : "#497796";
+  const accentPink = "#f087a7";
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["analytics", range],
@@ -133,7 +141,7 @@ export function ProgressPage() {
         <span className="tabular-nums">
           {formatShortDate(data.start_date)} – {formatShortDate(data.end_date)}
         </span>
-        <span className="font-medium text-[var(--ink-muted)] tabular-nums">
+        <span className="font-mono font-semibold text-[var(--ink-muted)] tabular-nums">
           {windowLabel} {kpis.avg_score}%
         </span>
       </div>
@@ -148,10 +156,10 @@ export function ProgressPage() {
             type="button"
             onClick={() => setRange(val)}
             className={cn(
-              "pressable min-w-[48px] h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer",
+              "pressable min-w-[48px] h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer transition",
               range === val
-                ? "bg-[var(--accent)] text-white"
-                : "surface-inset text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                ? "bg-[var(--primary)] text-[var(--on-primary)]"
+                : "glass-pill text-[var(--ink-muted)] hover:text-[var(--ink)]"
             )}
           >
             {label}
@@ -173,17 +181,19 @@ export function ProgressPage() {
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 text-left">
+      <div className="flex items-end justify-between gap-3">
+        <div className="min-w-0 text-left space-y-0.5">
           <div className="flex items-center gap-2">
-            <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+            <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
               Progress
-            </h2>
+            </h1>
             {isFetching && !isLoading && online && <SyncingPill />}
           </div>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">Reports &amp; trends</p>
+          <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
+            Analytics, trends &amp; insights
+          </p>
         </div>
-        <div className="h-10 w-10 rounded-full surface-card flex items-center justify-center text-[var(--ink-muted)] shrink-0">
+        <div className="h-10 w-10 rounded-full glass-pill flex items-center justify-center text-[var(--ink-muted)] shrink-0">
           <Calendar className="h-[18px] w-[18px]" strokeWidth={2} />
         </div>
       </div>
@@ -207,7 +217,7 @@ export function ProgressPage() {
             data={scoreSeries}
             label="Productivity"
             unit="/ 100"
-            color="#0f6fff"
+            color={accentPrimary}
             maxScale={100}
             height={128}
             footer={rangeToggle}
@@ -226,7 +236,7 @@ export function ProgressPage() {
           label="Study Hours"
           unit="hrs"
           formatValue={(v) => v.toFixed(2)}
-          color="#0f6fff"
+          color={accentPrimary}
           height={128}
           footer={rangeToggle}
         />
@@ -237,7 +247,7 @@ export function ProgressPage() {
           data={habitSeries}
           label="Habits"
           unit="done"
-          color="#5a87b3"
+          color={accentPink}
           height={120}
           footer={rangeToggle}
         />
@@ -248,20 +258,20 @@ export function ProgressPage() {
           data={taskSeries}
           label="Tasks"
           unit="done"
-          color="#0f6fff"
+          color={accentSecondary}
           height={120}
           footer={rangeToggle}
         />
       )}
 
       {/* 3 Compact Highlight KPI Tiles */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
         <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Clock className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <Clock className="h-4 w-4 text-[var(--secondary)] shrink-0" strokeWidth={2} />
             <span className="truncate">Study</span>
           </div>
-          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.study_hours}h
           </div>
           <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">Focus</div>
@@ -269,10 +279,10 @@ export function ProgressPage() {
 
         <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <CheckCircle2 className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <CheckCircle2 className="h-4 w-4 text-[var(--success)] shrink-0" strokeWidth={2} />
             <span className="truncate">Tasks</span>
           </div>
-          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.tasks_completed}
             <span className="text-xs font-medium text-[var(--ink-subtle)]">/{kpis.tasks_total}</span>
           </div>
@@ -283,10 +293,10 @@ export function ProgressPage() {
 
         <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Flame className="h-4 w-4 text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+            <Flame className="h-4 w-4 text-[var(--brand-pink)] fill-[var(--brand-pink)] shrink-0" strokeWidth={2} />
             <span className="truncate">Streak</span>
           </div>
-          <div className="text-[19px] sm:text-[22px] font-bold tabular-nums text-[var(--ink)] leading-tight">
+          <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
             {kpis.current_streak}d
           </div>
           <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
@@ -300,11 +310,11 @@ export function ProgressPage() {
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="lg:col-span-5 space-y-3.5 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Subject Performance</h3>
+              <h3 className="font-display text-[16px] font-bold text-[var(--ink)] truncate">Subject Performance</h3>
               <button
                 type="button"
                 onClick={() => navigate("/learn")}
-                className="pressable text-xs font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+                className="pressable text-xs font-semibold text-[var(--accent-text)] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
               >
                 Details <ChevronRight className="h-4 w-4" strokeWidth={2} />
               </button>
@@ -316,13 +326,13 @@ export function ProgressPage() {
                     <span className="sm:hidden">{s.short_name || s.name}</span>
                     <span className="hidden sm:inline">{s.name}</span>
                   </span>
-                  <div className="col-span-6 h-2 rounded-full bg-[var(--card-inset)] overflow-hidden">
+                  <div className="col-span-6 h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[var(--accent)] transition-all"
+                      className="h-full rounded-full bg-[var(--primary)] transition-all"
                       style={{ width: `${s.accuracy}%` }}
                     />
                   </div>
-                  <span className="col-span-2 text-right font-semibold tabular-nums text-[var(--ink)]">
+                  <span className="col-span-2 text-right font-mono font-semibold tabular-nums text-[var(--ink)]">
                     {s.attempts > 0 ? `${s.accuracy}%` : "—"}
                   </span>
                 </div>
@@ -330,7 +340,7 @@ export function ProgressPage() {
             </div>
             <div className="pt-2 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--ink-muted)]">
               <span>Quiz Accuracy ({kpis.quiz_attempts_count} Q)</span>
-              <span className="font-semibold text-[var(--ink)] tabular-nums">{kpis.quiz_accuracy}%</span>
+              <span className="font-mono font-semibold text-[var(--ink)] tabular-nums">{kpis.quiz_accuracy}%</span>
             </div>
           </SurfaceCard>
         )}
@@ -338,8 +348,8 @@ export function ProgressPage() {
         {(section === "overview" || section === "study") && (
           <SurfaceCard className="lg:col-span-7 space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Daily Study Hours</h3>
-              <span className="text-[11px] text-[var(--ink-subtle)] shrink-0">Last 10 days</span>
+              <h3 className="font-display text-[16px] font-bold text-[var(--ink)] truncate">Daily Study Hours</h3>
+              <span className="text-[11px] font-medium text-[var(--ink-subtle)] shrink-0">Last 10 days</span>
             </div>
             {!hasStudy ? (
               <p className="text-xs text-[var(--ink-muted)] py-8 text-left">
@@ -350,9 +360,9 @@ export function ProgressPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={studyChartData} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="var(--line)" vertical={false} />
-                    <XAxis dataKey="dayLabel" tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="dayLabel" tick={{ fontSize: 11, fill: "var(--ink-muted)" }} axisLine={false} tickLine={false} />
                     <YAxis
-                      tick={{ fontSize: 10.5, fill: "var(--ink-muted)" }}
+                      tick={{ fontSize: 11, fill: "var(--ink-muted)" }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(v) => `${v}h`}
@@ -362,7 +372,7 @@ export function ProgressPage() {
                       labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
-                    <Bar dataKey="study_hours" name="Hours" fill="#0f6fff" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="study_hours" name="Hours" fill={accentPrimary} radius={[8, 8, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -374,11 +384,11 @@ export function ProgressPage() {
       {/* Goals & Mocks */}
       {(section === "overview" || section === "tasks" || section === "study") && (
         <SurfaceCard className="space-y-3 p-4">
-          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)] truncate">
-            <Target className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+          <h3 className="font-display text-[16px] font-bold flex items-center gap-1.5 text-[var(--ink)] truncate">
+            <Target className="h-[18px] w-[18px] text-[var(--secondary)] shrink-0" strokeWidth={2} />
             <span className="truncate">Goals &amp; Mocks</span>
           </h3>
-          <div className="rounded-xl surface-inset p-3.5 min-h-[60px] flex items-center justify-between gap-3">
+          <div className="rounded-[16px] surface-inset p-3.5 min-h-[60px] flex items-center justify-between gap-3">
             <div className="text-xs font-semibold text-[var(--ink)]">Goal Completion</div>
             <Badge tone="accent">{kpis.goals_avg_progress}% avg</Badge>
           </div>
@@ -387,13 +397,13 @@ export function ProgressPage() {
               {data.mock_history.slice(-5).reverse().map((m) => (
                 <div key={m.id} className="py-2.5 flex items-center justify-between gap-3 text-xs text-left">
                   <div className="flex items-start gap-2 min-w-0">
-                    <Award className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5" strokeWidth={2} />
+                    <Award className="h-4 w-4 text-[var(--brand-pink)] shrink-0 mt-0.5" strokeWidth={2} />
                     <div className="min-w-0">
                       <div className="font-semibold text-[var(--ink)] break-words">{quizModeLabel(m.mode)}</div>
                       <div className="text-[11px] text-[var(--ink-subtle)]">{formatShortDate(m.date)}</div>
                     </div>
                   </div>
-                  <span className="font-semibold tabular-nums shrink-0 text-[var(--accent-text)]">
+                  <span className="font-mono font-semibold tabular-nums shrink-0 text-[var(--accent-text)]">
                     {m.score}/{m.max_score} ({m.percentage}%)
                   </span>
                 </div>
@@ -408,8 +418,8 @@ export function ProgressPage() {
       {/* Insights */}
       {section === "overview" && data.insights.length > 0 && (
         <SurfaceCard className="space-y-3 p-4">
-          <h3 className="text-[15px] font-semibold flex items-center gap-1.5 text-[var(--ink)] truncate">
-            <AlertTriangle className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
+          <h3 className="font-display text-[16px] font-bold flex items-center gap-1.5 text-[var(--ink)] truncate">
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--brand-pink)] shrink-0" strokeWidth={2} />
             <span className="truncate">Insights</span>
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

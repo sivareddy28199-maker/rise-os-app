@@ -2,150 +2,208 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --text-xs: 0.875rem;
-  --text-xs--line-height: 1.45;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.5;
-  --text-base: 1.125rem;
+  --font-display: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Exact brand tokens from Rise OS design reference */
+  --color-brand-navy: #1b435d;
+  --color-brand-muted-blue: #497796;
+  --color-brand-light-blue: #94b4c9;
+  --color-brand-pink: #f087a7;
+  --color-brand-pink-soft: #ffecef;
+  --color-brand-pink-deep: #7b2947;
+
+  /* Exact typography scale */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.4;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.35;
   --text-xl: 1.375rem;
-  --text-xl--line-height: 1.32;
-  --text-2xl: 1.625rem;
+  --text-xl--line-height: 1.28;
+  --text-2xl: 1.75rem;
   --text-2xl--line-height: 1.2;
   --text-3xl: 2rem;
-  --text-3xl--line-height: 1.14;
+  --text-3xl--line-height: 1.18;
 }
 
 :root {
   color-scheme: light;
-  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --leading-body: 1.52;
-  --leading-tight: 1.15;
-  --tracking-heading: -0.03em;
-  --tracking-subheading: -0.02em;
-  --tracking-body: -0.004em;
+  --font-display: "Red Hat Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Varied shape hierarchy: 24px hero/sheets, 16px cards, 8px inputs/icon boxes */
-  --hero-radius: 24px;
-  --card-radius: 16px;
-  --page-gap: 1.25rem;
-  --card-pad: 1rem;
-  --grid-gap: 0.75rem;
+  /* Brand constants */
+  --brand-navy: #1b435d;
+  --brand-muted-blue: #497796;
+  --brand-light-blue: #94b4c9;
+  --brand-pink: #f087a7;
+  --brand-pink-soft: #ffecef;
+  --brand-pink-deep: #7b2947;
 
-  /* 60-30-10 Colour System — Light Mode (Default)
-     Flat paper planes separated by tonal depth and 1px hairline rules */
-  --navy-primary: #0d223d;
-  --soft-blue: #e1ecf7;
-  --electric-blue: #0f6fff;
-  --logo-pink: #ee8aae;
+  /* Radii hierarchy matching reference */
+  --hero-radius: 28px;
+  --card-radius: 20px;
+  --tile-radius: 16px;
+  --input-radius: 14px;
 
-  --bg-canvas: #f2f6fa;
-  --bg-ambient: none;
-  --card: #ffffff;
+  /* Exact Light Mode tokens (default) */
+  --bg-canvas: #e9f5ff;
+  --bg-surface: #f5faff;
+  --card: rgba(255, 255, 255, 0.68);
   --card-solid: #ffffff;
-  --card-inset: #e6eff8;
-  --card-hover: #dde8f5;
-  --ink: #0d223d;
-  --ink-muted: #3b5876;
-  --ink-subtle: #5d7894;
-  --line: rgba(13, 34, 61, 0.11);
-  --line-strong: rgba(13, 34, 61, 0.20);
-  --accent: #0f6fff;
-  --accent-hover: #0a5ad6;
-  --accent-text: #0b5bd3;
-  --accent-secondary: #5a87b3;
-  --accent-soft: rgba(15, 111, 255, 0.10);
-  --accent-purple: #0f6fff;
-  --accent-purple-soft: rgba(225, 236, 247, 0.75);
-  --highlight: #0f6fff;
-  --highlight-soft: rgba(15, 111, 255, 0.10);
-  --highlight-text: #0b5bd3;
-  --hero-gradient: #0d223d;
-  --card-tint-gradient: #e1ecf7;
-  --success: #0f766e;
-  --success-soft: rgba(15, 118, 110, 0.10);
-  --warning: #b45309;
-  --warning-soft: rgba(180, 83, 9, 0.10);
-  --danger: #dc2626;
-  --danger-soft: rgba(220, 38, 38, 0.10);
+  --card-low: rgba(255, 255, 255, 0.50);
+  --card-inset: rgba(219, 234, 246, 0.68);
+  --card-hover: rgba(255, 255, 255, 0.88);
+  --card-border: rgba(255, 255, 255, 0.90);
 
-  /* Floating chrome tokens (reserved strictly for rail, dock, sheets, FAB) */
-  --glass-bg: rgba(242, 246, 250, 0.92);
-  --glass-dock-bg: rgba(255, 255, 255, 0.94);
-  --glass-strong-bg: #ffffff;
-  --glass-border: rgba(13, 34, 61, 0.12);
-  --glass-outer-ring: rgba(13, 34, 61, 0.04);
-  --glass-highlight: none;
-  --glass-shadow: 0 8px 24px rgba(13, 34, 61, 0.08);
-  --card-shadow: none;
-  --fab-shadow: 0 8px 20px rgba(15, 111, 255, 0.28);
-  --glass-blur: 14px;
+  --ink: #0f1d25;
+  --ink-muted: #42474d;
+  --ink-subtle: #646b72;
+  --line: rgba(15, 29, 37, 0.09);
+  --line-strong: rgba(114, 120, 126, 0.30);
+
+  --primary: #002d44;
+  --on-primary: #ffffff;
+  --primary-container: #1b435d;
+  --on-primary-container: #ffffff;
+  --secondary: #346381;
+  --secondary-container: #acdafd;
+  --on-secondary-container: #001e2e;
+  --tertiary: #7b2947;
+  --tertiary-container: #ffd9e1;
+  --on-tertiary-container: #3f001c;
+
+  /* Semantic aliases used across Rise OS components */
+  --accent: #002d44;
+  --accent-hover: #1b435d;
+  --accent-text: #1b435d;
+  --accent-secondary: #346381;
+  --accent-soft: rgba(0, 45, 68, 0.10);
+  --accent-purple: #7b2947;
+  --accent-purple-soft: rgba(255, 217, 225, 0.88);
+  --highlight: #f087a7;
+  --highlight-soft: rgba(255, 217, 225, 0.85);
+  --highlight-text: #7b2947;
+
+  --hero-bg: rgba(27, 67, 93, 0.94);
+  --card-tint-bg: rgba(225, 240, 252, 0.72);
+
+  --success: #006c49;
+  --success-soft: rgba(140, 247, 195, 0.82);
+  --on-success-soft: #002113;
+  --warning: #8b5000;
+  --warning-soft: rgba(255, 220, 190, 0.88);
+  --on-warning-soft: #2c1600;
+  --danger: #ba1a1a;
+  --danger-soft: rgba(255, 218, 214, 0.88);
+  --on-danger-soft: #93000a;
+
+  /* Frosted Glass Chrome Tokens */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-header-bg: rgba(255, 255, 255, 0.60);
+  --glass-dock-bg: rgba(255, 255, 255, 0.82);
+  --glass-strong-bg: rgba(245, 250, 255, 0.96);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-shadow: 0 8px 28px rgba(0, 45, 68, 0.08), 0 1px 2px rgba(0, 45, 68, 0.04);
+  --card-shadow: 0 2px 12px rgba(0, 45, 68, 0.05), 0 1px 2px rgba(0, 45, 68, 0.03);
+  --dock-shadow: 0 14px 36px rgba(0, 45, 68, 0.16), 0 2px 8px rgba(0, 45, 68, 0.06);
+  --fab-shadow: 0 10px 26px rgba(0, 45, 68, 0.28);
+  --glass-blur: 20px;
+
+  --surface-highest: rgba(214, 228, 240, 0.85);
+  --scrollbar-thumb: rgba(27, 67, 93, 0.24);
+  --scrollbar-track: transparent;
+  accent-color: #1b435d;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .dark {
   color-scheme: dark;
-  /* 60-30-10 Colour System — Dark Mode
-     Flat Midnight Navy desk & tonal Desk Navy sheets */
-  --navy-primary: #08172b;
-  --soft-blue: #9bb9d8;
-  --electric-blue: #3b8bff;
-  --logo-pink: #ee8aae;
 
-  --bg-canvas: #08172b;
-  --bg-ambient: none;
-  --card: #102642;
-  --card-solid: #102642;
-  --card-inset: #163356;
-  --card-hover: #1c3d66;
-  --ink: #f0f5fb;
-  --ink-muted: #9bb9d8;
-  --ink-subtle: #6f91b5;
-  --line: rgba(155, 185, 216, 0.14);
-  --line-strong: rgba(155, 185, 216, 0.24);
-  --accent: #3b8bff;
-  --accent-hover: #5299ff;
-  --accent-text: #7cb3ff;
-  --accent-secondary: #9bb9d8;
-  --accent-soft: rgba(59, 139, 255, 0.16);
-  --accent-purple: #9bb9d8;
-  --accent-purple-soft: rgba(155, 185, 216, 0.14);
-  --highlight: #3b8bff;
-  --highlight-soft: rgba(59, 139, 255, 0.16);
-  --highlight-text: #7cb3ff;
-  --hero-gradient: #122d4f;
-  --card-tint-gradient: #143054;
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.14);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.15);
+  /* Exact Dark Mode tokens from Rise OS design reference */
+  --bg-canvas: #07151d;
+  --bg-surface: #07151d;
+  --card: rgba(19, 33, 42, 0.66);
+  --card-solid: #13212a;
+  --card-low: rgba(15, 29, 37, 0.45);
+  --card-inset: rgba(30, 44, 52, 0.72);
+  --card-hover: rgba(30, 44, 52, 0.88);
+  --card-border: rgba(66, 71, 77, 0.45);
 
-  --glass-bg: rgba(16, 38, 66, 0.92);
-  --glass-dock-bg: rgba(16, 38, 66, 0.95);
-  --glass-strong-bg: #102642;
-  --glass-border: rgba(155, 185, 216, 0.16);
-  --glass-outer-ring: rgba(0, 0, 0, 0.30);
-  --glass-highlight: none;
-  --glass-shadow: 0 10px 28px rgba(3, 10, 20, 0.44);
-  --card-shadow: none;
-  --fab-shadow: 0 8px 24px rgba(59, 139, 255, 0.34);
+  --ink: #d6e4f0;
+  --ink-muted: #c2c7cd;
+  --ink-subtle: #8c9197;
+  --line: rgba(194, 199, 205, 0.12);
+  --line-strong: rgba(140, 145, 151, 0.34);
+
+  --primary: #a5cbea;
+  --on-primary: #05344d;
+  --primary-container: #1b435d;
+  --on-primary-container: #e6f2ff;
+  --secondary: #9eccee;
+  --secondary-container: #174b68;
+  --on-secondary-container: #c8e6ff;
+  --tertiary: #ffb1c6;
+  --tertiary-container: #722140;
+  --on-tertiary-container: #ffd9e1;
+
+  --accent: #a5cbea;
+  --accent-hover: #b8d7f0;
+  --accent-text: #a5cbea;
+  --accent-secondary: #9eccee;
+  --accent-soft: rgba(165, 203, 234, 0.16);
+  --accent-purple: #ffb1c6;
+  --accent-purple-soft: rgba(114, 33, 64, 0.85);
+  --highlight: #f087a7;
+  --highlight-soft: rgba(114, 33, 64, 0.85);
+  --highlight-text: #ffd9e1;
+
+  --hero-bg: rgba(27, 67, 93, 0.90);
+  --card-tint-bg: rgba(23, 75, 104, 0.46);
+
+  --success: #6fdba8;
+  --success-soft: rgba(0, 82, 54, 0.85);
+  --on-success-soft: #8cf7c3;
+  --warning: #ffb870;
+  --warning-soft: rgba(105, 60, 0, 0.82);
+  --on-warning-soft: #ffdcbe;
+  --danger: #ffb4ab;
+  --danger-soft: rgba(147, 0, 10, 0.82);
+  --on-danger-soft: #ffdad6;
+
+  --glass-bg: rgba(19, 33, 42, 0.65);
+  --glass-header-bg: rgba(19, 33, 42, 0.62);
+  --glass-dock-bg: rgba(19, 33, 42, 0.82);
+  --glass-strong-bg: #13212a;
+  --glass-border: rgba(66, 71, 77, 0.45);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+  --dock-shadow: 0 16px 40px rgba(0, 0, 0, 0.50);
+  --fab-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
+
+  --surface-highest: rgba(30, 44, 52, 0.85);
+  --scrollbar-thumb: rgba(165, 203, 234, 0.24);
+  --scrollbar-track: transparent;
+  accent-color: #a5cbea;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 [data-glass="subtle"] {
-  --glass-blur: 8px;
+  --glass-blur: 10px;
 }
 
 [data-glass="reduced"] {
   --glass-blur: 0px;
   --glass-bg: var(--card-solid);
+  --glass-header-bg: var(--card-solid);
   --glass-dock-bg: var(--card-solid);
   --glass-strong-bg: var(--card-solid);
+  --card: var(--card-solid);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -153,8 +211,10 @@
   .dark {
     --glass-blur: 0px;
     --glass-bg: var(--card-solid);
+    --glass-header-bg: var(--card-solid);
     --glass-dock-bg: var(--card-solid);
     --glass-strong-bg: var(--card-solid);
+    --card: var(--card-solid);
   }
 }
 
@@ -178,9 +238,13 @@ body,
 body {
   font-weight: 400;
   font-size: 16px;
-  line-height: var(--leading-body);
-  letter-spacing: var(--tracking-body);
+  line-height: 1.5;
   background-color: var(--bg-canvas);
+}
+
+::selection {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
 }
 
 button,
@@ -190,73 +254,167 @@ textarea {
   font-family: inherit;
 }
 
-/* Primary display font pairing (Bricolage Grotesque) for headings & brand identity */
+/* Accessible keyboard focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Exact font pairing: Red Hat Text for display & headings */
 h1,
 h2,
 h3,
-.font-display {
+.font-display,
+.font-headline {
   font-family: var(--font-display);
 }
 
-h1,
+h1 {
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+}
+
 h2 {
-  letter-spacing: var(--tracking-heading);
-  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+  line-height: 1.24;
 }
 
 h3 {
-  letter-spacing: var(--tracking-subheading);
-  line-height: 1.24;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.font-mono,
+.mono-stat {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Floating Chrome (rail, mobile dock, modal sheets) */
-.glass-chrome,
-.glass-dock,
-.glass-strong,
-.glass-pill {
+/* Atmospheric blurred orbs fixed behind frosted glass surfaces */
+.rise-ambient-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rise-ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+}
+
+.rise-ambient-orb--1 {
+  top: -4rem;
+  right: -3rem;
+  width: 18rem;
+  height: 18rem;
+  background: rgba(148, 180, 201, 0.42);
+}
+
+.dark .rise-ambient-orb--1 {
+  background: rgba(73, 119, 150, 0.25);
+}
+
+.rise-ambient-orb--2 {
+  top: 11rem;
+  left: -4.5rem;
+  width: 15rem;
+  height: 15rem;
+  background: rgba(240, 135, 167, 0.25);
+}
+
+.dark .rise-ambient-orb--2 {
+  background: rgba(240, 135, 167, 0.14);
+}
+
+.rise-ambient-orb--3 {
+  bottom: 5rem;
+  right: -1rem;
+  width: 16rem;
+  height: 16rem;
+  background: rgba(73, 119, 150, 0.28);
+}
+
+.dark .rise-ambient-orb--3 {
+  background: rgba(27, 67, 93, 0.42);
+}
+
+/* Frosted Glass Chrome & Cards */
+.glass-header {
+  background: var(--glass-header-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--card-border);
+  box-shadow: 0 1px 6px rgba(0, 45, 68, 0.04);
+}
+
+.glass-chrome {
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--card-border);
   box-shadow: var(--glass-shadow);
 }
 
 .glass-dock {
   background: var(--glass-dock-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--card-border);
+  box-shadow: var(--dock-shadow);
 }
 
 .glass-strong {
   background: var(--glass-strong-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--card-border);
+  box-shadow: var(--dock-shadow);
 }
 
 .glass-pill {
-  box-shadow: none;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
 }
 
-/* Flat Architectural Paper Planes — zero drop shadows on resting cards */
+/* Frosted Glass Content Cards */
 .surface-card,
 .hero-glass-blue {
-  background: var(--card-solid);
-  border: 1px solid var(--line);
+  background: var(--card);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 
-/* Secondary Tonal Mist / Band Navy focal plane */
+/* Subtle Tonal Blue Focal Glass Card */
 .surface-card-tinted {
-  background: var(--card-tint-gradient);
-  border: 1px solid var(--line);
+  background: var(--card-tint-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--card-border);
   border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 
-/* Primary Deep Navy structural hero panel (single focal anchor per screen) */
+/* Deep Brand Navy Banner */
 .hero-solid-blue {
-  background: var(--hero-gradient);
-  border: 1px solid rgba(155, 185, 216, 0.16);
+  background: var(--hero-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--hero-radius);
+  box-shadow: var(--glass-shadow);
 }
 
 .surface-inset {
@@ -264,21 +422,21 @@ h3 {
   border: 1px solid var(--line);
 }
 
-/* Electric Blue primary action button */
+/* Primary Navy / Dark-Sky Button */
 .btn-rise-gradient {
-  background: var(--accent);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 .btn-rise-gradient:hover {
-  background: var(--accent-hover);
+  filter: brightness(1.08);
 }
 .btn-rise-gradient:active {
   transform: scale(0.97);
-  opacity: 0.92;
 }
 
-/* Shared thumb-reach FAB placement above mobile bottom dock */
+/* Shared thumb-reach FAB placement above floating pill bottom nav */
 .fab-position {
-  bottom: calc(max(env(safe-area-inset-bottom, 0px), 10px) + 74px);
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 16px) + 66px);
   right: 16px;
 }
 @media (min-width: 1024px) {
@@ -288,53 +446,56 @@ h3 {
   }
 }
 
-/* Shared pressed-state utility for interactive rows/tiles */
+/* Shared crisp tactile pressed state */
 .pressable {
-  transition: transform 100ms ease, background-color 140ms ease, opacity 120ms ease, border-color 140ms ease;
+  transition: transform 120ms ease-out, background-color 140ms ease-out, opacity 120ms ease-out, border-color 140ms ease-out;
   -webkit-tap-highlight-color: transparent;
 }
 .pressable:active {
-  transform: scale(0.98);
-  opacity: 0.9;
+  transform: scale(0.975);
 }
 
-/* Custom crisp select chevron with generous right padding */
+/* Custom crisp select chevron */
 .rise-select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23788aab' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23497796' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
   background-size: 1rem;
 }
 
 /* Safe-area spacing for Android/iOS standalone PWAs & system bars */
-.pt-safe {
-  padding-top: env(safe-area-inset-top, 0px);
-}
-.pb-safe {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-.px-safe {
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-}
-.dock-bottom {
-  bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+@layer utilities {
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .px-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .dock-bottom {
+    bottom: max(env(safe-area-inset-bottom, 0px), 16px);
+  }
 }
 
-/* Minimal scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
+/* WebKit scrollbar fallback */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -345,56 +506,65 @@ h3 {
   scrollbar-width: none;
 }
 
+/* Horizontal swipeable chip strips */
+.chip-scroller {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.chip-scroller > * {
+  scroll-snap-align: start;
+}
+
 /* -------------------------------------------------------------------------- */
-/* Rise OS Notifications & Toast Pop-ups (Solid Surface, Clean Borders)       */
+/* Rise OS Notifications & Toast Pop-ups (Frosted Glass Surface)              */
 /* -------------------------------------------------------------------------- */
 [data-sonner-toaster] {
   font-family: var(--font-sans) !important;
-  --normal-bg: #102642;
-  --normal-border: rgba(155, 185, 216, 0.20);
-  --normal-text: #f0f5fb;
+  --normal-bg: rgba(19, 33, 42, 0.88);
+  --normal-border: rgba(66, 71, 77, 0.55);
+  --normal-text: #d6e4f0;
 }
 
 .rise-toast {
   width: min(calc(100vw - 24px), 390px) !important;
   padding: 13px 16px !important;
-  border-radius: 16px !important;
-  background: #102642 !important;
-  border: 1px solid rgba(155, 185, 216, 0.20) !important;
-  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.44) !important;
-  color: #f0f5fb !important;
+  border-radius: 20px !important;
+  background: rgba(19, 33, 42, 0.86) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(165, 203, 234, 0.20) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  color: #d6e4f0 !important;
   gap: 12px !important;
   align-items: center !important;
   text-align: left !important;
   font-family: var(--font-sans) !important;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease !important;
+  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease !important;
 }
 
 :root:not(.dark) .rise-toast {
-  background: #ffffff !important;
-  border-color: rgba(13, 34, 61, 0.14) !important;
-  color: #0d223d !important;
-  box-shadow: 0 10px 26px rgba(13, 34, 61, 0.11) !important;
+  background: rgba(255, 255, 255, 0.84) !important;
+  border-color: rgba(255, 255, 255, 0.94) !important;
+  color: #0f1d25 !important;
+  box-shadow: 0 12px 30px rgba(0, 45, 68, 0.14) !important;
 }
 
 .rise-toast[data-type='success'] {
-  border-color: rgba(52, 211, 153, 0.38) !important;
-  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
+  border-color: rgba(111, 219, 168, 0.42) !important;
 }
 
 .rise-toast[data-type='error'] {
-  border-color: rgba(248, 113, 113, 0.40) !important;
-  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
+  border-color: rgba(240, 135, 167, 0.50) !important;
 }
 
 .rise-toast[data-type='warning'] {
-  border-color: rgba(251, 191, 36, 0.38) !important;
-  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
+  border-color: rgba(255, 184, 112, 0.48) !important;
 }
 
 .rise-toast[data-type='info'] {
-  border-color: rgba(59, 139, 255, 0.48) !important;
-  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
+  border-color: rgba(148, 180, 201, 0.48) !important;
 }
 
 .rise-toast__title {
@@ -402,20 +572,15 @@ h3 {
   font-size: 14.5px !important;
   font-weight: 600 !important;
   line-height: 1.32 !important;
-  letter-spacing: -0.015em !important;
   color: inherit !important;
 }
 
 .rise-toast__desc {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
-  color: rgba(155, 185, 216, 0.92) !important;
+  color: var(--ink-muted) !important;
   margin-top: 2px !important;
-}
-
-:root:not(.dark) .rise-toast__desc {
-  color: #3b5876 !important;
 }
 
 .rise-toast__icon {
@@ -429,28 +594,23 @@ h3 {
 }
 
 .rise-toast__icon--success {
-  background: rgba(15, 118, 110, 0.16);
-  color: #34d399;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .rise-toast__icon--error {
-  background: rgba(248, 113, 113, 0.16);
-  color: #f87171;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .rise-toast__icon--warning {
-  background: rgba(251, 191, 36, 0.16);
-  color: #fbbf24;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .rise-toast__icon--info {
-  background: rgba(59, 139, 255, 0.20);
-  color: #7cb3ff;
-}
-
-:root:not(.dark) .rise-toast__icon--info {
-  background: rgba(15, 111, 255, 0.12);
-  color: #0b5bd3;
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .rise-toast [data-icon] {
@@ -463,9 +623,9 @@ h3 {
 }
 
 .rise-toast__close {
-  background: rgba(155, 185, 216, 0.12) !important;
-  border: 1px solid rgba(155, 185, 216, 0.22) !important;
-  color: rgba(208, 224, 240, 0.90) !important;
+  background: var(--card-inset) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink-muted) !important;
   border-radius: 9999px !important;
   width: 24px !important;
   height: 24px !important;
@@ -473,12 +633,13 @@ h3 {
 }
 
 .rise-toast__close:hover {
-  background: rgba(59, 139, 255, 0.30) !important;
-  color: #ffffff !important;
+  background: var(--accent-soft) !important;
+  color: var(--ink) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise-toast {
+  .rise-toast,
+  .pressable {
     transition: none !important;
   }
 }
