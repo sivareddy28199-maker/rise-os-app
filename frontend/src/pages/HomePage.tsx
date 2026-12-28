@@ -23,6 +23,7 @@ import CometDial from "@/components/home/CometDial";
 import {
   Badge,
   Button,
+  FloatingActionButton,
   ModalSheet,
   SurfaceCard,
 } from "@/components/ui/primitives";
@@ -158,7 +159,7 @@ export function HomePage() {
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {error && (
         <InlineError
           offline={!online}
@@ -189,17 +190,17 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Productivity Score Card (solid surface, CometDial) */}
+      {/* Productivity Score Card (focal surface with subtle lavender/violet tint) */}
       {(() => {
         const dialAccent =
           dash.productivity_score >= 80
-            ? isDark ? "#34d399" : "#047857"
+            ? isDark ? "#2dd4bf" : "#0f766e"
             : dash.productivity_score >= 50
-            ? isDark ? "#4c96ff" : "#2563eb"
+            ? isDark ? "#b794f6" : "#7028e8"
             : dash.productivity_score > 0
-            ? isDark ? "#a78bfa" : "#6d28d9"
-            : isDark ? "#788aab" : "#6e7f9b";
-        const dialInk = isDark ? "#f1f5ff" : "#0f1c38";
+            ? isDark ? "#9f7aea" : "#5c1ec4"
+            : isDark ? "#8c909c" : "#757883";
+        const dialInk = isDark ? "#f3f4f6" : "#202124";
         const pillars = [
           { label: "Tasks", comp: dash.score_breakdown.tasks },
           { label: "Habits", comp: dash.score_breakdown.habits },
@@ -210,7 +211,7 @@ export function HomePage() {
           <button
             type="button"
             onClick={() => setScoreInfoOpen(true)}
-            className="surface-card pressable w-full rounded-[20px] p-4 text-left cursor-pointer hover:border-[var(--line-strong)]"
+            className="surface-card-tinted pressable w-full rounded-[20px] p-4 sm:p-5 text-left cursor-pointer hover:border-[var(--line-strong)]"
             aria-label="View daily productivity score breakdown"
           >
             <div className="flex items-center gap-4 sm:gap-6">
@@ -280,7 +281,7 @@ export function HomePage() {
           <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Overview</h3>
           <Link
             to="/routines"
-            className="pressable text-xs font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 shrink-0"
+            className="pressable text-xs font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-0.5 shrink-0"
           >
             View all <ChevronRight className="h-4 w-4" strokeWidth={2} />
           </Link>
@@ -316,7 +317,7 @@ export function HomePage() {
                 <BookOpenCheck className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0" strokeWidth={2} />
                 <span className="truncate">Priority Goals</span>
               </h3>
-              <Link to="/routines?tab=goals" className="pressable text-xs font-medium text-[var(--accent)] hover:underline shrink-0">
+              <Link to="/routines?tab=goals" className="pressable text-xs font-medium text-[var(--accent-text)] hover:underline shrink-0">
                 All goals
               </Link>
             </div>
@@ -374,7 +375,7 @@ export function HomePage() {
                   className={cn(
                     "pressable flex flex-col items-start justify-between gap-2 p-3 rounded-xl text-[12px] font-medium cursor-pointer text-left border disabled:opacity-45 disabled:cursor-not-allowed",
                     active
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]/30"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/30"
                       : "surface-inset text-[var(--ink)] hover:bg-[var(--card-hover)]"
                   )}
                 >
@@ -382,7 +383,7 @@ export function HomePage() {
                     className={cn(
                       "h-[18px] w-[18px]",
                       loading && "animate-spin",
-                      active ? "text-[var(--accent)]" : "text-[var(--ink-muted)]"
+                      active ? "text-[var(--accent-text)]" : "text-[var(--ink-muted)]"
                     )}
                     strokeWidth={2}
                   />
@@ -431,7 +432,7 @@ export function HomePage() {
           })}
           <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-sm font-bold">
             <span>Total</span>
-            <span className="text-[var(--accent)] tabular-nums">{dash.productivity_score} / 100</span>
+            <span className="text-[var(--accent-text)] tabular-nums">{dash.productivity_score} / 100</span>
           </div>
           <Button
             variant="soft"
@@ -445,6 +446,12 @@ export function HomePage() {
           </Button>
         </div>
       </ModalSheet>
+
+      <FloatingActionButton
+        icon={<Plus className="h-5 w-5" strokeWidth={2.4} />}
+        label="Add Task"
+        onClick={() => navigate("/routines?tab=tasks&new=1")}
+      />
     </div>
   );
 }

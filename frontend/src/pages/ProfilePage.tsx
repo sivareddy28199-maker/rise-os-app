@@ -379,7 +379,7 @@ export function ProfilePage() {
       </header>
 
       {/* Profile Header Card */}
-      <section className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] p-4 flex items-center gap-3.5 text-left">
+      <section className="surface-card-tinted rounded-[20px] p-4 flex items-center gap-3.5 text-left">
         <button
           type="button"
           onClick={() => setAvatarOpen(true)}
@@ -393,7 +393,7 @@ export function ProfilePage() {
             avatarData={user?.avatar_data}
             size="lg"
           />
-          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center shadow-sm group-hover:text-[var(--accent)]">
+          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center shadow-sm group-hover:text-[var(--accent-text)]">
             <Camera className="h-3.5 w-3.5" strokeWidth={2} />
           </span>
         </button>
@@ -851,7 +851,7 @@ export function ProfilePage() {
                   Default interface language
                 </div>
               </div>
-              <Check className="h-[18px] w-[18px] text-[var(--accent)]" strokeWidth={2.5} />
+              <Check className="h-[18px] w-[18px] text-[var(--accent-text)]" strokeWidth={2.5} />
             </button>
           </div>
           <p className="text-xs text-[var(--ink-muted)] leading-relaxed px-0.5">
@@ -951,7 +951,7 @@ export function ProfilePage() {
                   className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1.5"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="h-8 w-8 rounded-lg bg-[var(--card-solid)] border border-[var(--line)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                    <span className="h-8 w-8 rounded-lg bg-[var(--card-solid)] border border-[var(--line)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                       <Icon className="h-[16px] w-[16px]" strokeWidth={2} />
                     </span>
                     <div className="text-[14px] font-semibold text-[var(--ink)]">

@@ -6,7 +6,7 @@
   --sc-on-ink: #ffffff;
   --sc-on-ok: #ffffff;
   --sc-on-no: #ffffff;
-  --sc-label: color-mix(in srgb, var(--sc-ink) 80%, var(--ink, #0f1c38));
+  --sc-label: color-mix(in srgb, var(--sc-ink) 80%, var(--ink, #202124));
   --sc-radius: 32px;
   --sc-grip-r: 28px;
   --sc-pad: 4px;

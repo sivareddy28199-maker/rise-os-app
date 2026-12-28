@@ -115,7 +115,7 @@ export function AuthPage() {
               <div className="text-[22px] font-bold tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
                 Rise OS
               </div>
-              <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[#4f7f9c] dark:text-[#9dbacb] mt-0.5">
+              <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[var(--accent-text)] mt-0.5">
                 Become Better, Every Day.
               </div>
             </div>
@@ -157,7 +157,7 @@ export function AuthPage() {
               <span>Continue with email</span>
             </span>
             {lastMethod === "email" && (
-              <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent)]">
+              <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent-text)]">
                 Last used
               </span>
             )}
@@ -267,7 +267,7 @@ export function AuthPage() {
                   type="button"
                   onClick={() => switchMode("signup")}
                   disabled={submitting || succeeded}
-                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
+                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
                 >
                   Create an account
                 </button>
@@ -279,7 +279,7 @@ export function AuthPage() {
                   type="button"
                   onClick={() => switchMode("login")}
                   disabled={submitting || succeeded}
-                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
+                  className="pressable font-semibold text-[var(--ink)] hover:text-[var(--accent-text)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
                 >
                   Sign in
                 </button>

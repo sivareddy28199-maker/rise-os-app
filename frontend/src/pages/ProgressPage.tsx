@@ -163,7 +163,7 @@ export function ProgressPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {error && (
         <InlineError
           offline={!online}

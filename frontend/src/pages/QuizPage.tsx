@@ -179,7 +179,7 @@ export function QuizPage() {
               "inline-flex items-center gap-1.5 rounded-xl px-3 min-h-[38px] text-xs font-bold tabular-nums",
               timeLeft !== null && timeLeft < 300
                 ? "bg-[var(--danger-soft)] text-[var(--danger)]"
-                : "bg-[var(--accent-soft)] text-[var(--accent)]"
+                : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
             )}
           >
             <Clock className="h-3.5 w-3.5" strokeWidth={2} />

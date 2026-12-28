@@ -121,7 +121,7 @@ export function AppShell() {
                 cn(
                   "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-xl text-[14px] font-medium tracking-[-0.008em] text-left",
                   isActive
-                    ? "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/25"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] border border-transparent"
                 )
               }
@@ -177,8 +177,8 @@ export function AppShell() {
 
         <main
           className={cn(
-            "flex-1 w-full max-w-[1040px] mx-auto px-3 sm:px-5 lg:pr-6 pt-4 lg:pb-10 min-w-0",
-            keyboardOpen ? "pb-4" : "pb-24"
+            "flex-1 w-full max-w-[1040px] mx-auto px-4 sm:px-6 lg:pr-6 pt-5 lg:pb-12 min-w-0",
+            keyboardOpen ? "pb-4" : "pb-32"
           )}
         >
           <Outlet />
@@ -201,7 +201,7 @@ export function AppShell() {
                   cn(
                     "pressable flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-xl text-[10.5px] font-medium select-none",
                     isActive
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                      ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                       : "text-[var(--ink-muted)]"
                   )
                 }

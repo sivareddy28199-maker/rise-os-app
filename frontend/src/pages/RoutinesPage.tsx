@@ -28,6 +28,7 @@ import {
   Badge,
   Button,
   EmptyState,
+  FloatingActionButton,
   Input,
   ProgressRing,
   SegmentedTabs,
@@ -249,8 +250,8 @@ export function RoutinesPage() {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Header + Solid Primary Add Button */}
+    <div className="space-y-5">
+      {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 text-left">
           <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
@@ -258,14 +259,6 @@ export function RoutinesPage() {
           </h2>
           <p className="text-[13px] font-medium text-[var(--ink-muted)] truncate">Tasks, habits &amp; goals</p>
         </div>
-        <button
-          type="button"
-          onClick={handleQuickAdd}
-          aria-label={`Add ${tab === "calendar" ? "task" : tab.replace(/s$/, "")}`}
-          className="pressable h-10 w-10 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white flex items-center justify-center shrink-0 cursor-pointer"
-        >
-          <Plus className="h-5 w-5" strokeWidth={2.2} />
-        </button>
       </div>
 
       <SegmentedTabs
@@ -327,7 +320,7 @@ export function RoutinesPage() {
                 value={taskBucket}
                 onChange={(e) => setTaskBucket(e.target.value)}
                 aria-label="Filter tasks"
-                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[42px] rounded-full border border-[var(--line-strong)] bg-[var(--card-solid)]/90 pl-4 text-sm font-medium text-[var(--ink)] cursor-pointer"
+                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[44px] rounded-full border border-[var(--line-strong)] bg-[var(--card-solid)] pl-4 text-sm font-medium text-[var(--ink)] cursor-pointer"
               >
                 <option value="all">All Tasks</option>
                 <option value="today">Today</option>
@@ -335,9 +328,6 @@ export function RoutinesPage() {
                 <option value="upcoming">Upcoming</option>
                 <option value="completed">Completed</option>
               </select>
-              <Button onClick={() => { setEditTask(null); setTaskOpen(true); }} className="shrink-0">
-                <Plus className="h-[18px] w-[18px]" /> Add Task
-              </Button>
             </div>
           </div>
 
@@ -435,7 +425,7 @@ export function RoutinesPage() {
                 <button
                   type="button"
                   onClick={() => switchTab("habits")}
-                  className="pressable text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                  className="pressable text-xs font-medium text-[var(--accent-text)] hover:underline cursor-pointer shrink-0"
                 >
                   View all ›
                 </button>
@@ -750,7 +740,7 @@ export function RoutinesPage() {
                         {g.deadline && <span className="text-[11px] text-[var(--ink-muted)]">Due {formatShortDate(g.deadline)}</span>}
                       </div>
                     </div>
-                    <span className="text-sm font-bold tabular-nums text-[var(--accent)] shrink-0">{g.progress_pct}%</span>
+                    <span className="text-sm font-bold tabular-nums text-[var(--accent-text)] shrink-0">{g.progress_pct}%</span>
                   </div>
                   <div className="space-y-1">
                     <div className="h-2 rounded-full bg-[var(--line)] overflow-hidden">
@@ -807,6 +797,21 @@ export function RoutinesPage() {
       <RoutineDialog open={routineOpen} onClose={() => setRoutineOpen(false)} initial={editRoutine} onSave={(d) => saveRoutine.mutateAsync(d)} saving={saveRoutine.isPending} />
       <HabitDialog open={habitOpen} onClose={() => setHabitOpen(false)} initial={editHabit} onSave={(d) => saveHabit.mutateAsync(d)} saving={saveHabit.isPending} />
       <GoalDialog open={goalOpen} onClose={() => setGoalOpen(false)} initial={editGoal} onSave={(d) => saveGoal.mutateAsync(d)} saving={saveGoal.isPending} />
+
+      <FloatingActionButton
+        icon={<Plus className="h-5 w-5" strokeWidth={2.4} />}
+        label={
+          tab === "routines"
+            ? "New Routine"
+            : tab === "habits"
+            ? "Add Habit"
+            : tab === "goals"
+            ? "Add Goal"
+            : "Add Task"
+        }
+        onClick={handleQuickAdd}
+        disabled={!online}
+      />
     </div>
   );
 }

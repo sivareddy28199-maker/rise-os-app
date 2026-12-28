@@ -62,7 +62,7 @@ export function Button({
     secondary:
       "bg-[var(--card-solid)] text-[var(--ink)] border border-[var(--line-strong)] hover:bg-[var(--card-hover)] active:scale-[0.97] active:opacity-90",
     soft:
-      "bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent)]/20 hover:opacity-90 active:scale-[0.97] active:opacity-85",
+      "bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/20 hover:opacity-90 active:scale-[0.97] active:opacity-85",
     warning:
       "bg-[var(--warning-soft)] text-[var(--warning)] border border-[var(--warning)]/25 hover:opacity-90 active:scale-[0.97] active:opacity-85",
     ghost:
@@ -159,8 +159,8 @@ export function Badge({
 }) {
   const map = {
     neutral: "bg-[var(--card-inset)] text-[var(--ink-muted)] border border-[var(--line)]",
-    accent: "bg-[var(--accent-soft)] text-[var(--accent)]",
-    purple: "bg-[var(--accent-purple-soft)] text-[var(--accent-purple)]",
+    accent: "bg-[var(--accent-soft)] text-[var(--accent-text)]",
+    purple: "bg-[var(--accent-purple-soft)] text-[var(--accent-text)]",
     success: "bg-[var(--success-soft)] text-[var(--success)]",
     warning: "bg-[var(--warning-soft)] text-[var(--warning)]",
     danger: "bg-[var(--danger-soft)] text-[var(--danger)]",
@@ -294,7 +294,7 @@ export function ModalSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0f1c38]/40 dark:bg-[#060b1a]/65 pt-safe px-safe"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#202124]/45 dark:bg-black/65 pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -413,4 +413,38 @@ export function EmptyState({
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("animate-pulse rounded-[20px] bg-[var(--line-strong)]/40", className)} />;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Thumb-reach Floating Action Button (bottom-right above mobile dock)        */
+/* -------------------------------------------------------------------------- */
+export function FloatingActionButton({
+  icon,
+  label,
+  onClick,
+  disabled,
+  className,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className={cn(
+        "pressable fixed fab-position z-20 inline-flex items-center justify-center gap-2 h-14 min-w-14 px-4 sm:px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[14px] font-semibold tracking-[-0.01em] shadow-[var(--fab-shadow)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none",
+        className
+      )}
+    >
+      <span className="shrink-0 flex items-center justify-center">{icon}</span>
+      <span className="hidden sm:inline whitespace-nowrap">{label}</span>
+    </button>
+  );
 }

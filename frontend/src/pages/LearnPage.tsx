@@ -20,13 +20,14 @@ import {
 import { toast } from "sonner";
 import { CurrentAffairsView } from "@/components/learn/CurrentAffairsView";
 import { QuestionBankManager } from "@/components/learn/QuestionBankManager";
-import { BooksStackArt, GradCapArt } from "@/components/ui/BrandArt";
+import { BooksStackArt } from "@/components/ui/BrandArt";
 import SlideCommit from "@/components/ui/SlideCommit";
 import {
   Badge,
   Button,
   EmptyState,
   Field,
+  FloatingActionButton,
   Input,
   ModalSheet,
   SegmentedTabs,
@@ -295,7 +296,7 @@ export function LearnPage() {
   const dueRevCount = (revQ.data?.revisions || []).filter((r) => r.status !== "completed").length;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 text-left">
@@ -330,11 +331,11 @@ export function LearnPage() {
       {/* SUBJECTS */}
       {tab === "subjects" && (
         <div className="space-y-4">
-          {/* Learning Progress Card */}
+          {/* Learning Progress Focal Card */}
           <button
             type="button"
             onClick={() => switchTab("practice")}
-            className="pressable surface-card w-full rounded-[20px] p-4 flex items-center gap-4 text-left cursor-pointer transition"
+            className="pressable surface-card-tinted w-full rounded-[20px] p-4 flex items-center gap-4 text-left cursor-pointer transition"
           >
             <BooksStackArt className="w-12 h-11 shrink-0" />
             <div className="flex-1 min-w-0 space-y-1.5">
@@ -360,9 +361,6 @@ export function LearnPage() {
           {/* Subjects Header */}
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">Subjects</h3>
-            <Button size="sm" variant="soft" onClick={() => setNewSubjOpen(true)} className="shrink-0">
-              <Plus className="h-4 w-4" strokeWidth={2} /> Subject
-            </Button>
           </div>
 
           {subjectsQ.error && subjectsQ.data && (
@@ -392,7 +390,7 @@ export function LearnPage() {
                   <SurfaceCard key={s.id} className="space-y-3 p-4 text-left">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="h-10 w-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                        <div className="h-10 w-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
                           <BookOpen className="h-5 w-5" strokeWidth={2} />
                         </div>
                         <div className="min-w-0">
@@ -484,31 +482,15 @@ export function LearnPage() {
               </button>
             </div>
           </div>
-
-          {/* Keep Learning Banner */}
-          <div className="surface-card rounded-[20px] p-4 flex items-center justify-between gap-4 text-left">
-            <div className="space-y-0.5 min-w-0">
-              <div className="text-[15px] font-semibold text-[var(--ink)] truncate">Keep Learning</div>
-              <p className="text-xs font-medium text-[var(--ink-muted)]">
-                Small daily sessions add up.
-              </p>
-            </div>
-            <GradCapArt className="w-12 h-11 shrink-0" />
-          </div>
         </div>
       )}
 
       {/* NOTES */}
       {tab === "notes" && (
-        <div className="space-y-3">
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="h-[18px] w-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
-              <Input className="pl-9" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
-            </div>
-            <Button onClick={() => { setEditNote(null); setNTitle(""); setNContent(""); setNTags(""); setNSubj(""); setNoteOpen(true); }}>
-              <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Note
-            </Button>
+        <div className="space-y-4">
+          <div className="relative">
+            <Search className="h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
+            <Input className="pl-10 rounded-full" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
           </div>
           {notesQ.error && notesQ.data && (
             <InlineError
@@ -542,7 +524,7 @@ export function LearnPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
                     <button type="button" disabled={!online} onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1 disabled:opacity-45 disabled:cursor-not-allowed">
-                      <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent)] fill-[var(--accent)]" : "text-[var(--ink-subtle)]")} />
+                      <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent-text)] fill-[var(--accent-text)]" : "text-[var(--ink-subtle)]")} />
                     </button>
                   </div>
                   <p className="text-xs text-[var(--ink-muted)] whitespace-pre-wrap line-clamp-4 break-words">{n.content}</p>
@@ -1046,6 +1028,30 @@ export function LearnPage() {
           </div>
         )}
       </ModalSheet>
+
+      {tab === "subjects" && (
+        <FloatingActionButton
+          icon={<Plus className="h-5 w-5" strokeWidth={2.4} />}
+          label="Add Subject"
+          onClick={() => setNewSubjOpen(true)}
+          disabled={!online}
+        />
+      )}
+      {tab === "notes" && (
+        <FloatingActionButton
+          icon={<Plus className="h-5 w-5" strokeWidth={2.4} />}
+          label="New Note"
+          onClick={() => {
+            setEditNote(null);
+            setNTitle("");
+            setNContent("");
+            setNTags("");
+            setNSubj("");
+            setNoteOpen(true);
+          }}
+          disabled={!online}
+        />
+      )}
     </div>
   );
 }

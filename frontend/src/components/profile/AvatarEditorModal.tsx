@@ -428,7 +428,7 @@ export function AvatarEditorModal({
                 <button
                   type="button"
                   onClick={() => loadDataUrlForCrop(currentAvatar)}
-                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
                 >
                   Re-crop current photo
                 </button>
@@ -597,7 +597,7 @@ export function AvatarEditorModal({
                     setMode("choose");
                     setCropMeta(null);
                   }}
-                  className="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
                 >
                   Choose another
                 </button>

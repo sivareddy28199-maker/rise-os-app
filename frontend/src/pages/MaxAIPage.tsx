@@ -178,7 +178,7 @@ function PendingActionCard({
           ) : action.status === "failed" || action.status === "rejected" ? (
             <XCircle className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0 mt-0.5" />
           ) : (
-            <AlertTriangle className="h-[18px] w-[18px] text-[var(--accent)] shrink-0 mt-0.5" />
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--accent-text)] shrink-0 mt-0.5" />
           )}
           <div className="min-w-0">
             <div className="text-[12.5px] font-semibold text-[var(--ink)]">{action.summary}</div>
@@ -652,7 +652,7 @@ export function MaxAIPage() {
                       modelsQ.refetch();
                     }
                   }}
-                  className="text-[11.5px] font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-1"
+                  className="text-[11.5px] font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
                 >
                   <RefreshCw className={cn("h-3.5 w-3.5", (statusQ.isFetching || modelsQ.isFetching) && "animate-spin")} strokeWidth={2} />
                   Check
@@ -699,7 +699,7 @@ export function MaxAIPage() {
               <MaxRobotMascot className="w-16 h-16 sm:w-20 sm:h-20" />
               <div className="space-y-1.5 max-w-md">
                 <h3 className="text-[26px] sm:text-[32px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
-                  Hello, <span className="text-[var(--accent)]">{firstName}</span>
+                  Hello, <span className="text-[var(--accent-text)]">{firstName}</span>
                 </h3>
                 <p className="text-[15.5px] font-normal text-[var(--ink-muted)] leading-snug">
                   How can I help today?
@@ -837,10 +837,10 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "#131c34" : "#ffffff"}
-              color={isDark ? "#f1f5ff" : "#0f1c38"}
-              menuBackground={isDark ? "#131c34" : "#ffffff"}
-              sparkColor={isDark ? "#4c96ff" : "#2563eb"}
+              background={isDark ? "#28292d" : "#ffffff"}
+              color={isDark ? "#f3f4f6" : "#202124"}
+              menuBackground={isDark ? "#28292d" : "#ffffff"}
+              sparkColor={isDark ? "#b794f6" : "#7028e8"}
               sparkBoost={0}
               width="100%"
               radius={19}
