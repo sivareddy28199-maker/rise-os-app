@@ -1,15 +1,30 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowUpRight,
-  CheckCircle2,
+  ArrowRight,
+  ArrowUp,
+  ArrowDown,
+  AudioWaveform,
+  Award,
+  BookOpen,
+  Check,
   ChevronRight,
-  Circle,
-  ListPlus,
+  ClipboardCheck,
+  Clock,
+  Flag,
+  Flame,
+  GraduationCap,
+  Info,
   Loader2,
-  Sparkles,
+  Play,
+  Plus,
+  RefreshCw,
+  Square,
+  Star,
+  Target,
   Timer,
+  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, ModalSheet } from "@/components/ui/primitives";
@@ -18,14 +33,72 @@ import { api, ApiError } from "@/lib/api";
 import { formatClock, formatShortDate, greetingForHour } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
-import type { DashboardPayload, Task } from "@/types/api";
+import type { AnalyticsPayload, DashboardPayload, Task } from "@/types/api";
 
-const WEDGE_ANGLES = [
-  -83.5, -70.65, -57.8, -44.95, -32.1, -19.25, -6.4,
-  6.4, 19.25, 32.1, 44.95, 57.8, 70.65, 83.5,
-];
+/* -------------------------------------------------------------------------- */
+/* Native Vector Illustrations (subtle, matching Rise OS brand palette)       */
+/* -------------------------------------------------------------------------- */
+function TargetDartArt({ className = "w-14 h-14" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 68 68" className={className} fill="none" aria-hidden="true">
+      <circle cx="30" cy="36" r="24" fill="#176db5" fillOpacity="0.18" />
+      <circle cx="30" cy="36" r="22" fill="#ffffff" stroke="#176db5" strokeWidth="4.5" />
+      <circle cx="30" cy="36" r="14" fill="#78b9e8" fillOpacity="0.32" stroke="#176db5" strokeWidth="4" />
+      <circle cx="30" cy="36" r="6" fill="#176db5" />
+      {/* Dart */}
+      <line x1="30" y1="36" x2="54" y2="12" stroke="#102b50" strokeWidth="3.2" strokeLinecap="round" className="dark:stroke-[#d6e4f0]" />
+      <path d="M51 15 L53 6 L59 9 L55 15 Z" fill="#176db5" />
+      <path d="M51 15 L59 17 L61 11 L55 15 Z" fill="#f18bb3" />
+    </svg>
+  );
+}
 
-function SegmentedScoreGauge({
+function StudyDeskArt({ className = "w-28 h-20" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 132 82" className={className} fill="none" aria-hidden="true">
+      {/* Ground surface shadow */}
+      <ellipse cx="66" cy="73" rx="58" ry="6" fill="#176db5" fillOpacity="0.10" />
+      {/* Stack of books */}
+      <rect x="10" y="57" width="44" height="12" rx="3" fill="#1b435d" />
+      <rect x="13" y="59" width="38" height="4" rx="1.5" fill="#e9f5ff" fillOpacity="0.9" />
+      <rect x="14" y="46" width="38" height="11" rx="3" fill="#497796" />
+      <rect x="17" y="48" width="32" height="3.5" rx="1.5" fill="#e9f5ff" fillOpacity="0.88" />
+      {/* Minimal frosted candle */}
+      <rect x="64" y="44" width="22" height="26" rx="4" fill="#d5e5f8" stroke="#ffffff" strokeWidth="1.5" />
+      <rect x="64" y="44" width="22" height="6" rx="2.5" fill="#ffffff" fillOpacity="0.7" />
+      <line x1="75" y1="40" x2="75" y2="44" stroke="#647895" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Potted plant */}
+      <path d="M98 52 H118 L115 70 H101 Z" fill="#94b4c9" />
+      <rect x="96" y="48" width="24" height="5" rx="2" fill="#78b9e8" />
+      <path d="M108 48 C108 38 100 32 95 28 C101 28 107 33 108 42 Z" fill="#20a477" />
+      <path d="M108 48 C108 36 112 24 119 19 C117 28 113 38 108 48 Z" fill="#20a477" fillOpacity="0.88" />
+      <path d="M108 48 C108 34 103 22 104 14 C109 22 110 34 108 48 Z" fill="#176db5" fillOpacity="0.78" />
+    </svg>
+  );
+}
+
+function StreakMountainArt({ className = "w-28 h-24" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 96" className={className} fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="rise-streak-mtn" x1="60" y1="22" x2="60" y2="96" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#4f74c8" />
+          <stop offset="1" stopColor="#1b435d" />
+        </linearGradient>
+      </defs>
+      <path d="M12 96 L46 46 L76 96 Z" fill="#78b9e8" fillOpacity="0.45" />
+      <path d="M32 96 L74 28 L120 96 Z" fill="url(#rise-streak-mtn)" />
+      <path d="M61 48 L74 28 L87 48 L79 44 L74 50 L68 44 Z" fill="#f5faff" fillOpacity="0.92" />
+      <line x1="74" y1="28" x2="74" y2="10" stroke="#1b435d" strokeWidth="2.2" strokeLinecap="round" className="dark:stroke-[#a5cbea]" />
+      <path d="M74 11 L92 16.5 L74 22 Z" fill="#f18bb3" />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Horizontal Circular Productivity Gauge                                     */
+/* -------------------------------------------------------------------------- */
+function CircularScoreGauge({
   score,
   onClick,
 }: {
@@ -33,62 +106,112 @@ function SegmentedScoreGauge({
   onClick: () => void;
 }) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
-  const filledCount = Math.round((clamped / 100) * WEDGE_ANGLES.length);
+  const size = 112;
+  const stroke = 11;
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const dashOffset = circ * (1 - clamped / 100);
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={`Productivity score ${clamped} percent. Tap for breakdown.`}
-      className="pressable relative w-full max-w-[320px] flex flex-col items-center pt-1 cursor-pointer focus-visible:rounded-2xl"
+      className="pressable relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+      style={{ width: size, height: size }}
     >
-      <svg viewBox="0 0 320 170" className="w-full h-auto overflow-visible" aria-hidden="true">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
         <defs>
-          <path
-            id="rise-score-wedge"
-            d="M 152.4 62 Q 152.0 66 156.0 66 L 164.0 66 Q 168.0 66 167.6 62 L 171.3 28 Q 171.7 24 167.7 24 L 152.3 24 Q 148.3 24 148.7 28 Z"
-          />
+          <linearGradient id="rise-home-ring" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#78b9e8" />
+            <stop offset="55%" stopColor="#176db5" />
+            <stop offset="100%" stopColor="#1b435d" />
+          </linearGradient>
         </defs>
-        {WEDGE_ANGLES.map((angle, idx) => {
-          const isFilled = idx < filledCount;
-          let fillClass = "fill-[#d6e4f0]/85 dark:fill-[#1e2c34]/85";
-          if (isFilled) {
-            if (idx === filledCount - 1 && filledCount >= 2) {
-              fillClass = "fill-[#f087a7]";
-            } else if (idx === filledCount - 2 && filledCount >= 3) {
-              fillClass = "fill-[#497796] dark:fill-[#9eccee]";
-            } else {
-              fillClass = "fill-[#1b435d] dark:fill-[#a5cbea]";
-            }
-          }
-          return (
-            <use
-              key={angle}
-              href="#rise-score-wedge"
-              transform={`rotate(${angle} 160 158)`}
-              className={cn(fillClass, "transition-colors duration-300")}
-            />
-          );
-        })}
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--surface-highest)"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="url(#rise-home-ring)"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={circ}
+          strokeDashoffset={dashOffset}
+          className="transition-all duration-500 ease-out"
+        />
       </svg>
-
-      <div className="absolute inset-x-0 bottom-1 flex flex-col items-center text-center gap-0.5 pointer-events-none">
-        <div className="flex items-baseline justify-center gap-0.5">
-          <span className="font-display text-[40px] font-bold leading-none tracking-[-0.02em] text-[var(--ink)] tabular-nums">
-            {clamped}
-          </span>
-          <span className="font-display text-[22px] font-semibold leading-none text-[var(--ink)] tabular-nums">
-            %
-          </span>
-        </div>
-        <span className="text-[12px] font-normal text-[var(--ink-muted)]">
-          Productivity Score
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+        <span className="font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-[var(--ink)] tabular-nums">
+          {clamped}
+          <span className="text-[16px] font-semibold">%</span>
         </span>
+        <TrendingUp className="h-4 w-4 text-[var(--brand-navy)] dark:text-[var(--primary)] mt-1" strokeWidth={2.4} />
       </div>
     </button>
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/* Real Weekly Sparkline                                                      */
+/* -------------------------------------------------------------------------- */
+function WeeklySparkline({ points }: { points: number[] }) {
+  const safe = points.length >= 2 ? points : [0, ...points];
+  const width = 180;
+  const height = 46;
+  const padY = 6;
+  const maxVal = Math.max(20, ...safe);
+  const stepX = width / (safe.length - 1);
+
+  const coords = safe.map((v, i) => ({
+    x: i * stepX,
+    y: height - padY - (Math.max(0, v) / maxVal) * (height - padY * 2),
+  }));
+
+  let lineD = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1];
+    const curr = coords[i];
+    const cx = ((prev.x + curr.x) / 2).toFixed(1);
+    lineD += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  }
+  const areaD = `${lineD} L ${width} ${height} L 0 ${height} Z`;
+  const last = coords[coords.length - 1];
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[46px] overflow-visible" aria-hidden="true">
+      <defs>
+        <linearGradient id="rise-spark-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#176db5" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#176db5" stopOpacity="0.01" />
+        </linearGradient>
+      </defs>
+      <path d={areaD} fill="url(#rise-spark-fill)" />
+      <path
+        d={lineD}
+        fill="none"
+        stroke="#176db5"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="dark:stroke-[#9eccee]"
+      />
+      <circle cx={last.x} cy={last.y} r="3.4" fill="#176db5" className="dark:fill-[#a5cbea]" />
+    </svg>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Home Dashboard                                                             */
+/* -------------------------------------------------------------------------- */
 export function HomePage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -106,6 +229,14 @@ export function HomePage() {
   const { data: dash, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: () => api.get<DashboardPayload>("/api/dashboard"),
+  });
+
+  // Real weekly analytics query (cached & shared with ProgressPage)
+  const { data: weekly } = useQuery({
+    queryKey: ["analytics", "weekly"],
+    queryFn: () => api.get<AnalyticsPayload>("/api/analytics?range=weekly"),
+    staleTime: 60_000,
+    enabled: Boolean(dash),
   });
 
   const invalidateAll = () => {
@@ -139,7 +270,10 @@ export function HomePage() {
       api.patch(`/api/tasks/${t.id}`, {
         status: t.status === "completed" ? "pending" : "completed",
       }),
-    onSuccess: () => invalidateAll(),
+    onSuccess: () => {
+      toast.success("Task updated.");
+      invalidateAll();
+    },
     onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not update task."),
   });
 
@@ -154,15 +288,33 @@ export function HomePage() {
     onSuccess: () => {
       setQuickTitle("");
       setQuickAddOpen(false);
-      toast.success("Priority added.");
+      toast.success("Task added.");
       invalidateAll();
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not add priority."),
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not add task."),
   });
+
+  const trendStats = useMemo(() => {
+    const raw = weekly?.daily_trend ?? [];
+    const last7 = raw.slice(-7);
+    const prev7 = raw.slice(-14, -7);
+    const points = last7.map((d) => d.score);
+    const avg = (arr: typeof raw) =>
+      arr.length ? Math.round(arr.reduce((sum, d) => sum + d.score, 0) / arr.length) : null;
+    const recentAvg = avg(last7);
+    const prevAvg = avg(prev7);
+    const delta =
+      recentAvg !== null && prevAvg !== null
+        ? recentAvg - prevAvg
+        : last7.length >= 2
+        ? last7[last7.length - 1].score - last7[0].score
+        : null;
+    return { points, delta };
+  }, [weekly?.daily_trend]);
 
   if (isLoading) return <HomeSkeleton />;
 
-  if ((error || !dash) && !dash) {
+  if (error && !dash) {
     return (
       <ErrorState
         offline={!online}
@@ -180,43 +332,64 @@ export function HomePage() {
   const activeElapsed = dash.active_session
     ? Math.max(0, Math.floor((now.getTime() - new Date(dash.active_session.started_at).getTime()) / 1000))
     : 0;
-  const firstName = dash.user_name.split(" ")[0];
+  const firstName = dash.user_name.trim().split(/\s+/)[0] || dash.user_name;
 
-  const pctOf = (completed: number, target: number) =>
-    target > 0 ? Math.min(100, Math.round((completed / target) * 100)) : 0;
+  const pctOf = (val: number, max: number) =>
+    max > 0 ? Math.min(100, Math.round((val / max) * 100)) : 0;
 
   const { tasks: tScore, habits: hScore, study: sScore, quiz: qScore } = dash.score_breakdown;
 
   const metricCards = [
     {
-      label: "Tasks",
+      name: "Tasks",
+      icon: ClipboardCheck,
       value: `${tScore.points}/${tScore.max_points}`,
-      pill: `${pctOf(tScore.points, tScore.max_points)}%`,
-      pillClass: "bg-[var(--brand-navy)] dark:bg-[var(--primary)] text-white dark:text-[var(--on-primary)]",
+      pct: pctOf(tScore.points, tScore.max_points),
+      barClass: "bg-[#176db5] dark:bg-[#a5cbea]",
+      iconClass: "text-[#176db5] dark:text-[#a5cbea]",
       to: "/routines?tab=tasks",
     },
     {
-      label: "Habits",
+      name: "Habits",
+      icon: RefreshCw,
       value: `${hScore.points}/${hScore.max_points}`,
-      pill: `${dash.current_streak}d`,
-      pillClass: "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)] text-white dark:text-[#00344d]",
+      pct: pctOf(hScore.points, hScore.max_points),
+      barClass: "bg-[#20a477] dark:bg-[#6fdba8]",
+      iconClass: "text-[#176db5] dark:text-[#9eccee]",
       to: "/routines?tab=habits",
     },
     {
-      label: "Study",
+      name: "Study",
+      icon: GraduationCap,
       value: `${sScore.points}/${sScore.max_points}`,
-      pill: `${pctOf(sScore.points, sScore.max_points)}%`,
-      pillClass: "bg-[var(--secondary-container)] text-[var(--on-secondary-container)]",
+      pct: pctOf(sScore.points, sScore.max_points),
+      barClass: "bg-[#1b435d] dark:bg-[#a5cbea]",
+      iconClass: "text-[#1b435d] dark:text-[#a5cbea]",
       to: "/learn?tab=timer",
     },
     {
-      label: "Focus",
+      name: "Focus",
+      icon: Timer,
       value: `${qScore.points}/${qScore.max_points}`,
-      pill: `${pctOf(qScore.points, qScore.max_points)}%`,
-      pillClass: "bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)]",
+      pct: pctOf(qScore.points, qScore.max_points),
+      barClass: "bg-[#f18bb3]",
+      iconClass: "text-[#176db5] dark:text-[#9eccee]",
       to: "/progress",
     },
   ];
+
+  // Determine the user's real next task (prioritize pending + high priority + earliest time)
+  const pendingTasks = dash.tasks_today
+    .filter((t) => t.status !== "completed")
+    .sort((a, b) => {
+      const rank = { high: 0, medium: 1, low: 2 };
+      const pDiff = rank[a.priority] - rank[b.priority];
+      if (pDiff !== 0) return pDiff;
+      return (a.start_time || "99:99").localeCompare(b.start_time || "99:99");
+    });
+  const nextTask = pendingTasks[0] ?? null;
+
+  const topGoals = dash.goals.slice(0, 2);
 
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,13 +398,20 @@ export function HomePage() {
     quickAddTask.mutate(val);
   };
 
-  const priorities = dash.tasks_today.slice(0, 6);
-  const doneCount = dash.tasks_today_completed;
-  const totalCount = dash.tasks_today_total;
-  const topGoals = dash.goals.slice(0, 4);
+  const scoreCaption =
+    dash.productivity_score >= 70
+      ? "You're doing great!"
+      : dash.productivity_score >= 40
+      ? "Steady progress today"
+      : "Start with one quick win";
+
+  const sparkPoints =
+    trendStats.points.length >= 2
+      ? trendStats.points
+      : [Math.max(0, dash.productivity_score - 8), dash.productivity_score];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5 sm:gap-6">
       {error && (
         <InlineError
           offline={!online}
@@ -241,101 +421,209 @@ export function HomePage() {
         />
       )}
 
-      {/* Greeting & Daily Overview */}
-      <section aria-label="Daily overview" className="flex flex-col gap-1 text-left">
+      {/* 1. Greeting */}
+      <section aria-label="Greeting" className="flex flex-col gap-1 text-left">
         <div className="flex items-center gap-2">
-          <h1 className="font-display text-[30px] sm:text-[34px] font-bold leading-[1.16] tracking-[-0.02em] text-[var(--ink)]">
+          <h1 className="font-display text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {greetingForHour(now.getHours())}, {firstName}
           </h1>
           {isFetching && !isLoading && online && <SyncingPill />}
         </div>
-        <p className="text-[14px] font-normal text-[var(--ink-muted)]">
-          Let&apos;s make today productive
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-[var(--ink-muted)]">
+          <span>A new day. Make it count.</span>
+          <Target className="h-4 w-4 text-[#f18bb3] shrink-0" strokeWidth={2.2} aria-hidden="true" />
           {dash.overdue_count > 0 && (
-            <span className="ml-2 inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums">
+            <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums">
               {dash.overdue_count} overdue
             </span>
           )}
-        </p>
+        </div>
       </section>
 
-      {/* Open Segmented Productivity Score Gauge + 4 Compact Glass Metric Cards */}
-      <section aria-label="Productivity score" className="flex flex-col items-center gap-4">
-        <SegmentedScoreGauge
+      {/* 2. Productivity Score Horizontal Glass Card */}
+      <section
+        aria-label="Productivity score"
+        className="surface-card rounded-[24px] p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
+      >
+        <CircularScoreGauge
           score={dash.productivity_score}
           onClick={() => setScoreInfoOpen(true)}
         />
 
-        <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {metricCards.map(({ label, value, pill, pillClass, to }) => (
-            <Link
-              key={label}
-              to={to}
-              className="surface-card pressable rounded-[16px] px-3.5 py-2.5 flex flex-col justify-between gap-1.5 hover:bg-[var(--card-hover)]"
+        <div className="w-px self-stretch bg-[var(--line)] shrink-0" aria-hidden="true" />
+
+        <div className="flex-1 min-w-0 flex flex-col gap-1.5 text-left">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-[15.5px] sm:text-[17px] font-bold text-[var(--ink)] truncate">
+              Productivity Score
+            </h2>
+            <button
+              type="button"
+              onClick={() => setScoreInfoOpen(true)}
+              aria-label="View productivity score breakdown"
+              className="pressable text-[var(--ink-muted)] hover:text-[var(--ink)] p-0.5 rounded-full cursor-pointer shrink-0"
             >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[12px] font-normal text-[var(--ink-muted)]">{label}</span>
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums whitespace-nowrap",
-                    pillClass
-                  )}
-                >
-                  {pill}
-                  <ArrowUpRight className="h-3 w-3 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+              <Info className="h-[18px] w-[18px]" strokeWidth={2} />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {trendStats.delta !== null ? (
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold tabular-nums",
+                  trendStats.delta >= 0
+                    ? "bg-[var(--success-soft)] text-[var(--on-success-soft)]"
+                    : "bg-[var(--danger-soft)] text-[var(--on-danger-soft)]"
+                )}
+              >
+                {trendStats.delta >= 0 ? (
+                  <ArrowUp className="h-3 w-3 shrink-0" strokeWidth={2.5} />
+                ) : (
+                  <ArrowDown className="h-3 w-3 shrink-0" strokeWidth={2.5} />
+                )}
+                <span>
+                  {trendStats.delta >= 0 ? `${trendStats.delta}%` : `${Math.abs(trendStats.delta)}%`} this week
                 </span>
-              </div>
-              <span className="text-[16px] font-semibold text-[var(--ink)] tabular-nums leading-snug">
-                {value}
               </span>
-            </Link>
-          ))}
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--secondary-container)]/75 text-[var(--on-secondary-container)] text-[11.5px] font-semibold">
+                {dash.productivity_score}/100 today
+              </span>
+            )}
+          </div>
+
+          <WeeklySparkline points={sparkPoints} />
+
+          <div className="flex items-center gap-1 text-[12px] font-medium text-[var(--ink-muted)]">
+            <span className="truncate">{scoreCaption}</span>
+            <Star className="h-3.5 w-3.5 text-[#f59e0b] fill-[#f59e0b] shrink-0" aria-hidden="true" />
+          </div>
         </div>
       </section>
 
-      {/* Quick Actions Strip */}
-      <section aria-label="Quick actions" className="flex flex-col gap-2.5">
-        <div className="chip-scroller items-center gap-2 no-scrollbar pb-0.5">
-          <button
-            type="button"
-            disabled={!online || timerPending}
-            onClick={() =>
-              dash.active_session
-                ? stopTimer.mutate(dash.active_session.id)
-                : startTimer.mutate()
-            }
-            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[12.5px] font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+      {/* 3. Daily Metrics — 4 Equal Columns */}
+      <section aria-label="Daily metrics" className="grid grid-cols-4 gap-2 sm:gap-3">
+        {metricCards.map(({ name, icon: Icon, value, pct, barClass, iconClass, to }) => (
+          <Link
+            key={name}
+            to={to}
+            className="surface-card pressable rounded-[18px] px-2 py-3 sm:px-3.5 sm:py-3.5 flex flex-col items-center text-center gap-1.5 hover:bg-[var(--card-hover)]"
           >
-            {timerPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Timer className="h-4 w-4" strokeWidth={2} />
-            )}
-            <span>
-              {dash.active_session ? formatClock(activeElapsed) : "25m Focus"}
+            <Icon className={cn("h-5 w-5 sm:h-[22px] sm:w-[22px] shrink-0", iconClass)} strokeWidth={2.1} />
+            <span className="text-[11px] sm:text-[12px] font-medium text-[var(--ink-muted)] leading-none truncate w-full">
+              {name}
             </span>
-          </button>
+            <span className="font-mono text-[12.5px] sm:text-[14.5px] font-semibold tabular-nums text-[var(--ink)] leading-tight whitespace-nowrap">
+              {value}
+            </span>
+            <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden mt-0.5">
+              <div
+                className={cn("h-full rounded-full transition-all duration-300", barClass)}
+                style={{ width: `${Math.max(pct > 0 ? 8 : 0, pct)}%` }}
+              />
+            </div>
+          </Link>
+        ))}
+      </section>
 
-          <button
-            type="button"
-            onClick={() => setQuickAddOpen((v) => !v)}
-            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-pill text-[var(--ink)] text-[12.5px] font-semibold hover:bg-[var(--card-hover)] cursor-pointer"
-          >
-            <ListPlus className="h-4 w-4" strokeWidth={2} />
-            <span>Add priority</span>
-          </button>
+      {/* 4. Your Next Task — Highlighted Glass Card */}
+      <section aria-label="Your next task" className="flex flex-col gap-2.5">
+        <div
+          className={cn(
+            "rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 border backdrop-blur-xl shadow-[var(--card-shadow)] transition-colors",
+            "bg-[#cfe6fb]/75 border-white/85 dark:bg-[#174b68]/55 dark:border-[#9eccee]/25"
+          )}
+        >
+          <TargetDartArt className="w-12 h-12 sm:w-14 sm:h-14 shrink-0" />
 
-          <button
-            type="button"
-            onClick={() => navigate("/max")}
-            className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full glass-pill text-[var(--ink)] text-[12.5px] font-semibold hover:bg-[var(--card-hover)] cursor-pointer"
-          >
-            <Sparkles className="h-4 w-4 text-[var(--brand-pink)]" strokeWidth={2} />
-            <span>Ask MAX</span>
-          </button>
+          <div className="flex-1 min-w-0 flex flex-col gap-1 text-left">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center rounded-full bg-white/85 dark:bg-[#0f1d25]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#176db5] dark:text-[#a5cbea]">
+                Your Next Task
+              </span>
+              {nextTask && (
+                <span
+                  className={cn(
+                    "inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize",
+                    nextTask.priority === "high"
+                      ? "bg-[#ffd9e1] text-[#7b2947] dark:bg-[#722140] dark:text-[#ffd9e1]"
+                      : nextTask.priority === "medium"
+                      ? "bg-white/65 text-[var(--ink-muted)] dark:bg-[#1e2c34]/80 dark:text-[#c2c7cd]"
+                      : "bg-white/50 text-[var(--ink-subtle)] dark:bg-[#1e2c34]/60 dark:text-[#8c9197]"
+                  )}
+                >
+                  {nextTask.priority}
+                </span>
+              )}
+            </div>
+
+            {nextTask ? (
+              <>
+                <Link
+                  to="/routines?tab=tasks"
+                  className="font-display text-[15px] sm:text-[16px] font-bold text-[var(--ink)] leading-snug truncate hover:underline"
+                >
+                  {nextTask.title}
+                </Link>
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-muted)]">
+                  <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+                  <span className="tabular-nums truncate">
+                    {nextTask.start_time
+                      ? nextTask.start_time
+                      : nextTask.due_date
+                      ? `Due ${formatShortDate(nextTask.due_date)}`
+                      : formatShortDate(nextTask.scheduled_date)}{" "}
+                    • <span className="capitalize">{nextTask.category}</span>
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="font-display text-[15px] font-bold text-[var(--ink)] leading-snug truncate">
+                  {dash.tasks_today_total > 0 ? "All tasks completed!" : "No tasks scheduled yet"}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setQuickAddOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#176db5] dark:text-[#a5cbea] w-fit cursor-pointer hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
+                  <span>Add a task</span>
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {nextTask && (
+              <button
+                type="button"
+                disabled={!online || toggleTask.isPending}
+                onClick={() => toggleTask.mutate(nextTask)}
+                aria-label={`Mark ${nextTask.title} complete`}
+                className="pressable h-9 w-9 rounded-full bg-white/80 dark:bg-[#0f1d25]/70 border border-white dark:border-[#9eccee]/25 text-[#20a477] dark:text-[#6fdba8] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                title="Mark done"
+              >
+                <Check className="h-4 w-4" strokeWidth={2.6} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => (nextTask ? navigate("/routines?tab=tasks") : setQuickAddOpen((v) => !v))}
+              aria-label={nextTask ? "Open tasks" : "Add task"}
+              className="pressable h-9 w-9 rounded-full bg-[#78b9e8]/45 dark:bg-[#1b435d]/80 border border-white/80 dark:border-[#9eccee]/30 text-[#102b50] dark:text-[#e6f2ff] flex items-center justify-center cursor-pointer"
+            >
+              {nextTask ? (
+                <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
+              ) : (
+                <Plus className="h-4 w-4" strokeWidth={2.4} />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Inline Quick-Add Priority Form */}
+        {/* Inline Quick-Add Form */}
         {quickAddOpen && (
           <form
             onSubmit={handleQuickSubmit}
@@ -346,7 +634,7 @@ export function HomePage() {
               value={quickTitle}
               onChange={(e) => setQuickTitle(e.target.value)}
               placeholder="What matters most today?"
-              aria-label="New priority title"
+              aria-label="New task title"
               autoFocus
               className="flex-1 min-w-0 bg-transparent border-none focus:outline-none text-[14px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] px-2.5 py-1.5"
             />
@@ -360,180 +648,171 @@ export function HomePage() {
             </Button>
           </form>
         )}
-
-        {/* Active Focus Banner */}
-        {dash.active_session && (
-          <div className="hero-solid-blue rounded-[16px] px-4 py-3 flex items-center justify-between gap-3 text-white">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#f087a7] shrink-0" />
-              <div className="flex flex-col text-left">
-                <span className="text-[12px] font-semibold text-white/90">Deep work session</span>
-                <span className="font-mono text-[15px] font-semibold tabular-nums">
-                  {formatClock(activeElapsed)}
-                </span>
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={timerPending}
-              onClick={() => stopTimer.mutate(dash.active_session!.id)}
-              className="pressable px-3.5 py-1 rounded-full bg-white/20 hover:bg-white/28 text-white text-[12px] font-semibold cursor-pointer"
-            >
-              End
-            </button>
-          </div>
-        )}
       </section>
 
-      {/* Today's Priorities + Active Goals */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section aria-label="Today's priorities" className="lg:col-span-7 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-[18px] font-semibold text-[var(--ink)]">
-              Today&apos;s priorities
-            </h2>
-            <span className="text-[12px] font-semibold text-[var(--ink-muted)] tabular-nums">
-              {doneCount} of {totalCount} done
-            </span>
+      {/* 5. Deep Work Session Card */}
+      <section
+        aria-label="Deep work session"
+        className="surface-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3 relative overflow-hidden"
+      >
+        <div className="flex flex-col gap-3 min-w-0 text-left z-10">
+          <div className="flex items-start gap-2.5">
+            <AudioWaveform
+              className="h-5 w-5 text-[#176db5] dark:text-[#a5cbea] shrink-0 mt-0.5"
+              strokeWidth={2.2}
+            />
+            <div className="min-w-0">
+              <h2 className="font-display text-[16px] sm:text-[17px] font-bold text-[var(--ink)] leading-snug truncate">
+                Deep Work Session
+              </h2>
+              <p className="text-[12px] font-medium text-[var(--ink-muted)] truncate">
+                Focus • Learn • Achieve
+              </p>
+            </div>
           </div>
 
-          {priorities.length === 0 ? (
-            <div className="surface-card rounded-[16px] px-4 py-5 flex items-center justify-between gap-3 text-left">
-              <span className="text-[13.5px] text-[var(--ink-muted)]">
-                No tasks scheduled for today yet.
-              </span>
-              <Button size="sm" variant="soft" onClick={() => setQuickAddOpen(true)}>
-                Add task
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {priorities.map((t) => {
-                const done = t.status === "completed";
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    disabled={!online || toggleTask.isPending}
-                    onClick={() => toggleTask.mutate(t)}
-                    className={cn(
-                      "pressable w-full text-left rounded-[16px] px-4 py-3 flex items-center gap-3 cursor-pointer disabled:opacity-60",
-                      done ? "surface-card opacity-75" : "surface-card hover:bg-[var(--card-hover)]"
-                    )}
-                  >
-                    {done ? (
-                      <CheckCircle2
-                        className="h-[22px] w-[22px] text-[var(--success)] shrink-0"
-                        strokeWidth={2}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Circle
-                        className="h-[22px] w-[22px] text-[var(--secondary)] shrink-0"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <div className="flex-1 min-w-0 flex flex-col">
-                      <span
-                        className={cn(
-                          "text-[15px] font-semibold leading-snug truncate",
-                          done ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]"
-                        )}
-                      >
-                        {t.title}
-                      </span>
-                      <span className="text-[12px] font-normal text-[var(--ink-muted)] capitalize">
-                        {t.category}
-                        {t.start_time ? ` · ${t.start_time}` : ""}
-                      </span>
-                    </div>
-                    {!done && t.priority === "high" && (
-                      <span
-                        className="w-2 h-2 rounded-full bg-[var(--brand-pink)] shrink-0"
-                        aria-label="High priority"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </section>
+          <button
+            type="button"
+            disabled={!online || timerPending}
+            onClick={() =>
+              dash.active_session
+                ? stopTimer.mutate(dash.active_session.id)
+                : startTimer.mutate()
+            }
+            className={cn(
+              "pressable inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full font-semibold text-[13.5px] shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-50 w-fit",
+              dash.active_session
+                ? "bg-[#f18bb3] text-[#3f001c]"
+                : "bg-[var(--primary)] text-[var(--on-primary)]"
+            )}
+          >
+            {timerPending ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : dash.active_session ? (
+              <Square className="h-3.5 w-3.5 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 fill-current" />
+            )}
+            <span>{dash.active_session ? "End Session" : "Start Focus"}</span>
+          </button>
+        </div>
 
+        <div className="flex flex-col items-end justify-between gap-1 shrink-0 z-10">
+          <span className="font-mono text-[26px] sm:text-[30px] font-semibold leading-none tabular-nums text-[var(--ink)]">
+            {dash.active_session ? formatClock(activeElapsed) : "25:00"}
+          </span>
+          <StudyDeskArt className="w-[116px] sm:w-[132px] h-[66px] sm:h-[74px] -mb-2 -mr-1" />
+        </div>
+      </section>
+
+      {/* 6. Bottom Two-Column Grid: Active Goals + Streak */}
+      <section className="grid grid-cols-12 gap-3 items-stretch">
         {/* Active Goals */}
-        <section aria-label="Active goals" className="lg:col-span-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-[18px] font-semibold text-[var(--ink)]">
-              Active goals
-            </h2>
+        <div className="col-span-7 surface-card rounded-[22px] p-3.5 sm:p-4 flex flex-col justify-between gap-3 text-left">
+          <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Flag className="h-4 w-4 text-[var(--brand-navy)] dark:text-[var(--primary)] fill-current shrink-0" />
+              <h2 className="font-display text-[14.5px] sm:text-[15.5px] font-bold text-[var(--ink)] truncate">
+                Active Goals
+              </h2>
+            </div>
             <Link
               to="/routines?tab=goals"
-              className="text-[12px] font-semibold text-[var(--secondary)] hover:underline"
+              className="inline-flex items-center text-[11px] font-semibold text-[#176db5] dark:text-[#a5cbea] hover:underline shrink-0"
             >
-              All goals
+              View all <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
             </Link>
           </div>
 
           {topGoals.length === 0 ? (
-            <div className="surface-card rounded-[20px] p-4 flex items-center justify-between gap-3 text-left">
-              <span className="text-[13.5px] text-[var(--ink-muted)]">
-                Set a goal to track milestones.
-              </span>
-              <Button size="sm" variant="soft" onClick={() => navigate("/routines?tab=goals&new=1")}>
-                Add goal
+            <div className="flex-1 flex flex-col items-start justify-center gap-2 py-2">
+              <p className="text-[12px] text-[var(--ink-muted)] leading-snug">
+                No active goals yet.
+              </p>
+              <Button
+                size="sm"
+                variant="soft"
+                onClick={() => navigate("/routines?tab=goals&new=1")}
+              >
+                <Plus className="h-3.5 w-3.5" strokeWidth={2.4} /> Add goal
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 items-stretch">
-              {topGoals.map((g, idx) => (
-                <Link
-                  key={g.id}
-                  to="/routines?tab=goals"
-                  className="surface-card pressable h-full rounded-[20px] p-4 flex flex-col justify-between gap-3 hover:bg-[var(--card-hover)]"
-                >
-                  <div className="flex items-start justify-between gap-1.5">
-                    <span className="text-[14.5px] font-semibold leading-snug text-[var(--ink)] line-clamp-2">
-                      {g.title}
+            <div className="flex flex-col gap-3">
+              {topGoals.map((g, idx) => {
+                const GoalIcon = idx === 0 ? BookOpen : Award;
+                const doneMs = g.milestones.filter((m) => m.done).length;
+                const subText =
+                  g.milestones.length > 0
+                    ? `${doneMs}/${g.milestones.length} milestones`
+                    : `${g.current_value}/${g.target_value} ${g.unit}`;
+                return (
+                  <Link
+                    key={g.id}
+                    to="/routines?tab=goals"
+                    className="flex items-center gap-2.5 group min-w-0"
+                  >
+                    <span
+                      className={cn(
+                        "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
+                        idx === 0
+                          ? "bg-[#e7e2fc] text-[#5c4dc4] dark:bg-[#2a274d] dark:text-[#c7befc]"
+                          : "bg-[#d6eefa] text-[#176db5] dark:bg-[#174b68] dark:text-[#a5cbea]"
+                      )}
+                    >
+                      <GoalIcon className="h-4 w-4" strokeWidth={2} />
                     </span>
-                    {g.deadline ? (
-                      <span className="shrink-0 rounded-full bg-[var(--tertiary-container)] text-[var(--on-tertiary-container)] px-2 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap">
-                        {formatShortDate(g.deadline)}
-                      </span>
-                    ) : (
-                      <ChevronRight
-                        className="h-4 w-4 text-[var(--ink-muted)] shrink-0 mt-0.5"
-                        strokeWidth={2}
-                      />
-                    )}
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-[11.5px] text-[var(--ink-muted)] tabular-nums truncate">
-                        {g.current_value}/{g.target_value} {g.unit}
-                      </span>
-                      <span className="font-mono text-[11.5px] font-semibold text-[var(--ink)] tabular-nums">
-                        {g.progress_pct}%
-                      </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[12.5px] font-semibold text-[var(--ink)] truncate group-hover:underline">
+                        {g.title}
+                      </div>
+                      <div className="text-[10.5px] text-[var(--ink-muted)] truncate">
+                        {subText}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#176db5] dark:bg-[#a5cbea] transition-all duration-300"
+                            style={{ width: `${Math.min(100, Math.max(0, g.progress_pct))}%` }}
+                          />
+                        </div>
+                        <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink)] shrink-0">
+                          {g.progress_pct}%
+                        </span>
+                      </div>
                     </div>
-                    <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all duration-300",
-                          idx % 2 === 0
-                            ? "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)]"
-                            : "bg-[var(--brand-navy)] dark:bg-[var(--primary)]"
-                        )}
-                        style={{ width: `${Math.min(100, Math.max(0, g.progress_pct))}%` }}
-                      />
-                    </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
-        </section>
-      </div>
+        </div>
+
+        {/* Streak Card */}
+        <Link
+          to="/routines?tab=habits"
+          className={cn(
+            "col-span-5 pressable rounded-[22px] p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden border backdrop-blur-xl shadow-[var(--card-shadow)] text-left",
+            "bg-gradient-to-br from-[#ece8ff]/85 via-white/75 to-[#dbeafe]/80 border-white/90",
+            "dark:from-[#232042]/75 dark:via-[#13212a]/80 dark:to-[#174b68]/55 dark:border-[#42474d]/50"
+          )}
+        >
+          <div className="flex flex-col gap-1 z-10">
+            <span className="h-8 w-8 rounded-full bg-[#ffe8e0] dark:bg-[#4a2622] flex items-center justify-center mb-1">
+              <Flame className="h-5 w-5 text-[#ff6b4a] fill-[#ff923c]" strokeWidth={1.8} />
+            </span>
+            <div className="font-display text-[19px] sm:text-[21px] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ink)] tabular-nums">
+              {dash.current_streak} Day
+              <br />
+              Streak
+            </div>
+            <p className="text-[11.5px] font-medium text-[var(--ink-muted)] mt-0.5">
+              {dash.current_streak > 0 ? "Keep going!" : "Start today"}
+            </p>
+          </div>
+          <StreakMountainArt className="absolute -bottom-1 -right-2 w-[88px] sm:w-[104px] h-[72px] sm:h-[84px] opacity-95 pointer-events-none" />
+        </Link>
+      </section>
 
       {/* Productivity Score Breakdown Modal */}
       <ModalSheet
@@ -563,7 +842,7 @@ export function HomePage() {
                 </div>
                 <div className="h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
                   <div
-                    className="h-full bg-[var(--brand-navy)] dark:bg-[var(--primary)] rounded-full transition-all duration-300"
+                    className="h-full bg-[#176db5] dark:bg-[#a5cbea] rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(100, pct)}%` }}
                   />
                 </div>

@@ -202,7 +202,7 @@ export function AppShell() {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 lg:pl-[272px] min-w-0 flex flex-col px-safe">
-        {/* Sticky Frosted Glass Top App Header (exact match to reference) */}
+        {/* Sticky Frosted Glass Top App Header */}
         <header className="lg:hidden sticky top-0 z-20 glass-header pt-safe">
           <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
             <button
@@ -211,29 +211,50 @@ export function AppShell() {
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
               aria-label="Rise OS Home"
             >
-              <RiseLogoMark size={28} variant="bare" />
+              <RiseLogoMark size={screen === "home" ? 36 : 28} variant="bare" />
               <div className="flex flex-col min-w-0">
-                <span className="font-display text-[16px] font-bold text-[var(--ink)] leading-none">
+                <span
+                  className={cn(
+                    "font-display font-bold text-[var(--ink)] leading-none tracking-[-0.015em]",
+                    screen === "home" ? "text-[18px]" : "text-[16px]"
+                  )}
+                >
                   Rise OS
                 </span>
-                <span className="text-[12px] font-semibold text-[var(--ink-muted)] tabular-nums leading-tight mt-0.5">
-                  {dateLabel}
+                <span
+                  className={cn(
+                    "text-[var(--ink-muted)] leading-tight mt-0.5 truncate",
+                    screen === "home"
+                      ? "text-[11px] font-medium"
+                      : "text-[12px] font-semibold tabular-nums"
+                  )}
+                >
+                  {screen === "home" ? "Become Better, Every Day." : dateLabel}
                 </span>
               </div>
             </button>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               {/* Frosted Streak Pill Badge */}
               <div
                 role="status"
                 aria-label={`${streak} day streak`}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full glass-pill text-[var(--ink)]"
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full glass-pill text-[var(--ink)]",
+                  screen === "home" ? "px-3.5 py-1.5" : "px-3 py-1"
+                )}
               >
                 <Flame
-                  className="h-[16px] w-[16px] text-[var(--brand-pink)] fill-[var(--brand-pink)]"
+                  className={cn(
+                    screen === "home"
+                      ? "h-[17px] w-[17px] text-[#ff6b4a] fill-[#ff8c42]"
+                      : "h-[16px] w-[16px] text-[var(--brand-pink)] fill-[var(--brand-pink)]"
+                  )}
                   strokeWidth={1.8}
                 />
-                <span className="text-[12px] font-semibold tabular-nums">{streak}d</span>
+                <span className="font-mono text-[12.5px] font-semibold tabular-nums">
+                  {streak}d
+                </span>
               </div>
 
               {/* Circular Profile Avatar (links directly to /profile Settings) */}
@@ -241,20 +262,34 @@ export function AppShell() {
                 type="button"
                 onClick={() => navigate("/profile")}
                 aria-label={`${user?.name || "User"} profile and settings`}
-                className={cn(
-                  "pressable inline-flex items-center justify-center rounded-full overflow-hidden border shadow-sm cursor-pointer",
-                  screen === "profile"
-                    ? "ring-2 ring-[var(--primary)] border-transparent"
-                    : "border-white/90 dark:border-[#42474d]/50"
-                )}
+                className="pressable relative inline-flex items-center justify-center rounded-full cursor-pointer"
               >
-                <UserAvatar
-                  name={user?.name}
-                  email={user?.email}
-                  avatarInitials={user?.avatar_initials}
-                  avatarData={user?.avatar_data}
-                  size="sm"
-                />
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-full overflow-hidden border-2 shadow-sm",
+                    screen === "profile"
+                      ? "border-[var(--primary)]"
+                      : "border-white/95 dark:border-[#42474d]/60"
+                  )}
+                >
+                  <UserAvatar
+                    name={user?.name}
+                    email={user?.email}
+                    avatarInitials={user?.avatar_initials}
+                    avatarData={user?.avatar_data}
+                    size={screen === "home" ? "md" : "sm"}
+                    className={screen === "home" ? "h-11 w-11 text-[14px]" : undefined}
+                  />
+                </span>
+                {screen === "home" && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-[#07151d]",
+                      online ? "bg-[#20a477]" : "bg-[var(--ink-subtle)]"
+                    )}
+                  />
+                )}
               </button>
             </div>
           </div>
