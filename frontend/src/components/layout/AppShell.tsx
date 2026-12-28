@@ -12,9 +12,9 @@ import {
   WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
+import { UserAvatar } from "@/components/profile/AvatarEditorModal";
 import { RiseBrandLockup } from "@/components/ui/BrandArt";
 import { useAuth } from "@/lib/auth";
-import { userInitials } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +83,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const screen = screenKey(location.pathname);
   const keyboardOpen = useKeyboardOpen();
-  const initials = userInitials(user?.name, user?.email, user?.avatar_initials);
 
   useEffect(() => {
     if (online && wasOfflineRef.current) {
@@ -138,9 +137,13 @@ export function AppShell() {
           onClick={() => navigate("/profile")}
           className="pressable mt-3 pt-3 border-t border-[var(--line)] flex items-center gap-2.5 px-1 text-left cursor-pointer w-full"
         >
-          <div className="h-9 w-9 aspect-square rounded-xl bg-[var(--accent)] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-            {initials}
-          </div>
+          <UserAvatar
+            name={user?.name}
+            email={user?.email}
+            avatarInitials={user?.avatar_initials}
+            avatarData={user?.avatar_data}
+            size="sm"
+          />
           <div className="min-w-0 flex-1 leading-snug">
             <div className="text-[13px] font-semibold text-[var(--ink)] break-words line-clamp-1">{user?.name}</div>
             <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">{user?.email}</div>

@@ -3,7 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 export type ThemeMode = "light" | "dark" | "system";
 export type GlassMode = "standard" | "subtle" | "reduced";
 
-const THEME_STORAGE_KEY = "rise_theme_v2";
+const THEME_STORAGE_KEY = "rise_theme_v3";
 
 interface ThemeCtx {
   theme: ThemeMode;
@@ -17,10 +17,10 @@ interface ThemeCtx {
 const ThemeContext = createContext<ThemeCtx | null>(null);
 
 function readStoredTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
   if (saved === "light" || saved === "dark" || saved === "system") return saved;
-  return "dark";
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

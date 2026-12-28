@@ -1,40 +1,171 @@
 import React, { useEffect, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { useMutation } from "@tanstack/react-query";
 import {
+  ArrowLeft,
+  BarChart3,
   Bell,
+  BookOpen,
+  CalendarCheck2,
+  Camera,
+  Check,
   ChevronRight,
-  Flame,
+  Globe,
+  HelpCircle,
+  Home,
+  Info,
   Lock,
   LogOut,
-  Palette,
+  Moon,
   RotateCcw,
   ShieldCheck,
-  Target,
+  Sparkles,
   Trash2,
-  UserPen,
+  UserCog,
+  UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AvatarEditorModal, UserAvatar } from "@/components/profile/AvatarEditorModal";
+import { RiseLogoMark } from "@/components/ui/BrandArt";
 import {
-  Badge,
   Button,
   Field,
   Input,
   ModalSheet,
   Select,
-  SurfaceCard,
 } from "@/components/ui/primitives";
 import { DisabledHint } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { userInitials } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
-import { useTheme, type GlassMode, type ThemeMode } from "@/lib/theme";
-import type { DashboardPayload, ProfilePayload } from "@/types/api";
+import { useTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
+import type { ProfilePayload } from "@/types/api";
+
+const APP_VERSION = "1.0.0";
+
+const FEATURE_GUIDE = [
+  {
+    icon: Home,
+    title: "Home",
+    description:
+      "Your daily command center with a live greeting, date, productivity score gauge, active streak, quick actions, and a snapshot of today's progress.",
+    howTo:
+      "Open Home each morning to review your score and streak. Use the quick actions to add a task, habit, or study note in one tap.",
+  },
+  {
+    icon: CalendarCheck2,
+    title: "Routines",
+    description:
+      "Organize daily tasks, repeating routines (daily, weekly, or custom days), habits with streak tracking, short- and long-term goals, and your calendar schedule.",
+    howTo:
+      "Switch tabs to manage Tasks, Routines, Habits, Goals, and Calendar. Tap any task or habit to complete it and watch your streaks and daily score update automatically.",
+  },
+  {
+    icon: BookOpen,
+    title: "Learn",
+    description:
+      "Full study workspace with subjects and topics, study notes, daily quizzes, the SSC CGL Tier-I mock test (100 questions, 60 min, +2/−0.5), separated Starter GK and Current Affairs, spaced revision, and a study timer.",
+    howTo:
+      "Pick a subject to track topic progress or write notes. Start a Daily Quiz or Tier-I Mock Test for timed scoring, run the Study Timer to log focus hours, and revisit due topics in Revision.",
+  },
+  {
+    icon: Sparkles,
+    title: "MAX AI",
+    description:
+      "Personal AI productivity assistant powered by the Google Gemini API. Supports model selection, file attachments, voice input, study planning, note summaries, and natural-language actions.",
+    howTo:
+      "Type or speak a question, attach text files with +, or switch models from the selector. MAX always asks for your confirmation before creating, editing, or deleting workspace data.",
+  },
+  {
+    icon: BarChart3,
+    title: "Progress",
+    description:
+      "Daily, weekly, and monthly analytics including task completion stats, habit consistency, goal rates, Daily Study Hours (last 10 days), subject-wise performance, and actionable insights.",
+    howTo:
+      "Use the period selector to compare trends over time. Check subject accuracy and Daily Study Hours to spot strong areas and topics that need extra revision.",
+  },
+  {
+    icon: UserRound,
+    title: "Profile & Settings",
+    description:
+      "Manage your photo, personal details, daily targets, Light/Dark theme, notification alerts, language preference, password, data reset, and account security.",
+    howTo:
+      "Tap your photo or Edit to upload, capture, crop, or remove your profile picture. Toggle Dark Mode anytime under Preferences — it applies instantly and saves to your account.",
+  },
+];
+
+function SettingRow({
+  icon: Icon,
+  label,
+  value,
+  onClick,
+  trailing,
+}: {
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  label: string;
+  value?: string;
+  onClick?: () => void;
+  trailing?: React.ReactNode;
+}) {
+  const inner = (
+    <>
+      <span className="flex items-center gap-3 min-w-0">
+        <span className="h-9 w-9 rounded-lg bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+        </span>
+        <span className="text-[14.5px] font-medium text-[var(--ink)] truncate">
+          {label}
+        </span>
+      </span>
+      <span className="flex items-center gap-1.5 shrink-0">
+        {value && (
+          <span className="text-[12.5px] font-normal text-[var(--ink-subtle)] truncate max-w-[110px]">
+            {value}
+          </span>
+        )}
+        {trailing ?? (
+          <ChevronRight
+            className="h-[18px] w-[18px] text-[var(--ink-subtle)]"
+            strokeWidth={2}
+          />
+        )}
+      </span>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="pressable w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] transition-colors cursor-pointer"
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return (
+    <div className="w-full min-h-[52px] px-4 py-2.5 flex items-center justify-between gap-3 text-left">
+      {inner}
+    </div>
+  );
+}
+
+function SectionHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-subtle)] px-1">
+      {children}
+    </h2>
+  );
+}
 
 export function ProfilePage() {
+  const navigate = useNavigate();
   const online = useOnlineStatus();
   const { user, targets, applyProfile, logout } = useAuth();
-  const { theme, setTheme, setGlassMode } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const [name, setName] = useState(user?.name || "");
   const [bio, setBio] = useState(user?.bio || "");
@@ -43,21 +174,22 @@ export function ProfilePage() {
   const [dailyHabits, setDailyHabits] = useState(targets?.daily_habits_target ?? 3);
   const [dailyStudy, setDailyStudy] = useState(targets?.daily_study_minutes ?? 120);
   const [dailyQuiz, setDailyQuiz] = useState(targets?.daily_quiz_questions ?? 10);
-  const [themeVal, setThemeVal] = useState<ThemeMode>(theme);
-  const [glassVal, setGlassVal] = useState<GlassMode>(targets?.glass_mode || "standard");
   const [remEnabled, setRemEnabled] = useState(targets?.reminders_enabled ?? true);
   const [browserNotif, setBrowserNotif] = useState(targets?.browser_notifications ?? false);
+  const [language, setLanguage] = useState(targets?.language || "en");
 
   const [notifPerm, setNotifPerm] = useState<string>(
     typeof Notification !== "undefined" ? Notification.permission : "unsupported"
   );
 
-  // Settings screens (modal sheets)
-  const [editOpen, setEditOpen] = useState(false);
-  const [targetsOpen, setTargetsOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  // Modal sheets
+  const [avatarOpen, setAvatarOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [securityOpen, setSecurityOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [curPw, setCurPw] = useState("");
   const [newPw, setNewPw] = useState("");
@@ -66,6 +198,8 @@ export function ProfilePage() {
   const [resetText, setResetText] = useState("");
   const [delOpen, setDelOpen] = useState(false);
   const [delPw, setDelPw] = useState("");
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [themeSaving, setThemeSaving] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -78,21 +212,13 @@ export function ProfilePage() {
       setDailyHabits(targets.daily_habits_target);
       setDailyStudy(targets.daily_study_minutes);
       setDailyQuiz(targets.daily_quiz_questions);
-      setThemeVal(theme);
-      setGlassVal(targets.glass_mode);
       setRemEnabled(targets.reminders_enabled);
       setBrowserNotif(targets.browser_notifications);
+      setLanguage(targets.language || "en");
     }
-  }, [user, targets, theme]);
+  }, [user, targets]);
 
-  const dashQ = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: () => api.get<DashboardPayload>("/api/dashboard"),
-    enabled: Boolean(user),
-    staleTime: 30_000,
-  });
-
-  const saveProfile = useMutation({
+  const saveAccount = useMutation({
     mutationFn: () =>
       api.put<ProfilePayload>("/api/profile", {
         name: name.trim(),
@@ -102,37 +228,99 @@ export function ProfilePage() {
         daily_habits_target: dailyHabits,
         daily_study_minutes: dailyStudy,
         daily_quiz_questions: dailyQuiz,
-        theme: themeVal,
-        glass_mode: glassVal,
+      }),
+    onSuccess: (p) => {
+      applyProfile(p);
+      setAccountOpen(false);
+      toast.success("Account settings saved.");
+    },
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Could not save account settings."),
+  });
+
+  const saveNotifications = useMutation({
+    mutationFn: () =>
+      api.put<ProfilePayload>("/api/profile", {
         reminders_enabled: remEnabled,
         browser_notifications: browserNotif,
       }),
     onSuccess: (p) => {
       applyProfile(p);
-      setTheme(p.targets.theme);
-      setGlassMode(p.targets.glass_mode);
-      setEditOpen(false);
-      setTargetsOpen(false);
-      setAppearanceOpen(false);
       setNotifOpen(false);
-      toast.success("Profile & preferences saved.");
+      toast.success("Notification preferences saved.");
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not save profile."),
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Could not save preferences."),
   });
 
+  const saveLanguage = useMutation({
+    mutationFn: (lang: string) =>
+      api.put<ProfilePayload>("/api/profile", { language: lang }),
+    onSuccess: (p) => {
+      applyProfile(p);
+      setLangOpen(false);
+      toast.success("Language saved.");
+    },
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Could not save language."),
+  });
+
+  const handleSaveAvatar = async (avatarData: string | null) => {
+    setAvatarSaving(true);
+    try {
+      const updated = await api.put<ProfilePayload>("/api/profile", {
+        avatar_data: avatarData,
+      });
+      applyProfile(updated);
+      toast.success(avatarData ? "Profile photo updated." : "Profile photo removed.");
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.detail : "Could not update profile photo.";
+      toast.error(msg);
+      throw new Error(msg);
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
+  const isDark = resolvedTheme === "dark";
+
+  const handleToggleDarkMode = async () => {
+    const next = isDark ? "light" : "dark";
+    setTheme(next);
+    if (!online) {
+      toast.warning("Theme applied locally. Reconnect to sync across devices.");
+      return;
+    }
+    setThemeSaving(true);
+    try {
+      const updated = await api.put<ProfilePayload>("/api/profile", { theme: next });
+      applyProfile(updated);
+    } catch {
+      toast.warning("Theme applied locally, but could not sync to your account.");
+    } finally {
+      setThemeSaving(false);
+    }
+  };
+
   const changePw = useMutation({
-    mutationFn: () => api.post("/api/auth/change-password", { current_password: curPw, new_password: newPw }),
+    mutationFn: () =>
+      api.post("/api/auth/change-password", {
+        current_password: curPw,
+        new_password: newPw,
+      }),
     onSuccess: () => {
       toast.success("Password updated.");
       setPwOpen(false);
       setCurPw("");
       setNewPw("");
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Failed to update password."),
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Failed to update password."),
   });
 
   const resetData = useMutation({
-    mutationFn: () => api.post("/api/profile/reset", { scope: resetScope, confirm_text: resetText }),
+    mutationFn: () =>
+      api.post("/api/profile/reset", { scope: resetScope, confirm_text: resetText }),
     onSuccess: () => {
       toast.success("Data reset completed.");
       setResetOpen(false);
@@ -140,7 +328,8 @@ export function ProfilePage() {
       setResetText("");
       window.location.reload();
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Reset failed."),
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Reset failed."),
   });
 
   const deleteAccount = useMutation({
@@ -149,7 +338,8 @@ export function ProfilePage() {
       toast.success("Account deleted.");
       await logout();
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Account deletion failed."),
+    onError: (e: Error) =>
+      toast.error(e instanceof ApiError ? e.detail : "Account deletion failed."),
   });
 
   const requestNotif = async () => {
@@ -163,269 +353,326 @@ export function ProfilePage() {
     if (res === "granted") toast.success("Browser notifications enabled.");
   };
 
-  const themeLabel = themeVal === "dark" ? "Dark" : themeVal === "system" ? "System" : "Light";
-
-  const settingGroups = [
-    {
-      heading: "Account",
-      rows: [
-        { label: "Edit Profile", value: tz, icon: UserPen, onClick: () => setEditOpen(true) },
-        { label: "Account & Security", value: "Manage", icon: ShieldCheck, onClick: () => setSecurityOpen(true) },
-      ],
-    },
-    {
-      heading: "Preferences",
-      rows: [
-        { label: "Daily Targets", value: `${dailyTasks}t • ${dailyStudy}m`, icon: Target, onClick: () => setTargetsOpen(true) },
-        { label: "Appearance", value: themeLabel, icon: Palette, onClick: () => setAppearanceOpen(true) },
-        { label: "Notifications", value: remEnabled ? "On" : "Off", icon: Bell, onClick: () => setNotifOpen(true) },
-      ],
-    },
-  ];
-
-  const initials = userInitials(user?.name, user?.email);
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate("/");
+    }
+  };
 
   return (
-    <div className="space-y-4 max-w-[760px]">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0 text-left">
-          <h2 className="text-[24px] sm:text-[26px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
-            Profile
-          </h2>
-          <p className="text-[13px] font-medium text-[var(--ink-muted)]">Settings</p>
-        </div>
-        <div
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
-          title="Current active streak"
-        >
-          <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
-          <span>{dashQ.data ? `${dashQ.data.current_streak}d` : dashQ.isLoading ? "…" : "—"}</span>
-        </div>
-      </div>
-
-      {/* User Identity Card */}
-      <div className="surface-card rounded-[20px] p-4 flex items-center gap-4 text-left">
-        <div className="h-14 w-14 aspect-square rounded-2xl bg-[var(--accent)] text-white text-lg font-bold flex items-center justify-center shrink-0">
-          {initials}
-        </div>
-        <div className="min-w-0 flex-1 space-y-1">
-          <h3 className="text-[18px] font-semibold tracking-[-0.02em] leading-snug text-[var(--ink)] break-words">
-            {user?.name}
-          </h3>
-          <p className="text-xs font-normal text-[var(--ink-muted)] break-all">{user?.email}</p>
-          {user?.bio && <Badge tone="neutral">{user.bio}</Badge>}
-        </div>
-      </div>
-
-      {/* Grouped Settings Sections */}
-      {settingGroups.map((group) => (
-        <div key={group.heading} className="space-y-2 text-left">
-          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)] px-1">
-            {group.heading}
-          </h3>
-          <SurfaceCard className="p-0 overflow-hidden">
-            <div className="divide-y divide-[var(--line)]">
-              {group.rows.map(({ label, value, icon: Icon, onClick }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={onClick}
-                  className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
-                >
-                  <span className="flex items-center gap-3 min-w-0">
-                    <span className="h-9 w-9 rounded-xl bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
-                    </span>
-                    <span className="text-[14px] font-medium text-[var(--ink)] truncate">{label}</span>
-                  </span>
-                  <span className="flex items-center gap-1.5 shrink-0 text-xs font-medium text-[var(--ink-subtle)] tabular-nums">
-                    <span className="truncate max-w-[120px]">{value}</span>
-                    <ChevronRight className="h-[18px] w-[18px]" strokeWidth={2} />
-                  </span>
-                </button>
-              ))}
-            </div>
-          </SurfaceCard>
-        </div>
-      ))}
-
-      {/* Session Group */}
-      <div className="space-y-2 text-left">
-        <h3 className="text-[12px] font-semibold uppercase tracking-wider text-[var(--ink-subtle)] px-1">
-          Session
-        </h3>
+    <div className="space-y-5 max-w-[680px]">
+      {/* Top Bar: Back Arrow + Settings Title */}
+      <header className="flex items-center gap-3 min-h-[44px]">
         <button
           type="button"
-          onClick={logout}
-          className="pressable w-full min-h-[46px] rounded-[20px] bg-[var(--danger-soft)] border border-[var(--danger)]/20 text-[var(--danger)] text-sm font-medium flex items-center justify-center gap-2 hover:opacity-90 cursor-pointer"
+          onClick={handleBack}
+          aria-label="Go back"
+          className="pressable h-10 w-10 rounded-full bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink)] flex items-center justify-center hover:bg-[var(--card-hover)] cursor-pointer shrink-0"
         >
-          <LogOut className="h-[18px] w-[18px]" strokeWidth={2} /> Sign Out
+          <ArrowLeft className="h-[19px] w-[19px]" strokeWidth={2} />
         </button>
-      </div>
+        <h1 className="text-[22px] sm:text-[24px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
+          Settings
+        </h1>
+      </header>
 
-      {/* Edit Profile Sheet */}
-      <ModalSheet open={editOpen} onClose={() => setEditOpen(false)} title="Edit Profile">
-        <div className="space-y-4">
-          <Field label="Name">
-            <Input value={name} onChange={(e) => setName(e.target.value)} />
-          </Field>
-          <Field label="Bio / Exam Goal">
-            <Input
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="e.g., SSC CGL 2026 Tier-I aspirant"
+      {/* Profile Header Card */}
+      <section className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] p-4 flex items-center gap-3.5 text-left">
+        <button
+          type="button"
+          onClick={() => setAvatarOpen(true)}
+          aria-label="Change profile photo"
+          className="pressable relative shrink-0 rounded-full cursor-pointer group"
+        >
+          <UserAvatar
+            name={user?.name}
+            email={user?.email}
+            avatarInitials={user?.avatar_initials}
+            avatarData={user?.avatar_data}
+            size="lg"
+          />
+          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center shadow-sm group-hover:text-[var(--accent)]">
+            <Camera className="h-3.5 w-3.5" strokeWidth={2} />
+          </span>
+        </button>
+
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="text-[16.5px] font-semibold tracking-[-0.018em] leading-snug text-[var(--ink)] break-words">
+            {user?.name || "Account"}
+          </div>
+          <div className="text-[13px] font-normal text-[var(--ink-muted)] break-all">
+            {user?.email}
+          </div>
+        </div>
+
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setAccountOpen(true)}
+          className="shrink-0"
+        >
+          Edit
+        </Button>
+      </section>
+
+      {/* ACCOUNT */}
+      <section className="space-y-2 text-left">
+        <SectionHeading>Account</SectionHeading>
+        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+          <SettingRow
+            icon={UserCog}
+            label="Account Settings"
+            onClick={() => setAccountOpen(true)}
+          />
+          <SettingRow
+            icon={ShieldCheck}
+            label="Privacy & Security"
+            onClick={() => setSecurityOpen(true)}
+          />
+        </div>
+      </section>
+
+      {/* PREFERENCES */}
+      <section className="space-y-2 text-left">
+        <SectionHeading>Preferences</SectionHeading>
+        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+          <SettingRow
+            icon={Bell}
+            label="Notifications"
+            onClick={() => setNotifOpen(true)}
+          />
+          <SettingRow
+            icon={Moon}
+            label="Dark Mode"
+            trailing={
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isDark}
+                aria-label="Toggle Dark Mode"
+                disabled={themeSaving}
+                onClick={handleToggleDarkMode}
+                className={cn(
+                  "pressable relative inline-flex h-[28px] w-[48px] items-center rounded-full border transition-colors duration-200 cursor-pointer disabled:opacity-70 shrink-0",
+                  isDark
+                    ? "bg-[var(--accent)] border-[var(--accent)]"
+                    : "bg-[var(--card-inset)] border-[var(--line-strong)]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform duration-200",
+                    isDark ? "translate-x-[22px]" : "translate-x-[2px]"
+                  )}
+                />
+              </button>
+            }
+          />
+          <SettingRow
+            icon={Globe}
+            label="Language"
+            value={language === "en" ? "English" : language}
+            onClick={() => setLangOpen(true)}
+          />
+        </div>
+      </section>
+
+      {/* SUPPORT */}
+      <section className="space-y-2 text-left">
+        <SectionHeading>Support</SectionHeading>
+        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+          <SettingRow
+            icon={HelpCircle}
+            label="Help & Support"
+            onClick={() => setHelpOpen(true)}
+          />
+          <SettingRow
+            icon={Info}
+            label="About"
+            value={`v${APP_VERSION}`}
+            onClick={() => setAboutOpen(true)}
+          />
+        </div>
+      </section>
+
+      {/* LOGOUT */}
+      <section className="pt-1">
+        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden">
+          <button
+            type="button"
+            onClick={logout}
+            className="pressable w-full min-h-[52px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
+          >
+            <span className="h-9 w-9 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
+              <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
+            </span>
+            <span className="text-[14.5px] font-medium text-[var(--danger)]">
+              Logout
+            </span>
+          </button>
+        </div>
+      </section>
+
+      {/* Avatar Editor Modal */}
+      <AvatarEditorModal
+        open={avatarOpen}
+        onClose={() => setAvatarOpen(false)}
+        name={user?.name}
+        email={user?.email}
+        avatarInitials={user?.avatar_initials}
+        currentAvatar={user?.avatar_data}
+        saving={avatarSaving}
+        onSave={handleSaveAvatar}
+      />
+
+      {/* Account Settings Sheet (Profile + Photo + Daily Targets) */}
+      <ModalSheet
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title="Account Settings"
+      >
+        <div className="space-y-5">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5">
+            <UserAvatar
+              name={name || user?.name}
+              email={user?.email}
+              avatarInitials={user?.avatar_initials}
+              avatarData={user?.avatar_data}
+              size="lg"
             />
-          </Field>
-          <Field label="Timezone">
-            <Select value={tz} onChange={(e) => setTz(e.target.value)}>
-              <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
-              <option value="UTC">UTC</option>
-              <option value="Asia/Dubai">Asia/Dubai</option>
-              <option value="Europe/London">Europe/London</option>
-              <option value="America/New_York">America/New_York</option>
-              <option value="America/Los_Angeles">America/Los_Angeles</option>
-            </Select>
-          </Field>
-          <div className="space-y-2">
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setEditOpen(false)}>Cancel</Button>
-              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
-                {saveProfile.isPending ? "Saving…" : "Save Changes"}
-              </Button>
-            </div>
-            {!online && <DisabledHint>Offline — reconnect to save changes.</DisabledHint>}
-          </div>
-        </div>
-      </ModalSheet>
-
-      {/* Custom Targets Sheet */}
-      <ModalSheet open={targetsOpen} onClose={() => setTargetsOpen(false)} title="Daily Targets">
-        <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Tasks / day">
-              <Input type="number" min={1} max={50} value={dailyTasks} onChange={(e) => setDailyTasks(Number(e.target.value))} />
-            </Field>
-            <Field label="Habits / day">
-              <Input type="number" min={1} max={30} value={dailyHabits} onChange={(e) => setDailyHabits(Number(e.target.value))} />
-            </Field>
-            <Field label="Study min / day">
-              <Input type="number" min={15} max={960} value={dailyStudy} onChange={(e) => setDailyStudy(Number(e.target.value))} />
-            </Field>
-            <Field label="Quiz Qs / day">
-              <Input type="number" min={1} max={200} value={dailyQuiz} onChange={(e) => setDailyQuiz(Number(e.target.value))} />
-            </Field>
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setTargetsOpen(false)}>Cancel</Button>
-              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
-                {saveProfile.isPending ? "Saving…" : "Save"}
-              </Button>
-            </div>
-            {!online && <DisabledHint>Offline — reconnect to save targets.</DisabledHint>}
-          </div>
-        </div>
-      </ModalSheet>
-
-      {/* Appearance Sheet */}
-      <ModalSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} title="Appearance">
-        <div className="space-y-4">
-          <Field label="Theme">
-            <Select
-              value={themeVal}
-              onChange={(e) => {
-                const t = e.target.value as ThemeMode;
-                setThemeVal(t);
-                setTheme(t);
-              }}
-            >
-              <option value="dark">Dark (Default)</option>
-              <option value="light">Light</option>
-              <option value="system">System</option>
-            </Select>
-          </Field>
-          <Field label="Surface Blur">
-            <Select
-              value={glassVal}
-              onChange={(e) => {
-                const g = e.target.value as GlassMode;
-                setGlassVal(g);
-                setGlassMode(g);
-              }}
-            >
-              <option value="standard">Standard</option>
-              <option value="subtle">Subtle</option>
-              <option value="reduced">Solid</option>
-            </Select>
-          </Field>
-          <div className="space-y-2">
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setAppearanceOpen(false)}>Cancel</Button>
-              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
-                {saveProfile.isPending ? "Saving…" : "Save"}
-              </Button>
-            </div>
-            {!online && <DisabledHint>Offline — theme applies locally; reconnect to sync.</DisabledHint>}
-          </div>
-        </div>
-      </ModalSheet>
-
-      {/* Notifications Sheet */}
-      <ModalSheet open={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <div className="rounded-xl surface-inset p-3.5 flex items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-medium text-[var(--ink)]">Browser Alerts</div>
-                <div className="text-xs font-normal text-[var(--ink-muted)] capitalize">{notifPerm}</div>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="text-[13.5px] font-semibold text-[var(--ink)]">
+                Profile Photo
               </div>
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={requestNotif}
-                disabled={notifPerm !== "default"}
+                onClick={() => setAvatarOpen(true)}
               >
-                {notifPerm === "granted" ? "Allowed" : notifPerm === "denied" ? "Blocked" : "Allow"}
+                <Camera className="h-3.5 w-3.5" strokeWidth={2} />
+                {user?.avatar_data ? "Change or remove" : "Add photo"}
               </Button>
             </div>
-            {notifPerm === "granted" && <DisabledHint>Alerts are already enabled on this device.</DisabledHint>}
-            {notifPerm === "denied" && <DisabledHint>Unblock notifications in your browser settings.</DisabledHint>}
-            {notifPerm === "unsupported" && <DisabledHint>Browser notifications are not supported here.</DisabledHint>}
           </div>
+
+          <div className="space-y-3">
+            <Field label="Name">
+              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <Field label="Bio / Exam Goal">
+              <Input
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="e.g., SSC CGL 2026 Tier-I aspirant"
+              />
+            </Field>
+            <Field label="Timezone">
+              <Select value={tz} onChange={(e) => setTz(e.target.value)}>
+                <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
+                <option value="UTC">UTC</option>
+                <option value="Asia/Dubai">Asia/Dubai</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Los_Angeles">America/Los_Angeles</option>
+              </Select>
+            </Field>
+          </div>
+
+          <div className="space-y-2.5 pt-1 border-t border-[var(--line)]">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-subtle)] pt-1">
+              Daily Targets
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Tasks / day">
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={dailyTasks}
+                  onChange={(e) => setDailyTasks(Number(e.target.value))}
+                />
+              </Field>
+              <Field label="Habits / day">
+                <Input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={dailyHabits}
+                  onChange={(e) => setDailyHabits(Number(e.target.value))}
+                />
+              </Field>
+              <Field label="Study min / day">
+                <Input
+                  type="number"
+                  min={15}
+                  max={960}
+                  value={dailyStudy}
+                  onChange={(e) => setDailyStudy(Number(e.target.value))}
+                />
+              </Field>
+              <Field label="Quiz Qs / day">
+                <Input
+                  type="number"
+                  min={1}
+                  max={200}
+                  value={dailyQuiz}
+                  onChange={(e) => setDailyQuiz(Number(e.target.value))}
+                />
+              </Field>
+            </div>
+          </div>
+
           <div className="space-y-2">
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" disabled={saveProfile.isPending} onClick={() => setNotifOpen(false)}>Cancel</Button>
-              <Button loading={saveProfile.isPending} disabled={!online} onClick={() => saveProfile.mutate()}>
-                {saveProfile.isPending ? "Saving…" : "Save"}
+              <Button
+                variant="secondary"
+                disabled={saveAccount.isPending}
+                onClick={() => setAccountOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                loading={saveAccount.isPending}
+                disabled={!online || !name.trim()}
+                onClick={() => saveAccount.mutate()}
+              >
+                {saveAccount.isPending ? "Saving…" : "Save Changes"}
               </Button>
             </div>
-            {!online && <DisabledHint>Offline — reconnect to save preferences.</DisabledHint>}
+            {!online && (
+              <DisabledHint>Offline — reconnect to save changes.</DisabledHint>
+            )}
           </div>
         </div>
       </ModalSheet>
 
-      {/* Account & Security Sheet */}
+      {/* Privacy & Security Sheet */}
       <ModalSheet
         open={securityOpen}
         onClose={() => setSecurityOpen(false)}
-        title="Account & Security"
-        subtitle="Password, reset, and deletion."
+        title="Privacy & Security"
+        subtitle="Password, reset, and account deletion."
       >
         <div className="space-y-4">
-          <div className="rounded-xl surface-inset divide-y divide-[var(--line)] overflow-hidden">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] divide-y divide-[var(--line)] overflow-hidden">
             <button
               type="button"
               onClick={() => setPwOpen(true)}
               className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span className="h-9 w-9 rounded-xl bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-lg bg-[var(--card-solid)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center shrink-0">
                   <Lock className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Change Password</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Update sign-in password</span>
+                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">
+                    Change Password
+                  </span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">
+                    Update sign-in password
+                  </span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
@@ -437,12 +684,16 @@ export function ProfilePage() {
               className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span className="h-9 w-9 rounded-xl bg-[var(--card-solid)] border border-[var(--line)] text-[var(--warning)] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-lg bg-[var(--card-solid)] border border-[var(--line)] text-[var(--warning)] flex items-center justify-center shrink-0">
                   <RotateCcw className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">Reset Data</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Clear progress or workspace</span>
+                  <span className="block text-[13.5px] font-semibold text-[var(--ink)]">
+                    Reset Data
+                  </span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">
+                    Clear progress or workspace
+                  </span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
@@ -454,12 +705,16 @@ export function ProfilePage() {
               className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[var(--card-hover)] cursor-pointer"
             >
               <span className="flex items-center gap-3 min-w-0">
-                <span className="h-9 w-9 rounded-xl bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
+                <span className="h-9 w-9 rounded-lg bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
                   <Trash2 className="h-4 w-4" strokeWidth={2} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13.5px] font-semibold text-[var(--danger)]">Delete Account</span>
-                  <span className="block text-xs font-normal text-[var(--ink-muted)]">Delete account and data</span>
+                  <span className="block text-[13.5px] font-semibold text-[var(--danger)]">
+                    Delete Account
+                  </span>
+                  <span className="block text-xs font-normal text-[var(--ink-muted)]">
+                    Delete account and data
+                  </span>
                 </span>
               </span>
               <ChevronRight className="h-4 w-4 text-[var(--ink-subtle)] shrink-0" strokeWidth={2} />
@@ -467,7 +722,258 @@ export function ProfilePage() {
           </div>
 
           <div className="flex justify-end">
-            <Button variant="secondary" onClick={() => setSecurityOpen(false)}>Done</Button>
+            <Button variant="secondary" onClick={() => setSecurityOpen(false)}>
+              Done
+            </Button>
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* Notifications Sheet */}
+      <ModalSheet
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        title="Notifications"
+      >
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] divide-y divide-[var(--line)] overflow-hidden">
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  In-App Alerts
+                </div>
+                <div className="text-xs font-normal text-[var(--ink-muted)]">
+                  {remEnabled ? "Enabled" : "Paused"}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={remEnabled}
+                aria-label="Toggle in-app alerts"
+                onClick={() => setRemEnabled((prev) => !prev)}
+                className={cn(
+                  "pressable relative inline-flex h-[28px] w-[48px] items-center rounded-full border transition-colors duration-200 cursor-pointer shrink-0",
+                  remEnabled
+                    ? "bg-[var(--accent)] border-[var(--accent)]"
+                    : "bg-[var(--card-solid)] border-[var(--line-strong)]"
+                )}
+              >
+                <span
+                  className={cn(
+                    "inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform duration-200",
+                    remEnabled ? "translate-x-[22px]" : "translate-x-[2px]"
+                  )}
+                />
+              </button>
+            </div>
+
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-medium text-[var(--ink)]">
+                  Browser Alerts
+                </div>
+                <div className="text-xs font-normal text-[var(--ink-muted)] capitalize">
+                  {notifPerm}
+                </div>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={requestNotif}
+                disabled={notifPerm !== "default"}
+              >
+                {notifPerm === "granted"
+                  ? "Allowed"
+                  : notifPerm === "denied"
+                  ? "Blocked"
+                  : "Allow"}
+              </Button>
+            </div>
+          </div>
+
+          {notifPerm === "denied" && (
+            <DisabledHint>
+              Unblock notifications in your browser settings.
+            </DisabledHint>
+          )}
+          {notifPerm === "unsupported" && (
+            <DisabledHint>
+              Browser notifications are not supported here.
+            </DisabledHint>
+          )}
+
+          <div className="space-y-2">
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="secondary"
+                disabled={saveNotifications.isPending}
+                onClick={() => setNotifOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                loading={saveNotifications.isPending}
+                disabled={!online}
+                onClick={() => saveNotifications.mutate()}
+              >
+                {saveNotifications.isPending ? "Saving…" : "Save"}
+              </Button>
+            </div>
+            {!online && (
+              <DisabledHint>
+                Offline — reconnect to save preferences.
+              </DisabledHint>
+            )}
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* Language Sheet */}
+      <ModalSheet
+        open={langOpen}
+        onClose={() => setLangOpen(false)}
+        title="Language"
+      >
+        <div className="space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] overflow-hidden">
+            <button
+              type="button"
+              disabled={saveLanguage.isPending || !online}
+              onClick={() => saveLanguage.mutate("en")}
+              className="pressable w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer disabled:opacity-70"
+            >
+              <div>
+                <div className="text-[14.5px] font-medium text-[var(--ink)]">
+                  English
+                </div>
+                <div className="text-xs font-normal text-[var(--ink-muted)]">
+                  Default interface language
+                </div>
+              </div>
+              <Check className="h-[18px] w-[18px] text-[var(--accent)]" strokeWidth={2.5} />
+            </button>
+          </div>
+          <p className="text-xs text-[var(--ink-muted)] leading-relaxed px-0.5">
+            Rise OS currently supports English across all screens, study materials, and SSC CGL mock tests.
+          </p>
+          <div className="flex justify-end">
+            <Button variant="secondary" onClick={() => setLangOpen(false)}>
+              Done
+            </Button>
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* Help & Support Sheet */}
+      <ModalSheet
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        title="Help & Support"
+      >
+        <div className="space-y-3 text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">
+            <div className="font-semibold text-[var(--ink)]">Offline & Sync</div>
+            <p>
+              Previously loaded screens remain readable when offline. Reconnect to save new tasks, quiz attempts, or profile changes.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">
+            <div className="font-semibold text-[var(--ink)]">MAX AI Setup</div>
+            <p>
+              MAX AI connects securely to Google Gemini on the backend using your configured API key. If unavailable, check your server environment configuration.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">
+            <div className="font-semibold text-[var(--ink)]">Quiz & Mock Scoring</div>
+            <p>
+              SSC CGL Tier-I mock tests use 100 questions, a 60-minute timer, +2 marks for correct answers, and −0.5 marks for wrong answers.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">
+            <div className="font-semibold text-[var(--ink)]">Account & Data</div>
+            <p>
+              Use Privacy & Security to change your password, reset progress, or permanently delete your account and stored data.
+            </p>
+          </div>
+          <div className="flex justify-end pt-1">
+            <Button variant="secondary" onClick={() => setHelpOpen(false)}>
+              Close
+            </Button>
+          </div>
+        </div>
+      </ModalSheet>
+
+      {/* About Sheet (Version, Builder & Complete Feature Guide) */}
+      <ModalSheet
+        open={aboutOpen}
+        onClose={() => setAboutOpen(false)}
+        title="About Rise OS"
+      >
+        <div className="space-y-5">
+          {/* Brand & Builder Summary */}
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-4 flex items-center gap-3.5">
+            <RiseLogoMark size={52} />
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-[18px] font-bold tracking-[-0.025em] text-[var(--ink)]">
+                Rise OS
+              </div>
+              <div className="text-[12px] font-medium text-[var(--ink-muted)]">
+                Become Better, Every Day.
+              </div>
+              <div className="text-[12px] font-normal text-[var(--ink-subtle)] tabular-nums">
+                Version {APP_VERSION}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] px-4 py-3 flex items-center justify-between gap-3">
+            <span className="text-[13px] font-medium text-[var(--ink-muted)]">
+              Built by
+            </span>
+            <span className="text-[13.5px] font-semibold text-[var(--ink)]">
+              @Siva Rama Krishna Reddy
+            </span>
+          </div>
+
+          {/* Complete App & Feature Guide */}
+          <div className="space-y-2.5">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-subtle)] px-0.5">
+              How to Use Rise OS
+            </div>
+            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed px-0.5">
+              Rise OS brings your daily planning, routines, habits, goals, SSC CGL study workspace, analytics, and AI assistant into one focused system.
+            </p>
+            <div className="space-y-2.5">
+              {FEATURE_GUIDE.map(({ icon: Icon, title, description, howTo }) => (
+                <div
+                  key={title}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-8 w-8 rounded-lg bg-[var(--card-solid)] border border-[var(--line)] text-[var(--accent)] flex items-center justify-center shrink-0">
+                      <Icon className="h-[16px] w-[16px]" strokeWidth={2} />
+                    </span>
+                    <div className="text-[14px] font-semibold text-[var(--ink)]">
+                      {title}
+                    </div>
+                  </div>
+                  <p className="text-[12.5px] text-[var(--ink-muted)] leading-relaxed">
+                    {description}
+                  </p>
+                  <p className="text-[12px] text-[var(--ink)] leading-relaxed pt-0.5">
+                    <span className="font-semibold">How to use: </span>
+                    {howTo}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end pt-1">
+            <Button variant="secondary" onClick={() => setAboutOpen(false)}>
+              Close
+            </Button>
           </div>
         </div>
       </ModalSheet>
@@ -482,19 +988,41 @@ export function ProfilePage() {
           className="space-y-4"
         >
           <Field label="Current Password">
-            <Input type="password" value={curPw} onChange={(e) => setCurPw(e.target.value)} required />
+            <Input
+              type="password"
+              value={curPw}
+              onChange={(e) => setCurPw(e.target.value)}
+              required
+            />
           </Field>
           <Field label="New Password (min 8 chars)">
-            <Input type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} minLength={8} required />
+            <Input
+              type="password"
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              minLength={8}
+              required
+            />
           </Field>
           <div className="space-y-2">
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" disabled={changePw.isPending} onClick={() => setPwOpen(false)}>Cancel</Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={changePw.isPending}
+                onClick={() => setPwOpen(false)}
+              >
+                Cancel
+              </Button>
               <Button type="submit" loading={changePw.isPending} disabled={!online}>
                 {changePw.isPending ? "Updating…" : "Update Password"}
               </Button>
             </div>
-            {!online && <DisabledHint>Offline — reconnect to update your password.</DisabledHint>}
+            {!online && (
+              <DisabledHint>
+                Offline — reconnect to update your password.
+              </DisabledHint>
+            )}
           </div>
         </form>
       </ModalSheet>
@@ -510,18 +1038,30 @@ export function ProfilePage() {
           <Field label="Reset Scope">
             <Select
               value={resetScope}
-              onChange={(e) => setResetScope(e.target.value as "progress_only" | "everything")}
+              onChange={(e) =>
+                setResetScope(e.target.value as "progress_only" | "everything")
+              }
             >
               <option value="progress_only">Progress only</option>
               <option value="everything">Everything (keeps login)</option>
             </Select>
           </Field>
           <Field label='Type "RESET" to confirm'>
-            <Input value={resetText} onChange={(e) => setResetText(e.target.value)} placeholder="RESET" />
+            <Input
+              value={resetText}
+              onChange={(e) => setResetText(e.target.value)}
+              placeholder="RESET"
+            />
           </Field>
           <div className="space-y-2">
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" disabled={resetData.isPending} onClick={() => setResetOpen(false)}>Cancel</Button>
+              <Button
+                variant="secondary"
+                disabled={resetData.isPending}
+                onClick={() => setResetOpen(false)}
+              >
+                Cancel
+              </Button>
               <Button
                 variant="danger"
                 loading={resetData.isPending}
@@ -555,11 +1095,23 @@ export function ProfilePage() {
           className="space-y-4"
         >
           <Field label="Confirm Password">
-            <Input type="password" value={delPw} onChange={(e) => setDelPw(e.target.value)} required />
+            <Input
+              type="password"
+              value={delPw}
+              onChange={(e) => setDelPw(e.target.value)}
+              required
+            />
           </Field>
           <div className="space-y-2">
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="secondary" disabled={deleteAccount.isPending} onClick={() => setDelOpen(false)}>Cancel</Button>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={deleteAccount.isPending}
+                onClick={() => setDelOpen(false)}
+              >
+                Cancel
+              </Button>
               <Button
                 type="submit"
                 variant="danger"
@@ -570,9 +1122,13 @@ export function ProfilePage() {
               </Button>
             </div>
             {!online ? (
-              <DisabledHint>Offline — reconnect to delete your account.</DisabledHint>
+              <DisabledHint>
+                Offline — reconnect to delete your account.
+              </DisabledHint>
             ) : !delPw ? (
-              <DisabledHint>Enter your password to enable deletion.</DisabledHint>
+              <DisabledHint>
+                Enter your password to enable deletion.
+              </DisabledHint>
             ) : null}
           </div>
         </form>
@@ -580,4 +1136,3 @@ export function ProfilePage() {
     </div>
   );
 }
-

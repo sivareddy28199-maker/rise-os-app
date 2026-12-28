@@ -41,10 +41,20 @@ engine = build_engine(_settings.db_file)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, future=True)
 
 
+def _ensure_column(eng: Engine, table: str, column: str, ddl: str) -> None:
+    with eng.begin() as conn:
+        cols = {row[1] for row in conn.exec_driver_sql(f"PRAGMA table_info({table})")}
+        if column not in cols:
+            conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+
 def init_db(target_engine: Engine | None = None) -> None:
     from app import models  # noqa: F401 — ensure models registered on Base.metadata
 
-    Base.metadata.create_all(bind=target_engine or engine)
+    eng = target_engine or engine
+    Base.metadata.create_all(bind=eng)
+    _ensure_column(eng, "users", "avatar_data", "TEXT")
+    _ensure_column(eng, "user_targets", "language", "VARCHAR(16) NOT NULL DEFAULT 'en'")
 
 
 def get_db() -> Generator[Session, None, None]:

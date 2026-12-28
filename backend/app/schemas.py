@@ -64,6 +64,10 @@ class ResetDataRequest(BaseModel):
     confirm_text: str = Field(min_length=1, max_length=20)
 
 
+AVATAR_DATA_RE = re.compile(r"^data:image/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$")
+MAX_AVATAR_DATA_LEN = 350_000
+
+
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str
@@ -71,6 +75,7 @@ class UserOut(BaseModel):
     email: str
     bio: str
     avatar_initials: str
+    avatar_data: str | None = None
     timezone: str
     created_at: str
 
@@ -83,6 +88,7 @@ class TargetsOut(BaseModel):
     daily_quiz_questions: int
     theme: str
     glass_mode: str
+    language: str = "en"
     reminders_enabled: bool
     browser_notifications: bool
     daily_review_time: str
@@ -93,6 +99,7 @@ class TargetsOut(BaseModel):
 class ProfileUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     bio: str | None = Field(default=None, max_length=400)
+    avatar_data: str | None = None
     timezone: str | None = Field(default=None, max_length=64)
     daily_tasks_target: int | None = Field(default=None, ge=1, le=50)
     daily_habits_target: int | None = Field(default=None, ge=1, le=30)
@@ -100,11 +107,23 @@ class ProfileUpdate(BaseModel):
     daily_quiz_questions: int | None = Field(default=None, ge=1, le=200)
     theme: Literal["light", "dark", "system"] | None = None
     glass_mode: Literal["standard", "subtle", "reduced"] | None = None
+    language: Literal["en"] | None = None
     reminders_enabled: bool | None = None
     browser_notifications: bool | None = None
     daily_review_time: str | None = None
     quiz_reminder_time: str | None = None
     study_reminder_time: str | None = None
+
+    @field_validator("avatar_data")
+    @classmethod
+    def check_avatar_data(cls, v: str | None) -> str | None:
+        if v is None or v == "":
+            return None
+        if len(v) > MAX_AVATAR_DATA_LEN:
+            raise ValueError("Profile photo is too large. Please crop or pick a smaller image.")
+        if not AVATAR_DATA_RE.match(v):
+            raise ValueError("Profile photo must be a JPEG, PNG, or WebP image.")
+        return v
 
     @field_validator("daily_review_time", "quiz_reminder_time", "study_reminder_time")
     @classmethod

@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (p: ProfilePayload) => {
       setUser(p.user);
       setTargets(p.targets);
-      if (p.targets?.theme && localStorage.getItem("rise_theme_v2")) {
+      if (p.targets?.theme === "light" || p.targets?.theme === "dark" || p.targets?.theme === "system") {
         setTheme(p.targets.theme);
       }
       if (p.targets?.glass_mode) setGlassMode(p.targets.glass_mode);

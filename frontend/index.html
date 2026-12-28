@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en" class="dark" style="background-color:#0b1124;color-scheme:dark">
+<html lang="en" style="background-color:#f2f5fa;color-scheme:light">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#0b1124" />
+    <meta name="theme-color" content="#f2f5fa" />
     <meta name="description" content="Rise OS — Become Better, Every Day." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Rise OS" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
@@ -19,6 +19,10 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <style>
       html, body, #root {
+        background-color: #f2f5fa;
+        color: #0f1c38;
+      }
+      html.dark, html.dark body, html.dark #root {
         background-color: #0b1124;
         color: #f1f5ff;
       }
@@ -26,19 +30,21 @@
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("rise_theme_v2");
+          var t = localStorage.getItem("rise_theme_v3");
           var isDark =
-            t === "light"
-              ? false
+            t === "dark"
+              ? true
               : t === "system"
               ? window.matchMedia("(prefers-color-scheme: dark)").matches
-              : true;
+              : false;
           var root = document.documentElement;
           root.classList.toggle("dark", isDark);
           root.style.colorScheme = isDark ? "dark" : "light";
           root.style.backgroundColor = isDark ? "#0b1124" : "#f2f5fa";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", isDark ? "#0b1124" : "#f2f5fa");
         } catch (e) {
-          document.documentElement.classList.add("dark");
+          document.documentElement.classList.remove("dark");
         }
       })();
     </script>

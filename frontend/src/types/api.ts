@@ -4,6 +4,7 @@ export interface User {
   email: string;
   bio: string;
   avatar_initials: string;
+  avatar_data?: string | null;
   timezone: string;
   created_at: string;
 }
@@ -15,6 +16,7 @@ export interface UserTargets {
   daily_quiz_questions: number;
   theme: "light" | "dark" | "system";
   glass_mode: "standard" | "subtle" | "reduced";
+  language?: string;
   reminders_enabled: boolean;
   browser_notifications: boolean;
   daily_review_time: string;

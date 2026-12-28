@@ -85,6 +85,8 @@ def update_profile(
         user.avatar_initials = _initials(user.name)
     if "bio" in data and data["bio"] is not None:
         user.bio = data["bio"].strip()
+    if "avatar_data" in data:
+        user.avatar_data = data["avatar_data"]
     if "timezone" in data and data["timezone"] is not None:
         user.timezone = str(safe_zoneinfo(data["timezone"]))
 
@@ -95,6 +97,7 @@ def update_profile(
         "daily_quiz_questions",
         "theme",
         "glass_mode",
+        "language",
         "reminders_enabled",
         "browser_notifications",
         "daily_review_time",

@@ -294,7 +294,7 @@ export function ModalSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#060b1a]/60 p-0 sm:p-4 pt-safe px-safe"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0f1c38]/40 dark:bg-[#060b1a]/65 pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -304,7 +304,7 @@ export function ModalSheet({
     >
       <div
         className={cn(
-          "glass-strong w-full rounded-t-[24px] sm:rounded-[20px] max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
+          "glass-strong w-full rounded-t-[24px] sm:rounded-[20px] sm:m-4 max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
           maxWidth
         )}
       >

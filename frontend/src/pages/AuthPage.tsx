@@ -105,8 +105,8 @@ export function AuthPage() {
   const isLogin = mode === "login";
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 sm:px-6 pt-safe pb-safe px-safe">
-      <main className="w-full max-w-[400px] space-y-6">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center pt-safe pb-safe px-safe">
+      <main className="w-full max-w-[432px] px-4 py-8 sm:px-6 space-y-6">
         {/* Official Brand Header */}
         <header className="space-y-4 text-left px-0.5">
           <div className="inline-flex items-center gap-3">
@@ -115,7 +115,7 @@ export function AuthPage() {
               <div className="text-[22px] font-bold tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
                 Rise OS
               </div>
-              <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[#9dbacb] mt-0.5">
+              <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[#4f7f9c] dark:text-[#9dbacb] mt-0.5">
                 Become Better, Every Day.
               </div>
             </div>

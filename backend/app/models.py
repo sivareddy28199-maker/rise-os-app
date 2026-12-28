@@ -34,6 +34,7 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     bio: Mapped[str] = mapped_column(String(400), default="", nullable=False)
     avatar_initials: Mapped[str] = mapped_column(String(4), default="RO", nullable=False)
+    avatar_data: Mapped[str | None] = mapped_column(Text, nullable=True)
     timezone: Mapped[str] = mapped_column(String(64), default=DEFAULT_TIMEZONE, nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, onupdate=utc_now_iso, nullable=False)
@@ -53,6 +54,7 @@ class UserTarget(Base):
     daily_quiz_questions: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
     theme: Mapped[str] = mapped_column(String(16), default="light", nullable=False)  # light | dark | system
     glass_mode: Mapped[str] = mapped_column(String(16), default="standard", nullable=False)  # standard | subtle | reduced
+    language: Mapped[str] = mapped_column(String(16), default="en", nullable=False)
     reminders_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     browser_notifications: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     daily_review_time: Mapped[str] = mapped_column(String(5), default="21:00", nullable=False)
