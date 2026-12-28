@@ -9,6 +9,7 @@ import {
   Home,
   RefreshCw,
   Sparkles,
+  Target,
   UserCircle2,
   WifiOff,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { UserAvatar } from "@/components/profile/AvatarEditorModal";
 import { RiseBrandLockup, RiseLogoMark } from "@/components/ui/BrandArt";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { greetingForHour } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { DashboardPayload } from "@/types/api";
@@ -202,86 +204,72 @@ export function AppShell() {
 
       {/* Main Content Area */}
       <div className="relative z-10 flex-1 lg:pl-[272px] min-w-0 flex flex-col px-safe">
-        {/* Sticky Frosted Glass Top App Header */}
-        <header className="lg:hidden sticky top-0 z-20 glass-header pt-safe">
-          <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-3">
-            <button
-              type="button"
-              onClick={() => navigate("/")}
-              className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
-              aria-label="Rise OS Home"
-            >
-              <RiseLogoMark size={screen === "home" ? 36 : 28} variant="bare" />
-              <div className="flex flex-col min-w-0">
-                <span
-                  className={cn(
-                    "font-display font-bold text-[var(--ink)] leading-none tracking-[-0.015em]",
-                    screen === "home" ? "text-[18px]" : "text-[16px]"
-                  )}
+        {/* Mobile Home Header: seamless single horizontal row (no card box, no divider) */}
+        {screen === "home" ? (
+          <header className="lg:hidden pt-safe">
+            <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1">
+              <div className="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                <button
+                  type="button"
+                  onClick={() => navigate("/")}
+                  className="shrink-0 cursor-pointer"
+                  aria-label="Rise OS Home"
                 >
-                  Rise OS
-                </span>
-                <span
-                  className={cn(
-                    "text-[var(--ink-muted)] leading-tight mt-0.5 truncate",
-                    screen === "home"
-                      ? "text-[11px] font-medium"
-                      : "text-[12px] font-semibold tabular-nums"
-                  )}
-                >
-                  {screen === "home" ? "Become Better, Every Day." : dateLabel}
-                </span>
-              </div>
-            </button>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              {/* Frosted Streak Pill Badge */}
-              <div
-                role="status"
-                aria-label={`${streak} day streak`}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full glass-pill text-[var(--ink)]",
-                  screen === "home" ? "px-3.5 py-1.5" : "px-3 py-1"
-                )}
-              >
-                <Flame
-                  className={cn(
-                    screen === "home"
-                      ? "h-[17px] w-[17px] text-[#ff6b4a] fill-[#ff8c42]"
-                      : "h-[16px] w-[16px] text-[var(--brand-pink)] fill-[var(--brand-pink)]"
-                  )}
-                  strokeWidth={1.8}
-                />
-                <span className="font-mono text-[12.5px] font-semibold tabular-nums">
-                  {streak}d
-                </span>
+                  <RiseLogoMark size={34} variant="bare" />
+                </button>
+                <div className="flex flex-col min-w-0 flex-1">
+                  <h1 className="font-display text-[17.5px] sm:text-[20px] font-bold text-[var(--ink)] leading-tight tracking-[-0.02em] truncate">
+                    {greetingForHour(new Date().getHours())}
+                    {user?.name?.trim()
+                      ? `, ${user.name.trim().split(/\s+/)[0]}`
+                      : dash?.user_name?.trim()
+                      ? `, ${dash.user_name.trim().split(/\s+/)[0]}`
+                      : ""}
+                  </h1>
+                  <p className="inline-flex items-center gap-1 text-[11.5px] sm:text-[12.5px] font-medium text-[var(--ink-muted)] leading-tight mt-0.5 truncate">
+                    <span className="truncate">A new day make it count.</span>
+                    <Target
+                      className="h-3.5 w-3.5 text-[#f18bb3] shrink-0"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  </p>
+                </div>
               </div>
 
-              {/* Circular Profile Avatar (links directly to /profile Settings) */}
-              <button
-                type="button"
-                onClick={() => navigate("/profile")}
-                aria-label={`${user?.name || "User"} profile and settings`}
-                className="pressable relative inline-flex items-center justify-center rounded-full cursor-pointer"
-              >
-                <span
-                  className={cn(
-                    "inline-flex items-center justify-center rounded-full overflow-hidden border-2 shadow-sm",
-                    screen === "profile"
-                      ? "border-[var(--primary)]"
-                      : "border-white/95 dark:border-[#42474d]/60"
-                  )}
+              <div className="flex items-center gap-2 shrink-0">
+                {/* Frosted Streak Pill Badge */}
+                <div
+                  role="status"
+                  aria-label={`${streak} day streak`}
+                  className="inline-flex items-center gap-1 rounded-full glass-pill px-2.5 py-1 text-[var(--ink)]"
                 >
-                  <UserAvatar
-                    name={user?.name}
-                    email={user?.email}
-                    avatarInitials={user?.avatar_initials}
-                    avatarData={user?.avatar_data}
-                    size={screen === "home" ? "md" : "sm"}
-                    className={screen === "home" ? "h-11 w-11 text-[14px]" : undefined}
+                  <Flame
+                    className="h-[16px] w-[16px] text-[#ff6b4a] fill-[#ff8c42] shrink-0"
+                    strokeWidth={1.8}
                   />
-                </span>
-                {screen === "home" && (
+                  <span className="font-mono text-[12px] font-semibold tabular-nums">
+                    {streak}d
+                  </span>
+                </div>
+
+                {/* Enlarged Circular Profile Avatar (links directly to /profile) */}
+                <button
+                  type="button"
+                  onClick={() => navigate("/profile")}
+                  aria-label={`${user?.name || "User"} profile and settings`}
+                  className="pressable relative inline-flex items-center justify-center rounded-full cursor-pointer shrink-0"
+                >
+                  <span className="inline-flex items-center justify-center rounded-full overflow-hidden border-2 border-white/95 dark:border-[#42474d]/60 shadow-sm">
+                    <UserAvatar
+                      name={user?.name}
+                      email={user?.email}
+                      avatarInitials={user?.avatar_initials}
+                      avatarData={user?.avatar_data}
+                      size="md"
+                      className="h-12 w-12 text-[15px]"
+                    />
+                  </span>
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -289,14 +277,16 @@ export function AppShell() {
                       online ? "bg-[#20a477]" : "bg-[var(--ink-subtle)]"
                     )}
                   />
-                )}
-              </button>
+                </button>
+              </div>
             </div>
-          </div>
-        </header>
+          </header>
+        ) : (
+          <div className="lg:hidden pt-safe" aria-hidden="true" />
+        )}
 
         {!online && (
-          <div className="px-4 sm:px-6 lg:pr-6 pt-3">
+          <div className="px-4 sm:px-6 lg:pr-6 pt-2.5">
             <div
               role="status"
               className="max-w-[960px] mx-auto rounded-2xl bg-[var(--warning-soft)] border border-[var(--warning)]/25 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[12.5px] font-medium text-[var(--on-warning-soft)] text-left"
@@ -319,7 +309,8 @@ export function AppShell() {
 
         <main
           className={cn(
-            "flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:pr-8 pt-4 lg:pt-7 lg:pb-12 min-w-0",
+            "flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:pr-8 lg:pt-7 lg:pb-12 min-w-0",
+            screen === "home" ? "pt-2" : "pt-3",
             keyboardOpen ? "pb-4" : "pb-28"
           )}
         >

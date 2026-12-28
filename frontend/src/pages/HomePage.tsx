@@ -411,7 +411,7 @@ export function HomePage() {
       : [Math.max(0, dash.productivity_score - 8), dash.productivity_score];
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-6">
+    <div className="flex flex-col gap-4 sm:gap-5">
       {error && (
         <InlineError
           offline={!online}
@@ -421,16 +421,16 @@ export function HomePage() {
         />
       )}
 
-      {/* 1. Greeting */}
-      <section aria-label="Greeting" className="flex flex-col gap-1 text-left">
+      {/* 1. Desktop Greeting (mobile greeting sits beside Rise OS logo in AppShell header) */}
+      <section aria-label="Greeting" className="hidden lg:flex flex-col gap-1 text-left">
         <div className="flex items-center gap-2">
-          <h1 className="font-display text-[28px] sm:text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
+          <h1 className="font-display text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
             {greetingForHour(now.getHours())}, {firstName}
           </h1>
           {isFetching && !isLoading && online && <SyncingPill />}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[14px] text-[var(--ink-muted)]">
-          <span>A new day. Make it count.</span>
+          <span>A new day make it count.</span>
           <Target className="h-4 w-4 text-[#f18bb3] shrink-0" strokeWidth={2.2} aria-hidden="true" />
           {dash.overdue_count > 0 && (
             <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums">
@@ -439,6 +439,17 @@ export function HomePage() {
           )}
         </div>
       </section>
+
+      {(dash.overdue_count > 0 || (isFetching && !isLoading && online)) && (
+        <div className="flex lg:hidden items-center gap-2 text-left">
+          {dash.overdue_count > 0 && (
+            <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums">
+              {dash.overdue_count} overdue
+            </span>
+          )}
+          {isFetching && !isLoading && online && <SyncingPill />}
+        </div>
+      )}
 
       {/* 2. Productivity Score Horizontal Glass Card */}
       <section

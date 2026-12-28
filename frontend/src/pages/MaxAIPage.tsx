@@ -758,7 +758,7 @@ export function MaxAIPage() {
       )}
 
       {/* Keyboard-Safe Conversation Container */}
-      <div className="flex flex-col flex-1 min-h-[calc(100dvh-250px)] sm:min-h-[calc(100dvh-220px)] lg:min-h-[calc(100dvh-145px)]">
+      <div className="flex flex-col flex-1 min-h-[calc(100dvh-180px)] sm:min-h-[calc(100dvh-160px)] lg:min-h-[calc(100dvh-145px)]">
         {/* Scrollable Chat History / Reference Welcome State */}
         <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-4 flex flex-col min-h-0">
           {selectedId && detailQ.isLoading ? (
