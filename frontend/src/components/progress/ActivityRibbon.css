@@ -1,10 +1,10 @@
 .activity-ribbon {
-  --ac-muted: var(--ink-muted, #446579);
-  --ac-base: var(--card-solid, #1a394b);
-  color: var(--ink, #163344);
+  --ac-muted: var(--ink-muted, #3c5978);
+  --ac-base: var(--card-solid, #132c4c);
+  color: var(--ink, #0f2744);
   background: var(--card-solid, #ffffff);
-  border: 1px solid var(--line, rgba(32, 75, 99, 0.11));
-  box-shadow: var(--card-shadow, 0 1px 3px rgba(32, 75, 99, 0.06));
+  border: 1px solid var(--line, rgba(15, 39, 68, 0.10));
+  box-shadow: var(--card-shadow, 0 1px 3px rgba(15, 39, 68, 0.05));
   max-width: 100%;
   width: 100%;
   padding: 16px;
@@ -226,8 +226,8 @@
 }
 
 .dark .activity-ribbon__stamp {
-  color: #0f2532;
-  background: #f3f6f8;
+  color: #0b1d36;
+  background: #f3f7fb;
 }
 
 .activity-ribbon__footer {

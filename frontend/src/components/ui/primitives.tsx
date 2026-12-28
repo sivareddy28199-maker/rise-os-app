@@ -294,7 +294,7 @@ export function ModalSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0f2532]/45 dark:bg-[#06131a]/70 pt-safe px-safe"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0b1d36]/45 dark:bg-[#050f1e]/72 pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

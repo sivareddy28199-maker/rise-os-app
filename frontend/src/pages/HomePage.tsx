@@ -190,17 +190,15 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Productivity Score Card (focal surface with soft blue tint) */}
+      {/* Productivity Score Card (30% soft blue focal surface, rule-of-thirds 1:2 split) */}
       {(() => {
         const dialAccent =
-          dash.productivity_score >= 80
-            ? isDark ? "#9dbbcb" : "#204b63"
-            : dash.productivity_score >= 50
-            ? isDark ? "#9dbbcb" : "#50839e"
+          dash.productivity_score >= 50
+            ? isDark ? "#2e88ff" : "#1a75ff"
             : dash.productivity_score > 0
-            ? "#ed85a9"
-            : isDark ? "#86a7b9" : "#688597";
-        const dialInk = isDark ? "#f3f6f8" : "#163344";
+            ? isDark ? "#74b2ff" : "#3b82f6"
+            : isDark ? "#7fa2c7" : "#647f9d";
+        const dialInk = isDark ? "#f3f7fb" : "#0f2744";
         const pillars = [
           { label: "Tasks", comp: dash.score_breakdown.tasks },
           { label: "Habits", comp: dash.score_breakdown.habits },
@@ -214,8 +212,8 @@ export function HomePage() {
             className="surface-card-tinted pressable w-full rounded-[20px] p-4 sm:p-5 text-left cursor-pointer hover:border-[var(--line-strong)]"
             aria-label="View daily productivity score breakdown"
           >
-            <div className="flex items-center gap-4 sm:gap-6">
-              <div className="shrink-0">
+            <div className="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 sm:gap-6">
+              <div className="sm:col-span-4 flex justify-center sm:justify-start shrink-0">
                 <CometDial
                   value={dash.productivity_score}
                   min={0}
@@ -240,7 +238,7 @@ export function HomePage() {
                 />
               </div>
 
-              <div className="min-w-0 flex-1 space-y-3">
+              <div className="sm:col-span-8 min-w-0 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-[14px] font-semibold text-[var(--ink)] flex items-center gap-1.5 min-w-0">
                     <span className="truncate">Productivity Score</span>
@@ -308,9 +306,9 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Priority Goals & Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-        <div className="lg:col-span-6">
+      {/* Priority Goals (2/3) & Quick Actions (1/3) — Rule of Thirds */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div className="lg:col-span-8">
           <SurfaceCard className="p-4 space-y-3 h-full">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] flex items-center gap-1.5 min-w-0 truncate">
@@ -361,7 +359,7 @@ export function HomePage() {
           </SurfaceCard>
         </div>
 
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-4">
           <SurfaceCard className="p-4 space-y-3 h-full">
             <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--ink)] truncate">Quick Actions</h3>
             <div className="grid grid-cols-3 gap-2.5">

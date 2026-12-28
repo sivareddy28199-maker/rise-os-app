@@ -51,9 +51,9 @@
   justify-content: center;
   padding: max(env(safe-area-inset-top, 0px), 24px) max(env(safe-area-inset-right, 0px), 24px) max(env(safe-area-inset-bottom, 0px), 24px) max(env(safe-area-inset-left, 0px), 24px);
   background:
-    radial-gradient(640px 360px at 50% 18%, rgba(157, 187, 203, 0.36), transparent 70%),
-    linear-gradient(180deg, #f3f6f8 0%, #e7eef3 100%);
-  color: #163344;
+    radial-gradient(640px 360px at 50% 18%, rgba(207, 226, 246, 0.72), transparent 70%),
+    linear-gradient(180deg, #f5f9fd 0%, #e7f0f9 100%);
+  color: #0f2744;
   transition:
     opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -62,9 +62,9 @@
 
 .dark .rise-splash {
   background:
-    radial-gradient(640px 360px at 50% 18%, rgba(80, 131, 158, 0.28), transparent 70%),
-    linear-gradient(180deg, #132e3d 0%, #0d212d 100%);
-  color: #f3f6f8;
+    radial-gradient(640px 360px at 50% 18%, rgba(46, 136, 255, 0.14), transparent 70%),
+    linear-gradient(180deg, #0d2340 0%, #09182e 100%);
+  color: #f3f7fb;
 }
 
 .rise-splash[data-state='exit'] {
@@ -84,16 +84,17 @@
 
 .rise-splash__wordmark {
   margin-top: 18px;
+  font-family: var(--font-display);
   font-size: 30px;
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.03em;
-  color: #163344;
+  color: #0f2744;
   animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
 }
 
 .dark .rise-splash__wordmark {
-  color: #f3f6f8;
+  color: #f3f7fb;
 }
 
 .rise-splash__tagline {
@@ -102,12 +103,12 @@
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #50839e;
+  color: #3c5978;
   animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
 }
 
 .dark .rise-splash__tagline {
-  color: #9dbbcb;
+  color: #a9c7e6;
 }
 
 .rise-splash__track {
@@ -116,24 +117,24 @@
   height: 3px;
   border-radius: 9999px;
   overflow: hidden;
-  background: rgba(80, 131, 158, 0.18);
+  background: rgba(15, 39, 68, 0.14);
   animation: rise-splash-tagline 560ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
 }
 
 .dark .rise-splash__track {
-  background: rgba(157, 187, 203, 0.22);
+  background: rgba(169, 199, 230, 0.22);
 }
 
 .rise-splash__bar {
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #204b63 0%, #50839e 78%, #ed85a9 100%);
+  background: #1a75ff;
   animation: rise-splash-bar 2.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .dark .rise-splash__bar {
-  background: linear-gradient(90deg, #50839e 0%, #9dbbcb 78%, #ed85a9 100%);
+  background: #2e88ff;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -837,10 +837,10 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "#1a394b" : "#ffffff"}
-              color={isDark ? "#f3f6f8" : "#163344"}
-              menuBackground={isDark ? "#1a394b" : "#ffffff"}
-              sparkColor={isDark ? "#9dbbcb" : "#204b63"}
+              background={isDark ? "#132c4c" : "#ffffff"}
+              color={isDark ? "#f3f7fb" : "#0f2744"}
+              menuBackground={isDark ? "#132c4c" : "#ffffff"}
+              sparkColor={isDark ? "#2e88ff" : "#1a75ff"}
               sparkBoost={0}
               width="100%"
               radius={19}

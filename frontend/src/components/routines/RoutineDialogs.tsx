@@ -365,7 +365,7 @@ export function RoutineDialog({
 /* -------------------------------------------------------------------------- */
 /* Habit Dialog                                                               */
 /* -------------------------------------------------------------------------- */
-const HABIT_COLORS = ["#204b63", "#50839e", "#9dbbcb", "#ed85a9", "#0f766e", "#b45309"];
+const HABIT_COLORS = ["#0f2744", "#1a75ff", "#2e88ff", "#5c93c9", "#3c5978", "#a9c7e6"];
 
 export function HabitDialog({
   open,

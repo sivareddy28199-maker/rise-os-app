@@ -112,7 +112,7 @@ export function AuthPage() {
           <div className="inline-flex items-center gap-3">
             <RiseLogoMark size={48} />
             <div className="min-w-0">
-              <div className="text-[22px] font-bold tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
+              <div className="font-display text-[22px] font-bold tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
                 Rise OS
               </div>
               <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[var(--accent-text)] mt-0.5">

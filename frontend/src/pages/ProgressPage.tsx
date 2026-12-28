@@ -208,7 +208,7 @@ export function ProgressPage() {
             data={scoreSeries}
             label="Productivity"
             unit="/ 100"
-            color="#50839e"
+            color="#1a75ff"
             maxScale={100}
             height={128}
             footer={rangeToggle}
@@ -227,7 +227,7 @@ export function ProgressPage() {
           label="Study Hours"
           unit="hrs"
           formatValue={(v) => v.toFixed(2)}
-          color="#50839e"
+          color="#1a75ff"
           height={128}
           footer={rangeToggle}
         />
@@ -238,7 +238,7 @@ export function ProgressPage() {
           data={habitSeries}
           label="Habits"
           unit="done"
-          color="#ed85a9"
+          color="#5c93c9"
           height={120}
           footer={rangeToggle}
         />
@@ -249,7 +249,7 @@ export function ProgressPage() {
           data={taskSeries}
           label="Tasks"
           unit="done"
-          color="#50839e"
+          color="#1a75ff"
           height={120}
           footer={rangeToggle}
         />
@@ -296,16 +296,16 @@ export function ProgressPage() {
         </SurfaceCard>
       </div>
 
-      {/* Subject Performance + Daily Study Hours */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+      {/* Subject Performance + Daily Study Hours (balanced asymmetric grid) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {(section === "overview" || section === "study") && (
-          <SurfaceCard className="space-y-3.5 p-4">
+          <SurfaceCard className="lg:col-span-5 space-y-3.5 p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Subject Performance</h3>
               <button
                 type="button"
                 onClick={() => navigate("/learn")}
-                className="pressable text-xs font-medium text-[var(--accent)] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
+                className="pressable text-xs font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-0.5 cursor-pointer shrink-0"
               >
                 Details <ChevronRight className="h-4 w-4" strokeWidth={2} />
               </button>
@@ -337,7 +337,7 @@ export function ProgressPage() {
         )}
 
         {(section === "overview" || section === "study") && (
-          <SurfaceCard className="space-y-3 p-4">
+          <SurfaceCard className="lg:col-span-7 space-y-3 p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[15px] font-semibold text-[var(--ink)] truncate">Daily Study Hours</h3>
               <span className="text-[11px] text-[var(--ink-subtle)] shrink-0">Last 10 days</span>
@@ -363,7 +363,7 @@ export function ProgressPage() {
                       labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
-                    <Bar dataKey="study_hours" name="Hours" fill="#50839e" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="study_hours" name="Hours" fill="#1a75ff" radius={[6, 6, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -394,7 +394,7 @@ export function ProgressPage() {
                       <div className="text-[11px] text-[var(--ink-subtle)]">{formatShortDate(m.date)}</div>
                     </div>
                   </div>
-                  <span className="font-semibold tabular-nums shrink-0 text-[var(--accent)]">
+                  <span className="font-semibold tabular-nums shrink-0 text-[var(--accent-text)]">
                     {m.score}/{m.max_score} ({m.percentage}%)
                   </span>
                 </div>
