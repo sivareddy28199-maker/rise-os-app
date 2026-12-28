@@ -208,7 +208,7 @@ export function ProgressPage() {
             data={scoreSeries}
             label="Productivity"
             unit="/ 100"
-            color="#4c96ff"
+            color="#50839e"
             maxScale={100}
             height={128}
             footer={rangeToggle}
@@ -227,7 +227,7 @@ export function ProgressPage() {
           label="Study Hours"
           unit="hrs"
           formatValue={(v) => v.toFixed(2)}
-          color="#4c96ff"
+          color="#50839e"
           height={128}
           footer={rangeToggle}
         />
@@ -238,7 +238,7 @@ export function ProgressPage() {
           data={habitSeries}
           label="Habits"
           unit="done"
-          color="#34d399"
+          color="#ed85a9"
           height={120}
           footer={rangeToggle}
         />
@@ -249,7 +249,7 @@ export function ProgressPage() {
           data={taskSeries}
           label="Tasks"
           unit="done"
-          color="#4c96ff"
+          color="#50839e"
           height={120}
           footer={rangeToggle}
         />
@@ -363,7 +363,7 @@ export function ProgressPage() {
                       labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
-                    <Bar dataKey="study_hours" name="Hours" fill="#4c96ff" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="study_hours" name="Hours" fill="#50839e" radius={[6, 6, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

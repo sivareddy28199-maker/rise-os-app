@@ -524,7 +524,7 @@ export function LearnPage() {
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
                     <button type="button" disabled={!online} onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1 disabled:opacity-45 disabled:cursor-not-allowed">
-                      <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--accent-text)] fill-[var(--accent-text)]" : "text-[var(--ink-subtle)]")} />
+                      <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--highlight)] fill-[var(--highlight)]" : "text-[var(--ink-subtle)]")} />
                     </button>
                   </div>
                   <p className="text-xs text-[var(--ink-muted)] whitespace-pre-wrap line-clamp-4 break-words">{n.content}</p>

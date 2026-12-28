@@ -26,7 +26,7 @@ const onColor = (hex: string) => {
   const n = parseInt(full, 16);
   if (Number.isNaN(n)) return '#ffffff';
   const yiq = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
-  return yiq >= 150 ? '#202124' : '#ffffff';
+  return yiq >= 150 ? '#163344' : '#f3f6f8';
 };
 
 const velocityOf = (hist: Array<[number, number]>) => {

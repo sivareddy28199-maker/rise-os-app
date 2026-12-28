@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f4f5f9",
-  "theme_color": "#f4f5f9",
+  "background_color": "#eaf0f4",
+  "theme_color": "#eaf0f4",
   "lang": "en",
   "categories": ["productivity", "education", "lifestyle"],
   "icons": [

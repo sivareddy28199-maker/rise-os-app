@@ -182,7 +182,7 @@ export function HomePage() {
           </p>
         </div>
         <div
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--warning-soft)] text-[var(--warning)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--highlight-soft)] text-[var(--highlight-text)] px-3.5 min-h-[38px] text-[14px] font-bold tabular-nums shrink-0"
           title="Current active streak"
         >
           <Flame className="h-[18px] w-[18px]" strokeWidth={2} />
@@ -190,17 +190,17 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Productivity Score Card (focal surface with subtle lavender/violet tint) */}
+      {/* Productivity Score Card (focal surface with soft blue tint) */}
       {(() => {
         const dialAccent =
           dash.productivity_score >= 80
-            ? isDark ? "#2dd4bf" : "#0f766e"
+            ? isDark ? "#9dbbcb" : "#204b63"
             : dash.productivity_score >= 50
-            ? isDark ? "#b794f6" : "#7028e8"
+            ? isDark ? "#9dbbcb" : "#50839e"
             : dash.productivity_score > 0
-            ? isDark ? "#9f7aea" : "#5c1ec4"
-            : isDark ? "#8c909c" : "#757883";
-        const dialInk = isDark ? "#f3f4f6" : "#202124";
+            ? "#ed85a9"
+            : isDark ? "#86a7b9" : "#688597";
+        const dialInk = isDark ? "#f3f6f8" : "#163344";
         const pillars = [
           { label: "Tasks", comp: dash.score_breakdown.tasks },
           { label: "Habits", comp: dash.score_breakdown.habits },
