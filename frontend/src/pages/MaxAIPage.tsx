@@ -699,7 +699,7 @@ export function MaxAIPage() {
               <MaxRobotMascot className="w-16 h-16 sm:w-20 sm:h-20" />
               <div className="space-y-1.5 max-w-md">
                 <h3 className="text-[26px] sm:text-[32px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
-                  Hello, <span className="text-[var(--accent-text)]">{firstName}</span>
+                  Hello, {firstName}
                 </h3>
                 <p className="text-[15.5px] font-normal text-[var(--ink-muted)] leading-snug">
                   How can I help today?
@@ -837,10 +837,10 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "#132c4c" : "#ffffff"}
-              color={isDark ? "#f3f7fb" : "#0f2744"}
-              menuBackground={isDark ? "#132c4c" : "#ffffff"}
-              sparkColor={isDark ? "#2e88ff" : "#1a75ff"}
+              background={isDark ? "#102642" : "#ffffff"}
+              color={isDark ? "#f0f5fb" : "#0d223d"}
+              menuBackground={isDark ? "#102642" : "#ffffff"}
+              sparkColor={isDark ? "#3b8bff" : "#0f6fff"}
               sparkBoost={0}
               width="100%"
               radius={19}

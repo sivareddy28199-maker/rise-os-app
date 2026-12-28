@@ -106,7 +106,7 @@ export function AppShell() {
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row" data-screen={screen}>
       {/* Desktop Left Rail */}
-      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-[20px] p-4">
+      <aside className="hidden lg:flex fixed left-4 top-4 bottom-4 w-[232px] z-30 flex-col glass-chrome rounded-2xl p-4">
         <div className="px-1 py-1 mb-5">
           <RiseBrandLockup size="sm" />
         </div>
@@ -119,7 +119,7 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-xl text-[14px] font-medium tracking-[-0.008em] text-left",
+                  "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-[14px] font-medium tracking-[-0.008em] text-left",
                   isActive
                     ? "bg-[var(--accent-soft)] text-[var(--accent-text)] border border-[var(--accent)]/25"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-hover)] border border-transparent"
@@ -189,7 +189,7 @@ export function AppShell() {
       {!keyboardOpen && (
         <nav
           aria-label="Bottom navigation"
-          className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-[20px] px-1.5 py-1.5"
+          className="lg:hidden fixed left-3 right-3 sm:left-5 sm:right-5 dock-bottom z-30 glass-dock rounded-2xl px-1.5 py-1.5"
         >
           <div className="grid grid-cols-6 gap-0.5">
             {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -199,7 +199,7 @@ export function AppShell() {
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    "pressable flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-xl text-[10.5px] font-medium select-none",
+                    "pressable flex flex-col items-center justify-center gap-0.5 min-h-[50px] rounded-full text-[10.5px] font-medium select-none",
                     isActive
                       ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                       : "text-[var(--ink-muted)]"
@@ -207,7 +207,7 @@ export function AppShell() {
                 }
               >
                 <Icon className="h-[20px] w-[20px]" strokeWidth={2} />
-                <span className="leading-tight tracking-[-0.005em] truncate max-w-full px-0.5">{label}</span>
+                <span className="leading-tight tracking-[-0.004em] truncate max-w-full px-0.5">{label}</span>
               </NavLink>
             ))}
           </div>

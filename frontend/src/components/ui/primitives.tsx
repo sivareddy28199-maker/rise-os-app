@@ -18,7 +18,7 @@ export function SurfaceCard({
     <div
       onClick={onClick}
       className={cn(
-        "surface-card rounded-[20px] p-4 text-left transition-[transform,background-color,border-color,opacity] duration-150",
+        "surface-card rounded-2xl p-4 text-left transition-[transform,background-color,border-color,opacity] duration-150",
         onClick && "cursor-pointer hover:border-[var(--line-strong)] active:scale-[0.985] active:opacity-92",
         className
       )}
@@ -35,7 +35,7 @@ export function GlassChrome({
   children: React.ReactNode;
   className?: string;
 }) {
-  return <div className={cn("glass-chrome rounded-[20px]", className)}>{children}</div>;
+  return <div className={cn("glass-chrome rounded-2xl", className)}>{children}</div>;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -122,7 +122,7 @@ export function Field({
 }
 
 const inputBase =
-  "w-full min-h-[44px] rounded-xl border border-[var(--line-strong)] bg-[var(--card-inset)] px-3.5 py-2 text-[16px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition scroll-mb-6 disabled:opacity-50 disabled:cursor-not-allowed";
+  "w-full min-h-[44px] rounded-lg border border-[var(--line-strong)] bg-[var(--card-inset)] px-3.5 py-2 text-[16px] sm:text-sm font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-soft)] transition scroll-mb-6 disabled:opacity-50 disabled:cursor-not-allowed";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -294,7 +294,7 @@ export function ModalSheet({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0b1d36]/45 dark:bg-[#050f1e]/72 pt-safe px-safe"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#08172b]/45 dark:bg-[#040d19]/72 pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -304,7 +304,7 @@ export function ModalSheet({
     >
       <div
         className={cn(
-          "glass-strong w-full rounded-t-[24px] sm:rounded-[20px] sm:m-4 max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
+          "glass-strong w-full rounded-t-[24px] sm:rounded-[24px] sm:m-4 max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
           maxWidth
         )}
       >
@@ -398,8 +398,8 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="surface-card rounded-[20px] p-5 text-left flex flex-col items-start gap-3">
-      <div className="h-10 w-10 rounded-xl bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center">
+    <div className="surface-card rounded-2xl p-5 text-left flex flex-col items-start gap-3">
+      <div className="h-10 w-10 rounded-lg bg-[var(--card-inset)] border border-[var(--line)] text-[var(--ink-muted)] flex items-center justify-center">
         {icon}
       </div>
       <div className="space-y-1 max-w-md">
@@ -412,7 +412,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-[20px] bg-[var(--line-strong)]/40", className)} />;
+  return <div className={cn("animate-pulse rounded-2xl bg-[var(--line-strong)]/35", className)} />;
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,6 +1,6 @@
 .comet-dial {
-  --cd-accent: #1a75ff;
-  --cd-ink: #0f2744;
+  --cd-accent: #0f6fff;
+  --cd-ink: #0d223d;
   --cd-size: 164px;
   --cd-figure: 32px;
 
@@ -45,12 +45,12 @@
 
 .comet-dial__track {
   stroke: var(--cd-ink);
-  opacity: 0.14;
+  opacity: 0.16;
 }
 
 .comet-dial__lit {
   stroke: var(--cd-accent);
-  opacity: 0.92;
+  opacity: 0.96;
 }
 
 .comet-dial__comet path {
@@ -77,6 +77,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.08em;
+  font-family: var(--font-display);
   font-size: var(--cd-figure);
   font-weight: 700;
   line-height: 1;
@@ -89,16 +90,15 @@
   font-size: 0.44em;
   font-weight: 500;
   letter-spacing: -0.02em;
-  opacity: 0.6;
+  opacity: 0.65;
 }
 
 .comet-dial__caption {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--cd-ink);
-  opacity: 0.55;
+  opacity: 0.65;
 }
 
 .comet-dial[data-disabled] {

@@ -2,8 +2,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --text-xs: 0.875rem;
   --text-xs--line-height: 1.45;
   --text-sm: 1rem;
@@ -15,60 +15,58 @@
   --text-xl: 1.375rem;
   --text-xl--line-height: 1.32;
   --text-2xl: 1.625rem;
-  --text-2xl--line-height: 1.22;
+  --text-2xl--line-height: 1.2;
   --text-3xl: 2rem;
-  --text-3xl--line-height: 1.18;
+  --text-3xl--line-height: 1.14;
 }
 
 :root {
   color-scheme: light;
-  --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --leading-body: 1.5;
-  --leading-tight: 1.18;
-  --tracking-heading: -0.028em;
-  --tracking-subheading: -0.018em;
-  --tracking-body: -0.005em;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --leading-body: 1.52;
+  --leading-tight: 1.15;
+  --tracking-heading: -0.03em;
+  --tracking-subheading: -0.02em;
+  --tracking-body: -0.004em;
 
-  /* Unified spacing & shape system */
-  --card-radius: 20px;
+  /* Varied shape hierarchy: 24px hero/sheets, 16px cards, 8px inputs/icon boxes */
+  --hero-radius: 24px;
+  --card-radius: 16px;
   --page-gap: 1.25rem;
   --card-pad: 1rem;
   --grid-gap: 0.75rem;
 
   /* 60-30-10 Colour System — Light Mode (Default)
-     60% Primary: Deep Navy Blue (#0F2744) anchors ink, hero & structural contrast on a clean airy canvas
-     30% Secondary: Soft Light Blue (#DCEAF8 / #E8F1FA) forms soft full-screen tints, insets & chrome
-     10% Accent: Vibrant Electric Blue (#1A75FF) reserved for CTAs, FABs, active nav & focal data */
-  --navy-primary: #0f2744;
-  --soft-blue: #cfe2f6;
-  --electric-blue: #1a75ff;
+     Flat paper planes separated by tonal depth and 1px hairline rules */
+  --navy-primary: #0d223d;
+  --soft-blue: #e1ecf7;
+  --electric-blue: #0f6fff;
+  --logo-pink: #ee8aae;
 
-  --bg-canvas: #edf3fa;
-  --bg-ambient:
-    radial-gradient(960px 440px at 90% -8%, rgba(207, 226, 246, 0.78), transparent 64%),
-    linear-gradient(180deg, #f5f9fd 0%, #e7f0f9 100%);
+  --bg-canvas: #f2f6fa;
+  --bg-ambient: none;
   --card: #ffffff;
   --card-solid: #ffffff;
-  --card-inset: #e8f0f9;
-  --card-hover: #dde9f6;
-  --ink: #0f2744;
-  --ink-muted: #3c5978;
-  --ink-subtle: #647f9d;
-  --line: rgba(15, 39, 68, 0.10);
-  --line-strong: rgba(15, 39, 68, 0.18);
-  --accent: #1a75ff;
-  --accent-hover: #0e63e5;
-  --accent-text: #1562db;
-  --accent-secondary: #5c93c9;
-  --accent-soft: rgba(26, 117, 255, 0.11);
-  --accent-purple: #1a75ff;
-  --accent-purple-soft: rgba(207, 226, 246, 0.55);
-  --highlight: #1a75ff;
-  --highlight-soft: rgba(26, 117, 255, 0.12);
-  --highlight-text: #1562db;
-  --hero-gradient: #0f2744;
-  --card-tint-gradient: #e4eef9;
+  --card-inset: #e6eff8;
+  --card-hover: #dde8f5;
+  --ink: #0d223d;
+  --ink-muted: #3b5876;
+  --ink-subtle: #5d7894;
+  --line: rgba(13, 34, 61, 0.11);
+  --line-strong: rgba(13, 34, 61, 0.20);
+  --accent: #0f6fff;
+  --accent-hover: #0a5ad6;
+  --accent-text: #0b5bd3;
+  --accent-secondary: #5a87b3;
+  --accent-soft: rgba(15, 111, 255, 0.10);
+  --accent-purple: #0f6fff;
+  --accent-purple-soft: rgba(225, 236, 247, 0.75);
+  --highlight: #0f6fff;
+  --highlight-soft: rgba(15, 111, 255, 0.10);
+  --highlight-text: #0b5bd3;
+  --hero-gradient: #0d223d;
+  --card-tint-gradient: #e1ecf7;
   --success: #0f766e;
   --success-soft: rgba(15, 118, 110, 0.10);
   --warning: #b45309;
@@ -76,54 +74,51 @@
   --danger: #dc2626;
   --danger-soft: rgba(220, 38, 38, 0.10);
 
-  /* Clean frosted chrome tokens */
-  --glass-bg: rgba(247, 250, 254, 0.90);
-  --glass-dock-bg: rgba(247, 250, 254, 0.94);
+  /* Floating chrome tokens (reserved strictly for rail, dock, sheets, FAB) */
+  --glass-bg: rgba(242, 246, 250, 0.92);
+  --glass-dock-bg: rgba(255, 255, 255, 0.94);
   --glass-strong-bg: #ffffff;
-  --glass-border: rgba(15, 39, 68, 0.10);
-  --glass-outer-ring: rgba(15, 39, 68, 0.04);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --glass-shadow: 0 10px 28px rgba(15, 39, 68, 0.09);
-  --card-shadow: 0 1px 3px rgba(15, 39, 68, 0.05);
-  --fab-shadow: 0 8px 22px rgba(26, 117, 255, 0.30);
+  --glass-border: rgba(13, 34, 61, 0.12);
+  --glass-outer-ring: rgba(13, 34, 61, 0.04);
+  --glass-highlight: none;
+  --glass-shadow: 0 8px 24px rgba(13, 34, 61, 0.08);
+  --card-shadow: none;
+  --fab-shadow: 0 8px 20px rgba(15, 111, 255, 0.28);
   --glass-blur: 14px;
 }
 
 .dark {
   color-scheme: dark;
   /* 60-30-10 Colour System — Dark Mode
-     60% Primary: Deep Navy Blue (#0B1D36) fills the full-screen canvas & dominant space
-     30% Secondary: Soft Light Blue / Navy-tint surfaces (#153154, #A9C7E6 text)
-     10% Accent: Vibrant Electric Blue (#2E88FF) for focused actions & highlights */
-  --navy-primary: #0b1d36;
-  --soft-blue: #a9c7e6;
-  --electric-blue: #2e88ff;
+     Flat Midnight Navy desk & tonal Desk Navy sheets */
+  --navy-primary: #08172b;
+  --soft-blue: #9bb9d8;
+  --electric-blue: #3b8bff;
+  --logo-pink: #ee8aae;
 
-  --bg-canvas: #0b1d36;
-  --bg-ambient:
-    radial-gradient(960px 460px at 88% -8%, rgba(46, 136, 255, 0.11), transparent 60%),
-    linear-gradient(180deg, #0d2340 0%, #09182e 100%);
-  --card: #132c4c;
-  --card-solid: #132c4c;
-  --card-inset: #0e233e;
-  --card-hover: #1a3960;
-  --ink: #f3f7fb;
-  --ink-muted: #a9c7e6;
-  --ink-subtle: #7fa2c7;
-  --line: rgba(169, 199, 230, 0.14);
-  --line-strong: rgba(169, 199, 230, 0.24);
-  --accent: #2e88ff;
-  --accent-hover: #4798ff;
-  --accent-text: #74b2ff;
-  --accent-secondary: #a9c7e6;
-  --accent-soft: rgba(46, 136, 255, 0.18);
-  --accent-purple: #a9c7e6;
-  --accent-purple-soft: rgba(169, 199, 230, 0.15);
-  --highlight: #2e88ff;
-  --highlight-soft: rgba(46, 136, 255, 0.18);
-  --highlight-text: #74b2ff;
-  --hero-gradient: #17365c;
-  --card-tint-gradient: #17365c;
+  --bg-canvas: #08172b;
+  --bg-ambient: none;
+  --card: #102642;
+  --card-solid: #102642;
+  --card-inset: #163356;
+  --card-hover: #1c3d66;
+  --ink: #f0f5fb;
+  --ink-muted: #9bb9d8;
+  --ink-subtle: #6f91b5;
+  --line: rgba(155, 185, 216, 0.14);
+  --line-strong: rgba(155, 185, 216, 0.24);
+  --accent: #3b8bff;
+  --accent-hover: #5299ff;
+  --accent-text: #7cb3ff;
+  --accent-secondary: #9bb9d8;
+  --accent-soft: rgba(59, 139, 255, 0.16);
+  --accent-purple: #9bb9d8;
+  --accent-purple-soft: rgba(155, 185, 216, 0.14);
+  --highlight: #3b8bff;
+  --highlight-soft: rgba(59, 139, 255, 0.16);
+  --highlight-text: #7cb3ff;
+  --hero-gradient: #122d4f;
+  --card-tint-gradient: #143054;
   --success: #34d399;
   --success-soft: rgba(52, 211, 153, 0.14);
   --warning: #fbbf24;
@@ -131,15 +126,15 @@
   --danger: #f87171;
   --danger-soft: rgba(248, 113, 113, 0.15);
 
-  --glass-bg: rgba(16, 38, 66, 0.90);
-  --glass-dock-bg: rgba(13, 32, 57, 0.94);
-  --glass-strong-bg: #132c4c;
-  --glass-border: rgba(169, 199, 230, 0.16);
+  --glass-bg: rgba(16, 38, 66, 0.92);
+  --glass-dock-bg: rgba(16, 38, 66, 0.95);
+  --glass-strong-bg: #102642;
+  --glass-border: rgba(155, 185, 216, 0.16);
   --glass-outer-ring: rgba(0, 0, 0, 0.30);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --glass-shadow: 0 12px 32px rgba(3, 10, 20, 0.48);
-  --card-shadow: 0 1px 3px rgba(3, 10, 20, 0.30);
-  --fab-shadow: 0 10px 26px rgba(46, 136, 255, 0.38);
+  --glass-highlight: none;
+  --glass-shadow: 0 10px 28px rgba(3, 10, 20, 0.44);
+  --card-shadow: none;
+  --fab-shadow: 0 8px 24px rgba(59, 139, 255, 0.34);
 }
 
 [data-glass="subtle"] {
@@ -171,10 +166,7 @@ body,
   padding: 0;
   overflow-x: hidden;
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   background-color: var(--bg-canvas);
-  background-image: var(--bg-ambient);
-  background-attachment: fixed;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -189,8 +181,6 @@ body {
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);
   background-color: var(--bg-canvas);
-  background-image: var(--bg-ambient);
-  background-attachment: fixed;
 }
 
 button,
@@ -200,7 +190,7 @@ textarea {
   font-family: inherit;
 }
 
-/* Primary display font pairing (Plus Jakarta Sans) for headings & brand identity */
+/* Primary display font pairing (Bricolage Grotesque) for headings & brand identity */
 h1,
 h2,
 h3,
@@ -216,14 +206,14 @@ h2 {
 
 h3 {
   letter-spacing: var(--tracking-subheading);
-  line-height: 1.28;
+  line-height: 1.24;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Unified Floating Chrome (rail, dock, modal sheet) */
+/* Floating Chrome (rail, mobile dock, modal sheets) */
 .glass-chrome,
 .glass-dock,
 .glass-strong,
@@ -232,7 +222,7 @@ h3 {
   backdrop-filter: blur(var(--glass-blur));
   -webkit-backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  box-shadow: var(--glass-shadow);
 }
 
 .glass-dock {
@@ -247,29 +237,26 @@ h3 {
   box-shadow: none;
 }
 
-/* Unified Card Style */
+/* Flat Architectural Paper Planes — zero drop shadows on resting cards */
 .surface-card,
 .hero-glass-blue {
   background: var(--card-solid);
   border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
 }
 
-/* Secondary Soft Light Blue / Navy-tint focal card (30% role) */
+/* Secondary Tonal Mist / Band Navy focal plane */
 .surface-card-tinted {
   background: var(--card-tint-gradient);
-  border: 1px solid color-mix(in srgb, var(--accent-secondary) 28%, var(--line));
+  border: 1px solid var(--line);
   border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
 }
 
-/* Primary Deep Navy structural hero banner (60% anchor role) */
+/* Primary Deep Navy structural hero panel (single focal anchor per screen) */
 .hero-solid-blue {
   background: var(--hero-gradient);
-  border: 1px solid rgba(169, 199, 230, 0.16);
-  border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(155, 185, 216, 0.16);
+  border-radius: var(--hero-radius);
 }
 
 .surface-inset {
@@ -277,10 +264,9 @@ h3 {
   border: 1px solid var(--line);
 }
 
-/* Electric Blue primary action button (10% accent role) */
+/* Electric Blue primary action button */
 .btn-rise-gradient {
   background: var(--accent);
-  box-shadow: 0 2px 8px rgba(26, 117, 255, 0.28);
 }
 .btn-rise-gradient:hover {
   background: var(--accent-hover);
@@ -364,19 +350,19 @@ h3 {
 /* -------------------------------------------------------------------------- */
 [data-sonner-toaster] {
   font-family: var(--font-sans) !important;
-  --normal-bg: #132c4c;
-  --normal-border: rgba(169, 199, 230, 0.20);
-  --normal-text: #f3f7fb;
+  --normal-bg: #102642;
+  --normal-border: rgba(155, 185, 216, 0.20);
+  --normal-text: #f0f5fb;
 }
 
 .rise-toast {
   width: min(calc(100vw - 24px), 390px) !important;
   padding: 13px 16px !important;
   border-radius: 16px !important;
-  background: #132c4c !important;
-  border: 1px solid rgba(169, 199, 230, 0.20) !important;
-  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.48) !important;
-  color: #f3f7fb !important;
+  background: #102642 !important;
+  border: 1px solid rgba(155, 185, 216, 0.20) !important;
+  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.44) !important;
+  color: #f0f5fb !important;
   gap: 12px !important;
   align-items: center !important;
   text-align: left !important;
@@ -386,29 +372,29 @@ h3 {
 
 :root:not(.dark) .rise-toast {
   background: #ffffff !important;
-  border-color: rgba(15, 39, 68, 0.14) !important;
-  color: #0f2744 !important;
-  box-shadow: 0 12px 28px rgba(15, 39, 68, 0.12) !important;
+  border-color: rgba(13, 34, 61, 0.14) !important;
+  color: #0d223d !important;
+  box-shadow: 0 10px 26px rgba(13, 34, 61, 0.11) !important;
 }
 
 .rise-toast[data-type='success'] {
   border-color: rgba(52, 211, 153, 0.38) !important;
-  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.40) !important;
+  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
 }
 
 .rise-toast[data-type='error'] {
   border-color: rgba(248, 113, 113, 0.40) !important;
-  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.40) !important;
+  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
 }
 
 .rise-toast[data-type='warning'] {
   border-color: rgba(251, 191, 36, 0.38) !important;
-  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.40) !important;
+  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
 }
 
 .rise-toast[data-type='info'] {
-  border-color: rgba(46, 136, 255, 0.48) !important;
-  box-shadow: 0 12px 32px rgba(3, 10, 20, 0.40) !important;
+  border-color: rgba(59, 139, 255, 0.48) !important;
+  box-shadow: 0 10px 28px rgba(3, 10, 20, 0.36) !important;
 }
 
 .rise-toast__title {
@@ -416,7 +402,7 @@ h3 {
   font-size: 14.5px !important;
   font-weight: 600 !important;
   line-height: 1.32 !important;
-  letter-spacing: -0.012em !important;
+  letter-spacing: -0.015em !important;
   color: inherit !important;
 }
 
@@ -424,12 +410,12 @@ h3 {
   font-size: 13px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
-  color: rgba(169, 199, 230, 0.92) !important;
+  color: rgba(155, 185, 216, 0.92) !important;
   margin-top: 2px !important;
 }
 
 :root:not(.dark) .rise-toast__desc {
-  color: #3c5978 !important;
+  color: #3b5876 !important;
 }
 
 .rise-toast__icon {
@@ -458,13 +444,13 @@ h3 {
 }
 
 .rise-toast__icon--info {
-  background: rgba(46, 136, 255, 0.20);
-  color: #74b2ff;
+  background: rgba(59, 139, 255, 0.20);
+  color: #7cb3ff;
 }
 
 :root:not(.dark) .rise-toast__icon--info {
-  background: rgba(26, 117, 255, 0.12);
-  color: #1562db;
+  background: rgba(15, 111, 255, 0.12);
+  color: #0b5bd3;
 }
 
 .rise-toast [data-icon] {
@@ -477,9 +463,9 @@ h3 {
 }
 
 .rise-toast__close {
-  background: rgba(169, 199, 230, 0.12) !important;
-  border: 1px solid rgba(169, 199, 230, 0.22) !important;
-  color: rgba(210, 228, 246, 0.90) !important;
+  background: rgba(155, 185, 216, 0.12) !important;
+  border: 1px solid rgba(155, 185, 216, 0.22) !important;
+  color: rgba(208, 224, 240, 0.90) !important;
   border-radius: 9999px !important;
   width: 24px !important;
   height: 24px !important;
@@ -487,7 +473,7 @@ h3 {
 }
 
 .rise-toast__close:hover {
-  background: rgba(46, 136, 255, 0.30) !important;
+  background: rgba(59, 139, 255, 0.30) !important;
   color: #ffffff !important;
 }
 

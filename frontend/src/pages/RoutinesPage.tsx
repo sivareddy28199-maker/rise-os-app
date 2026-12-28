@@ -277,7 +277,7 @@ export function RoutinesPage() {
       {tab === "tasks" && (
         <div className="space-y-4">
           {/* Solid Progress Banner */}
-          <div className="hero-solid-blue rounded-[20px] p-4 text-white flex items-center justify-between gap-4 text-left">
+          <div className="hero-solid-blue rounded-[24px] p-5 text-white flex items-center justify-between gap-4 text-left">
             <div className="space-y-2.5 min-w-0">
               <div className="text-[13px] font-semibold text-white/90 truncate">Progress</div>
               <div className="flex items-center gap-4">

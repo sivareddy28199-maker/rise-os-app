@@ -155,7 +155,7 @@ function SettingRow({
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-subtle)] px-1">
+    <h2 className="text-[13px] font-medium text-[var(--ink-muted)] px-1">
       {children}
     </h2>
   );
@@ -378,8 +378,8 @@ export function ProfilePage() {
         </h1>
       </header>
 
-      {/* Profile Header Card */}
-      <section className="surface-card-tinted rounded-[20px] p-4 flex items-center gap-3.5 text-left">
+      {/* Profile Identity Header (open canvas with hairline divider) */}
+      <section className="pb-5 border-b border-[var(--line)] flex items-center gap-3.5 text-left">
         <button
           type="button"
           onClick={() => setAvatarOpen(true)}
@@ -393,16 +393,16 @@ export function ProfilePage() {
             avatarData={user?.avatar_data}
             size="lg"
           />
-          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center shadow-sm group-hover:text-[var(--accent-text)]">
+          <span className="absolute -bottom-0.5 -right-0.5 h-6 w-6 rounded-full bg-[var(--card-solid)] border border-[var(--line-strong)] text-[var(--ink-muted)] flex items-center justify-center group-hover:text-[var(--accent-text)]">
             <Camera className="h-3.5 w-3.5" strokeWidth={2} />
           </span>
         </button>
 
         <div className="min-w-0 flex-1 space-y-0.5">
-          <div className="text-[16.5px] font-semibold tracking-[-0.018em] leading-snug text-[var(--ink)] break-words">
+          <div className="font-display text-[18px] font-semibold tracking-[-0.02em] leading-snug text-[var(--ink)] break-words">
             {user?.name || "Account"}
           </div>
-          <div className="text-[13px] font-normal text-[var(--ink-muted)] break-all">
+          <div className="text-[13.5px] font-normal text-[var(--ink-muted)] break-all">
             {user?.email}
           </div>
         </div>
@@ -417,10 +417,10 @@ export function ProfilePage() {
         </Button>
       </section>
 
-      {/* ACCOUNT */}
+      {/* Account */}
       <section className="space-y-2 text-left">
         <SectionHeading>Account</SectionHeading>
-        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={UserCog}
             label="Account Settings"
@@ -434,10 +434,10 @@ export function ProfilePage() {
         </div>
       </section>
 
-      {/* PREFERENCES */}
+      {/* Preferences */}
       <section className="space-y-2 text-left">
         <SectionHeading>Preferences</SectionHeading>
-        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={Bell}
             label="Notifications"
@@ -463,7 +463,7 @@ export function ProfilePage() {
               >
                 <span
                   className={cn(
-                    "inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform duration-200",
+                    "inline-block h-[22px] w-[22px] rounded-full bg-white transition-transform duration-200",
                     isDark ? "translate-x-[22px]" : "translate-x-[2px]"
                   )}
                 />
@@ -479,10 +479,10 @@ export function ProfilePage() {
         </div>
       </section>
 
-      {/* SUPPORT */}
+      {/* Support */}
       <section className="space-y-2 text-left">
         <SectionHeading>Support</SectionHeading>
-        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden divide-y divide-[var(--line)]">
+        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
             icon={HelpCircle}
             label="Help & Support"
@@ -497,9 +497,9 @@ export function ProfilePage() {
         </div>
       </section>
 
-      {/* LOGOUT */}
+      {/* Logout */}
       <section className="pt-1">
-        <div className="rounded-[20px] bg-[var(--card-solid)] border border-[var(--line)] shadow-[var(--card-shadow)] overflow-hidden">
+        <div className="rounded-2xl bg-[var(--card-solid)] border border-[var(--line)] overflow-hidden">
           <button
             type="button"
             onClick={logout}
@@ -919,7 +919,7 @@ export function ProfilePage() {
                 Rise OS
               </div>
               <div className="text-[12px] font-medium text-[var(--ink-muted)]">
-                Become Better, Every Day.
+                Become better, every day.
               </div>
               <div className="text-[12px] font-normal text-[var(--ink-subtle)] tabular-nums">
                 Version {APP_VERSION}
@@ -938,10 +938,10 @@ export function ProfilePage() {
 
           {/* Complete App & Feature Guide */}
           <div className="space-y-2.5">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--ink-subtle)] px-0.5">
-              How to Use Rise OS
+            <div className="text-[13px] font-medium text-[var(--ink-muted)] px-0.5">
+              How to use Rise OS
             </div>
-            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed px-0.5">
+            <p className="text-[13px] text-[var(--ink-muted)] leading-relaxed px-0.5 max-w-[64ch]">
               Rise OS brings your daily planning, routines, habits, goals, SSC CGL study workspace, analytics, and AI assistant into one focused system.
             </p>
             <div className="space-y-2.5">

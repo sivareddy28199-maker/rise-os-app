@@ -566,7 +566,7 @@
 }
 
 .prompt-bar__send[data-armed] {
-  background: var(--accent, #1a75ff);
+  background: var(--accent, #0f6fff);
   color: #ffffff;
 }
 

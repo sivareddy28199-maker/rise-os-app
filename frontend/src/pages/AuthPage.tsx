@@ -108,24 +108,24 @@ export function AuthPage() {
     <div className="min-h-[100dvh] flex flex-col items-center justify-center pt-safe pb-safe px-safe">
       <main className="w-full max-w-[432px] px-4 py-8 sm:px-6 space-y-6">
         {/* Official Brand Header */}
-        <header className="space-y-4 text-left px-0.5">
+        <header className="space-y-5 text-left px-0.5">
           <div className="inline-flex items-center gap-3">
-            <RiseLogoMark size={48} />
+            <RiseLogoMark size={46} />
             <div className="min-w-0">
-              <div className="font-display text-[22px] font-bold tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
+              <div className="font-display text-[22px] font-bold tracking-[-0.032em] leading-[1.06] text-[var(--ink)]">
                 Rise OS
               </div>
-              <div className="text-[10.5px] font-medium tracking-[0.12em] uppercase text-[var(--accent-text)] mt-0.5">
-                Become Better, Every Day.
+              <div className="text-[12.5px] font-normal text-[var(--ink-muted)] mt-0.5">
+                Become better, every day.
               </div>
             </div>
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.03em] leading-tight text-[var(--ink)]">
-              {isLogin ? "Welcome Back" : "Create Account"}
+            <h1 className="text-[28px] sm:text-[30px] font-bold tracking-[-0.032em] leading-[1.12] text-[var(--ink)]">
+              {isLogin ? "Welcome back" : "Create account"}
             </h1>
-            <p className="text-[13.5px] font-normal text-[var(--ink-muted)] leading-snug">
+            <p className="text-[14px] font-normal text-[var(--ink-muted)] leading-snug">
               {isLogin
                 ? "Sign in to continue to your workspace."
                 : "Set up your private Rise OS workspace."}
@@ -140,10 +140,10 @@ export function AuthPage() {
           />
         )}
 
-        {/* Auth Card */}
-        <section className="surface-card rounded-[20px] p-5 sm:p-6 space-y-5">
+        {/* Architectural Flat Auth Sheet */}
+        <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-5">
           {CONFIGURED_SOCIAL_PROVIDERS.length > 0 && (
-            <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-[var(--ink-subtle)]">
+            <div className="flex items-center gap-3 text-[12px] text-[var(--ink-subtle)]">
               <span className="h-px flex-1 bg-[var(--line)]" />
               <span>or</span>
               <span className="h-px flex-1 bg-[var(--line)]" />
@@ -151,13 +151,13 @@ export function AuthPage() {
           )}
 
           {/* Email Sign-In / Sign-Up Method Header */}
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--ink-muted)]">
-              <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
+            <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[var(--ink-muted)]">
+              <Mail className="h-4 w-4 shrink-0" strokeWidth={2} />
               <span>Continue with email</span>
             </span>
             {lastMethod === "email" && (
-              <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10.5px] font-semibold text-[var(--accent-text)]">
+              <span className="inline-flex items-center rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--accent-text)]">
                 Last used
               </span>
             )}
@@ -249,8 +249,8 @@ export function AuthPage() {
                     ? "Signing in…"
                     : "Creating account…"
                   : isLogin
-                  ? "Sign In"
-                  : "Create Account"}
+                  ? "Sign in"
+                  : "Create account"}
               </Button>
               {!online && (
                 <DisabledHint>Requires an internet connection.</DisabledHint>

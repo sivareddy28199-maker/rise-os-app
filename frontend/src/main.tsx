@@ -6,8 +6,8 @@ import { Toaster } from "sonner";
 import { App } from "@/App";
 import { AuthProvider } from "@/lib/auth";
 import { ThemeProvider, useTheme } from "@/lib/theme";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/ibm-plex-sans";
 import "@/index.css";
 
 const queryClient = new QueryClient({

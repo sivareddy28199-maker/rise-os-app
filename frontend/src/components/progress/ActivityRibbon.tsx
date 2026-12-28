@@ -211,7 +211,7 @@ export default function ActivityRibbon({
   defaultIndex,
   onIndexChange,
   formatValue = (v: number) => defaultFormat.format(v),
-  color = '#7c5dfa',
+  color = '#0f6fff',
   width = '100%',
   height = 128,
   strokeWidth = 2.5,

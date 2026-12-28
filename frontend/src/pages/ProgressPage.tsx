@@ -129,13 +129,12 @@ export function ProgressPage() {
 
   const rangeToggle = (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <div className="flex items-center justify-center sm:justify-start gap-2 text-[11.5px] font-medium text-[var(--ink-subtle)]">
+      <div className="flex items-center justify-center sm:justify-start gap-2.5 text-[12px] font-normal text-[var(--ink-subtle)]">
         <span className="tabular-nums">
-          {formatShortDate(data.start_date)} → {formatShortDate(data.end_date)}
+          {formatShortDate(data.start_date)} – {formatShortDate(data.end_date)}
         </span>
-        <span aria-hidden="true">•</span>
-        <span className="font-semibold text-[var(--ink-muted)] tabular-nums">
-          {windowLabel}: {kpis.avg_score}%
+        <span className="font-medium text-[var(--ink-muted)] tabular-nums">
+          {windowLabel} {kpis.avg_score}%
         </span>
       </div>
       <div className="flex items-center justify-center gap-1.5">
@@ -208,7 +207,7 @@ export function ProgressPage() {
             data={scoreSeries}
             label="Productivity"
             unit="/ 100"
-            color="#1a75ff"
+            color="#0f6fff"
             maxScale={100}
             height={128}
             footer={rangeToggle}
@@ -227,7 +226,7 @@ export function ProgressPage() {
           label="Study Hours"
           unit="hrs"
           formatValue={(v) => v.toFixed(2)}
-          color="#1a75ff"
+          color="#0f6fff"
           height={128}
           footer={rangeToggle}
         />
@@ -238,7 +237,7 @@ export function ProgressPage() {
           data={habitSeries}
           label="Habits"
           unit="done"
-          color="#5c93c9"
+          color="#5a87b3"
           height={120}
           footer={rangeToggle}
         />
@@ -249,7 +248,7 @@ export function ProgressPage() {
           data={taskSeries}
           label="Tasks"
           unit="done"
-          color="#1a75ff"
+          color="#0f6fff"
           height={120}
           footer={rangeToggle}
         />
@@ -363,7 +362,7 @@ export function ProgressPage() {
                       labelFormatter={(_label, payload) => payload?.[0]?.payload?.fullDate || ""}
                       formatter={(value) => [`${Number(value).toFixed(2)} hrs`, "Study Hours"]}
                     />
-                    <Bar dataKey="study_hours" name="Hours" fill="#1a75ff" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="study_hours" name="Hours" fill="#0f6fff" radius={[6, 6, 0, 0]} maxBarSize={28} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

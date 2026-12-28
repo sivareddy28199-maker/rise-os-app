@@ -335,7 +335,7 @@ export function LearnPage() {
           <button
             type="button"
             onClick={() => switchTab("practice")}
-            className="pressable surface-card-tinted w-full rounded-[20px] p-4 flex items-center gap-4 text-left cursor-pointer transition"
+            className="pressable surface-card-tinted w-full rounded-2xl p-4 flex items-center gap-4 text-left cursor-pointer transition"
           >
             <BooksStackArt className="w-12 h-11 shrink-0" />
             <div className="flex-1 min-w-0 space-y-1.5">
@@ -982,8 +982,8 @@ export function LearnPage() {
                 label="Slide to save note"
                 doneLabel="Note saved"
                 errorLabel="Add title & content"
-                handleColor="#7c5dfa"
-                trackColor={isDark ? "rgba(167, 139, 250, 0.16)" : "rgba(124, 93, 250, 0.12)"}
+                handleColor="#0f6fff"
+                trackColor={isDark ? "rgba(59, 139, 255, 0.16)" : "rgba(15, 111, 255, 0.12)"}
                 labelColor={isDark ? "rgba(241,245,255,0.82)" : undefined}
                 successColor={isDark ? "#10b981" : "#0ea371"}
                 dangerColor={isDark ? "#f43f5e" : "#e03c48"}

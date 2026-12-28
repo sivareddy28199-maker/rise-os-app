@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" style="background-color:#edf3fa;color-scheme:light">
+<html lang="en" style="background-color:#f2f6fa;color-scheme:light">
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <meta name="theme-color" content="#edf3fa" />
-    <meta name="description" content="Rise OS — Become Better, Every Day." />
+    <meta name="theme-color" content="#f2f6fa" />
+    <meta name="description" content="Rise OS — Become better, every day." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -19,12 +19,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <style>
       html, body, #root {
-        background-color: #edf3fa;
-        color: #0f2744;
+        background-color: #f2f6fa;
+        color: #0d223d;
       }
       html.dark, html.dark body, html.dark #root {
-        background-color: #0b1d36;
-        color: #f3f7fb;
+        background-color: #08172b;
+        color: #f0f5fb;
       }
     </style>
     <script>
@@ -40,15 +40,15 @@
           var root = document.documentElement;
           root.classList.toggle("dark", isDark);
           root.style.colorScheme = isDark ? "dark" : "light";
-          root.style.backgroundColor = isDark ? "#0b1d36" : "#edf3fa";
+          root.style.backgroundColor = isDark ? "#08172b" : "#f2f6fa";
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", isDark ? "#0b1d36" : "#edf3fa");
+          if (meta) meta.setAttribute("content", isDark ? "#08172b" : "#f2f6fa");
         } catch (e) {
           document.documentElement.classList.remove("dark");
         }
       })();
     </script>
-    <title>Rise OS — Become Better, Every Day.</title>
+    <title>Rise OS — Become better, every day.</title>
   </head>
   <body>
     <div id="root"></div>

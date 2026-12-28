@@ -1,17 +1,16 @@
 .activity-ribbon {
-  --ac-muted: var(--ink-muted, #3c5978);
-  --ac-base: var(--card-solid, #132c4c);
-  color: var(--ink, #0f2744);
+  --ac-muted: var(--ink-muted, #3b5876);
+  --ac-base: var(--card-solid, #102642);
+  color: var(--ink, #0d223d);
   background: var(--card-solid, #ffffff);
-  border: 1px solid var(--line, rgba(15, 39, 68, 0.10));
-  box-shadow: var(--card-shadow, 0 1px 3px rgba(15, 39, 68, 0.05));
+  border: 1px solid var(--line, rgba(13, 34, 61, 0.11));
   max-width: 100%;
   width: 100%;
   padding: 16px;
-  border-radius: 20px;
+  border-radius: 16px;
   font-size: 14px;
   line-height: 20px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
   user-select: none;
   text-align: left;
@@ -28,15 +27,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
   font-weight: 600;
   line-height: 22px;
-  letter-spacing: -0.015em;
-  color: var(--ink, #0f1c38);
+  letter-spacing: -0.02em;
+  color: var(--ink, #0d223d);
 }
 
 .activity-ribbon__label svg {
-  color: var(--ac-ink, #7c5dfa);
+  color: var(--ac-ink, #0f6fff);
 }
 
 .activity-ribbon__delta {
@@ -215,7 +215,7 @@
   left: clamp(24px, var(--ac-x), 100% - 24px);
   transform: translateX(-50%);
   color: #ffffff;
-  background: var(--ink, #0f1c38);
+  background: var(--ink, #0d223d);
   border-radius: 8px;
   min-width: 54px;
   max-width: 44%;
@@ -226,14 +226,14 @@
 }
 
 .dark .activity-ribbon__stamp {
-  color: #0b1d36;
-  background: #f3f7fb;
+  color: #08172b;
+  background: #f0f5fb;
 }
 
 .activity-ribbon__footer {
   margin-top: 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--line, rgba(37, 99, 235, 0.10));
+  border-top: 1px solid var(--line, rgba(13, 34, 61, 0.11));
 }
 
 @media (prefers-reduced-motion: no-preference) {
