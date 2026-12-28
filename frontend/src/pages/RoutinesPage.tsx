@@ -46,9 +46,9 @@ import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
 import type { Goal, Habit, Routine, Task } from "@/types/api";
 
-type RoutinesTab = "all" | "routines" | "habits" | "tasks" | "goals" | "calendar";
+type RoutinesTab = "tasks" | "habits" | "goals" | "calendar";
 
-const VALID_TABS: RoutinesTab[] = ["all", "routines", "habits", "tasks", "goals", "calendar"];
+const VALID_TABS: RoutinesTab[] = ["tasks", "habits", "goals", "calendar"];
 
 function getIsoWeekNumber(date: Date): number {
   const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -81,7 +81,7 @@ export function RoutinesPage() {
   const [params, setParams] = useSearchParams();
   const rawTab = params.get("tab") as RoutinesTab | null;
   const [tab, setTab] = useState<RoutinesTab>(
-    rawTab && VALID_TABS.includes(rawTab) ? rawTab : "all"
+    rawTab && VALID_TABS.includes(rawTab) ? rawTab : "tasks"
   );
   const qc = useQueryClient();
 
@@ -89,8 +89,11 @@ export function RoutinesPage() {
     const t = params.get("tab") as RoutinesTab | null;
     if (t && VALID_TABS.includes(t)) {
       setTab(t);
+    } else if (t && !VALID_TABS.includes(t)) {
+      setTab("tasks");
+      setParams({ tab: "tasks" }, { replace: true });
     }
-  }, [params]);
+  }, [params, setParams]);
 
   // Task filters & dialogs
   const [taskBucket, setTaskBucket] = useState("all");
@@ -113,7 +116,6 @@ export function RoutinesPage() {
     if (params.get("new") === "1") {
       if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
       else if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
-      else if (tab === "routines") { setEditRoutine(null); setRoutineOpen(true); }
       else { setEditTask(null); setTaskOpen(true); }
       params.delete("new");
       setParams(params, { replace: true });
@@ -315,8 +317,7 @@ export function RoutinesPage() {
   const last7 = primaryHabit?.history?.slice(-7) || [];
 
   const handleQuickAdd = () => {
-    if (tab === "routines") { setEditRoutine(null); setRoutineOpen(true); }
-    else if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
+    if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
     else if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
     else { setEditTask(null); setTaskOpen(true); }
   };
@@ -561,7 +562,7 @@ export function RoutinesPage() {
             Routines
           </h1>
           <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
-            Build daily rhythm &amp; momentum
+            Tasks, habits &amp; goals
           </p>
         </div>
 
@@ -638,10 +639,8 @@ export function RoutinesPage() {
       >
         {(
           [
-            ["all", "All"],
-            ["routines", "Routines"],
-            ["habits", "Habits"],
             ["tasks", "Tasks"],
+            ["habits", "Habits"],
             ["goals", "Goals"],
             ["calendar", "Calendar"],
           ] as [RoutinesTab, string][]
@@ -664,238 +663,6 @@ export function RoutinesPage() {
           );
         })}
       </section>
-
-      {/* ALL — Unified Rhythm View (exact reference layout) */}
-      {tab === "all" && (
-        <div className="space-y-6">
-          {/* SECTION 1: Recurring Routines */}
-          <section aria-label="Recurring routines" className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                Recurring Routines
-              </h2>
-              <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
-                {allRoutines.length} active
-              </span>
-            </div>
-
-            {routinesQ.isLoading ? (
-              <CardGridSkeleton cards={2} />
-            ) : !allRoutines.length ? (
-              <EmptyState
-                icon={<Repeat className="h-5 w-5" strokeWidth={2} />}
-                title="No routines yet"
-                description="Create a morning or evening checklist."
-                action={
-                  <Button
-                    size="sm"
-                    onClick={() => { setEditRoutine(null); setRoutineOpen(true); }}
-                    disabled={!online}
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2} /> Add Routine
-                  </Button>
-                }
-              />
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {allRoutines.map((r) => renderRoutineCard(r, true))}
-              </div>
-            )}
-          </section>
-
-          {/* SECTION 2: Daily Habits (2-col frosted cards) */}
-          <section aria-label="Daily habits" className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                Daily Habits
-              </h2>
-              <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
-                {habitsDoneCount} of {allHabits.length} done
-              </span>
-            </div>
-
-            {habitsQ.isLoading ? (
-              <CardGridSkeleton cards={2} />
-            ) : !allHabits.length ? (
-              <EmptyState
-                icon={<Flame className="h-5 w-5" strokeWidth={2} />}
-                title="No habits yet"
-                description="Track daily streaks and consistency."
-                action={
-                  <Button
-                    size="sm"
-                    onClick={() => { setEditHabit(null); setHabitOpen(true); }}
-                    disabled={!online}
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2} /> Add Habit
-                  </Button>
-                }
-              />
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-                {allHabits.map((h, idx) => {
-                  const busy = toggleHabit.isPending && toggleHabit.variables?.id === h.id;
-                  return (
-                    <button
-                      key={h.id}
-                      type="button"
-                      disabled={!online || busy}
-                      onClick={() => toggleHabit.mutate({ id: h.id })}
-                      className={cn(
-                        "pressable text-left surface-card rounded-[16px] p-3.5 flex flex-col justify-between gap-4 transition cursor-pointer disabled:opacity-60",
-                        h.completed_today &&
-                          "border-[var(--success)]/50 bg-[var(--card-hover)]"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={cn(
-                            "inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums",
-                            idx % 2 === 0
-                              ? "bg-[var(--tertiary-container)]/90 text-[var(--on-tertiary-container)]"
-                              : "bg-[var(--secondary-container)]/90 text-[var(--on-secondary-container)]"
-                          )}
-                        >
-                          {h.current_streak}d
-                        </span>
-                        {h.completed_today ? (
-                          <CheckCircle2
-                            className="h-[20px] w-[20px] text-[var(--success)] shrink-0"
-                            strokeWidth={2.2}
-                          />
-                        ) : (
-                          <Circle
-                            className="h-[20px] w-[20px] text-[var(--secondary)] shrink-0"
-                            strokeWidth={1.9}
-                          />
-                        )}
-                      </div>
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug break-words">
-                          {h.name}
-                        </div>
-                        <div className="text-[11.5px] text-[var(--ink-muted)] truncate capitalize">
-                          {h.description || `${h.target_per_week}x/wk • ${h.category}`}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-
-          {/* SECTION 3: Tasks */}
-          <section aria-label="Tasks" className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                Tasks
-              </h2>
-              <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
-                {selectedDayDoneCount} of {selectedDayTasks.length} done
-              </span>
-            </div>
-
-            {tasksQ.isLoading ? (
-              <RoutinesListSkeleton rows={3} />
-            ) : !selectedDayTasks.length ? (
-              <EmptyState
-                icon={<CheckCircle2 className="h-5 w-5" strokeWidth={2} />}
-                title={selectedDate === today ? "No tasks today" : `No tasks on ${formatShortDate(selectedDate)}`}
-                description="Add a task to keep momentum moving."
-                action={
-                  <Button
-                    size="sm"
-                    onClick={() => { setEditTask(null); setTaskOpen(true); }}
-                    disabled={!online}
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2} /> Add Task
-                  </Button>
-                }
-              />
-            ) : (
-              <div className="space-y-2">
-                {selectedDayTasks.map((t) => renderTaskRow(t, true))}
-              </div>
-            )}
-          </section>
-
-          {/* SECTION 4: Goals & Milestones */}
-          <section aria-label="Goals and milestones" className="space-y-3">
-            <div className="flex items-center justify-between px-0.5">
-              <h2 className="font-display text-[19px] font-bold tracking-[-0.02em] text-[var(--ink)]">
-                Goals &amp; Milestones
-              </h2>
-              <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums">
-                {allGoals.length} active
-              </span>
-            </div>
-
-            {goalsQ.isLoading ? (
-              <CardGridSkeleton cards={2} />
-            ) : !allGoals.length ? (
-              <EmptyState
-                icon={<Target className="h-5 w-5" strokeWidth={2} />}
-                title="No goals yet"
-                description="Set goals. Track milestones. Make progress."
-                action={
-                  <Button
-                    size="sm"
-                    onClick={() => { setEditGoal(null); setGoalOpen(true); }}
-                    disabled={!online}
-                  >
-                    <Plus className="h-4 w-4" strokeWidth={2} /> Add Goal
-                  </Button>
-                }
-              />
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {allGoals.map((g, idx) => {
-                  const nextMilestone = g.milestones.find((m) => !m.done);
-                  const doneMs = g.milestones.filter((m) => m.done).length;
-                  return (
-                    <SurfaceCard key={g.id} className="space-y-2.5 p-4 text-left">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 space-y-0.5">
-                          <h3 className="text-[15px] font-semibold text-[var(--ink)] break-words">
-                            {g.title}
-                          </h3>
-                          <p className="text-[12px] text-[var(--ink-muted)] break-words">
-                            {nextMilestone
-                              ? `Next: ${nextMilestone.title} (${doneMs}/${g.milestones.length})`
-                              : `${g.current_value}/${g.target_value} ${g.unit}`}
-                          </p>
-                        </div>
-                        <span
-                          className={cn(
-                            "px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums shrink-0",
-                            idx % 2 === 0
-                              ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                              : "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)] text-white dark:text-[var(--on-primary)]"
-                          )}
-                        >
-                          {g.progress_pct}%
-                        </span>
-                      </div>
-                      <div className="w-full h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
-                        <div
-                          className={cn(
-                            "h-full rounded-full transition-all duration-300",
-                            idx % 2 === 0
-                              ? "bg-[var(--primary)]"
-                              : "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)]"
-                          )}
-                          style={{ width: `${g.progress_pct}%` }}
-                        />
-                      </div>
-                    </SurfaceCard>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
-      )}
 
       {/* TASKS */}
       {tab === "tasks" && (
@@ -1041,48 +808,6 @@ export function RoutinesPage() {
                 })}
               </div>
             </SurfaceCard>
-          )}
-        </div>
-      )}
-
-      {/* ROUTINES */}
-      {tab === "routines" && (
-        <div className="space-y-3">
-          <div className="flex justify-between items-center px-0.5">
-            <p className="text-[13px] text-[var(--ink-muted)]">Daily &amp; weekly checklists.</p>
-            <Button size="sm" onClick={() => { setEditRoutine(null); setRoutineOpen(true); }} disabled={!online}>
-              <Plus className="h-4 w-4" strokeWidth={2} /> Routine
-            </Button>
-          </div>
-          {routinesQ.error && routinesQ.data && (
-            <InlineError
-              offline={!online}
-              message={online ? "Couldn't refresh routines — showing saved list." : "Offline — showing saved routines."}
-              onRetry={() => routinesQ.refetch()}
-              retrying={routinesQ.isFetching}
-            />
-          )}
-          {routinesQ.isLoading ? (
-            <CardGridSkeleton cards={2} />
-          ) : routinesQ.error && !routinesQ.data ? (
-            <ErrorState
-              offline={!online}
-              title="Unable to load routines"
-              description={routinesQ.error instanceof ApiError ? routinesQ.error.detail : "Check your connection and retry."}
-              onRetry={() => routinesQ.refetch()}
-              retrying={routinesQ.isFetching}
-            />
-          ) : !allRoutines.length ? (
-            <EmptyState
-              icon={<Repeat className="h-5 w-5" strokeWidth={2} />}
-              title="No routines"
-              description="Create a daily or weekly routine."
-              action={<Button onClick={() => { setEditRoutine(null); setRoutineOpen(true); }} disabled={!online}><Plus className="h-4 w-4" strokeWidth={2} /> Add Routine</Button>}
-            />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {allRoutines.map((r) => renderRoutineCard(r, false))}
-            </div>
           )}
         </div>
       )}

@@ -518,41 +518,63 @@ h3 {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Rise OS Notifications & Toast Pop-ups (Frosted Glass Surface)              */
+/* Rise OS Notifications & Toast Pop-ups (Centered Frosted Glass Surface)     */
 /* -------------------------------------------------------------------------- */
 [data-sonner-toaster] {
+  z-index: 1200 !important;
   font-family: var(--font-sans) !important;
-  --normal-bg: rgba(19, 33, 42, 0.88);
-  --normal-border: rgba(66, 71, 77, 0.55);
+  --normal-bg: rgba(19, 33, 42, 0.90);
+  --normal-border: rgba(165, 203, 234, 0.22);
   --normal-text: #d6e4f0;
+  display: flex !important;
+  justify-content: center !important;
+}
+
+[data-sonner-toaster][data-x-position='center'] {
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+}
+
+@media (max-width: 600px) {
+  [data-sonner-toaster][data-x-position='center'] {
+    width: calc(100vw - 24px) !important;
+    max-width: 396px !important;
+  }
 }
 
 .rise-toast {
-  width: min(calc(100vw - 24px), 390px) !important;
+  width: min(calc(100vw - 24px), 392px) !important;
+  margin-inline: auto !important;
   padding: 13px 16px !important;
-  border-radius: 20px !important;
-  background: rgba(19, 33, 42, 0.86) !important;
-  backdrop-filter: blur(20px) !important;
-  -webkit-backdrop-filter: blur(20px) !important;
-  border: 1px solid rgba(165, 203, 234, 0.20) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+  border-radius: 22px !important;
+  background: rgba(19, 33, 42, 0.88) !important;
+  backdrop-filter: blur(22px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.5) !important;
+  border: 1px solid rgba(165, 203, 234, 0.22) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44) !important;
   color: #d6e4f0 !important;
   gap: 12px !important;
   align-items: center !important;
   text-align: left !important;
   font-family: var(--font-sans) !important;
-  transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease !important;
+  touch-action: pan-x pan-y !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), height 240ms ease !important;
+}
+
+.rise-toast[data-swiping='true'] {
+  transition: none !important;
 }
 
 :root:not(.dark) .rise-toast {
-  background: rgba(255, 255, 255, 0.84) !important;
-  border-color: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.96) !important;
   color: #0f1d25 !important;
-  box-shadow: 0 12px 30px rgba(0, 45, 68, 0.14) !important;
+  box-shadow: 0 14px 34px rgba(0, 45, 68, 0.16), 0 2px 6px rgba(0, 45, 68, 0.06) !important;
 }
 
 .rise-toast[data-type='success'] {
-  border-color: rgba(111, 219, 168, 0.42) !important;
+  border-color: rgba(32, 164, 119, 0.38) !important;
 }
 
 .rise-toast[data-type='error'] {
@@ -564,12 +586,12 @@ h3 {
 }
 
 .rise-toast[data-type='info'] {
-  border-color: rgba(148, 180, 201, 0.48) !important;
+  border-color: rgba(120, 185, 232, 0.48) !important;
 }
 
 .rise-toast__title {
   font-family: var(--font-display) !important;
-  font-size: 14.5px !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
   line-height: 1.32 !important;
   color: inherit !important;
@@ -629,7 +651,7 @@ h3 {
   border-radius: 9999px !important;
   width: 24px !important;
   height: 24px !important;
-  transition: background-color 150ms ease, color 150ms ease !important;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease !important;
 }
 
 .rise-toast__close:hover {
@@ -637,9 +659,116 @@ h3 {
   color: var(--ink) !important;
 }
 
+.rise-toast__close:active {
+  transform: scale(0.92);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Smooth Subtle Entrance, Overlay & Skeleton Animations (GPU-composited)     */
+/* -------------------------------------------------------------------------- */
+@keyframes riseFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes risePageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes riseSheetIn {
+  from {
+    opacity: 0.7;
+    transform: translate3d(0, 28px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes riseShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.rise-page-enter {
+  animation: risePageIn 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.rise-enter {
+  animation: riseFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.rise-enter-1 { animation-delay: 30ms; }
+.rise-enter-2 { animation-delay: 70ms; }
+.rise-enter-3 { animation-delay: 110ms; }
+.rise-enter-4 { animation-delay: 150ms; }
+.rise-enter-5 { animation-delay: 190ms; }
+
+.rise-backdrop-in {
+  animation: riseBackdropIn 180ms ease-out backwards;
+}
+
+.rise-sheet-in {
+  animation: riseSheetIn 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.rise-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--card-inset) 25%,
+    rgba(255, 255, 255, 0.42) 50%,
+    var(--card-inset) 75%
+  );
+  background-size: 200% 100%;
+  animation: riseShimmer 1.5s ease-in-out infinite;
+}
+
+.dark .rise-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(30, 44, 52, 0.65) 25%,
+    rgba(165, 203, 234, 0.14) 50%,
+    rgba(30, 44, 52, 0.65) 75%
+  );
+  background-size: 200% 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rise-toast,
-  .pressable {
+  .pressable,
+  .rise-page-enter,
+  .rise-enter,
+  .rise-backdrop-in,
+  .rise-sheet-in,
+  .rise-skeleton {
+    animation: none !important;
     transition: none !important;
   }
 }

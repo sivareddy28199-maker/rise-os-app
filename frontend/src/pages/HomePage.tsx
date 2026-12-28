@@ -24,7 +24,6 @@ import {
   Star,
   Target,
   Timer,
-  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, ModalSheet } from "@/components/ui/primitives";
@@ -120,7 +119,7 @@ function CircularScoreGauge({
       className="pressable relative shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
       style={{ width: size, height: size }}
     >
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block -rotate-90" aria-hidden="true">
         <defs>
           <linearGradient id="rise-home-ring" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#78b9e8" />
@@ -149,12 +148,11 @@ function CircularScoreGauge({
           className="transition-all duration-500 ease-out"
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <span className="font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-[var(--ink)] tabular-nums">
-          {clamped}
-          <span className="text-[16px] font-semibold">%</span>
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <span className="font-display inline-flex items-baseline justify-center text-[30px] font-bold leading-none tracking-[-0.03em] text-[var(--ink)] tabular-nums">
+          <span>{clamped}</span>
+          <span className="text-[16px] font-semibold ml-px">%</span>
         </span>
-        <TrendingUp className="h-4 w-4 text-[var(--brand-navy)] dark:text-[var(--primary)] mt-1" strokeWidth={2.4} />
       </div>
     </button>
   );
@@ -454,7 +452,7 @@ export function HomePage() {
       {/* 2. Productivity Score Horizontal Glass Card */}
       <section
         aria-label="Productivity score"
-        className="surface-card rounded-[24px] p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
+        className="rise-enter rise-enter-1 surface-card rounded-[24px] p-4 sm:p-5 flex items-center gap-4 sm:gap-6"
       >
         <CircularScoreGauge
           score={dash.productivity_score}
@@ -514,7 +512,7 @@ export function HomePage() {
       </section>
 
       {/* 3. Daily Metrics — 4 Equal Columns */}
-      <section aria-label="Daily metrics" className="grid grid-cols-4 gap-2 sm:gap-3">
+      <section aria-label="Daily metrics" className="rise-enter rise-enter-2 grid grid-cols-4 gap-2 sm:gap-3">
         {metricCards.map(({ name, icon: Icon, value, pct, barClass, iconClass, to }) => (
           <Link
             key={name}
@@ -525,12 +523,12 @@ export function HomePage() {
             <span className="text-[11px] sm:text-[12px] font-medium text-[var(--ink-muted)] leading-none truncate w-full">
               {name}
             </span>
-            <span className="font-mono text-[12.5px] sm:text-[14.5px] font-semibold tabular-nums text-[var(--ink)] leading-tight whitespace-nowrap">
+            <span className="font-mono text-[12px] sm:text-[14.5px] font-semibold tabular-nums text-[var(--ink)] leading-tight whitespace-nowrap">
               {value}
             </span>
             <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden mt-0.5">
               <div
-                className={cn("h-full rounded-full transition-all duration-300", barClass)}
+                className={cn("h-full rounded-full transition-all duration-500 ease-out", barClass)}
                 style={{ width: `${Math.max(pct > 0 ? 8 : 0, pct)}%` }}
               />
             </div>
@@ -539,7 +537,7 @@ export function HomePage() {
       </section>
 
       {/* 4. Your Next Task — Highlighted Glass Card */}
-      <section aria-label="Your next task" className="flex flex-col gap-2.5">
+      <section aria-label="Your next task" className="rise-enter rise-enter-3 flex flex-col gap-2.5">
         <div
           className={cn(
             "rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 border backdrop-blur-xl shadow-[var(--card-shadow)] transition-colors",
@@ -664,16 +662,16 @@ export function HomePage() {
       {/* 5. Deep Work Session Card */}
       <section
         aria-label="Deep work session"
-        className="surface-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-3 relative overflow-hidden"
+        className="rise-enter rise-enter-4 surface-card rounded-[22px] p-4 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-4 relative overflow-hidden"
       >
-        <div className="flex flex-col gap-3 min-w-0 text-left z-10">
+        <div className="flex-1 flex flex-col gap-3 min-w-0 text-left z-10">
           <div className="flex items-start gap-2.5">
             <AudioWaveform
               className="h-5 w-5 text-[#176db5] dark:text-[#a5cbea] shrink-0 mt-0.5"
               strokeWidth={2.2}
             />
             <div className="min-w-0">
-              <h2 className="font-display text-[16px] sm:text-[17px] font-bold text-[var(--ink)] leading-snug truncate">
+              <h2 className="font-display text-[15.5px] sm:text-[17px] font-bold text-[var(--ink)] leading-snug truncate">
                 Deep Work Session
               </h2>
               <p className="text-[12px] font-medium text-[var(--ink-muted)] truncate">
@@ -691,7 +689,7 @@ export function HomePage() {
                 : startTimer.mutate()
             }
             className={cn(
-              "pressable inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full font-semibold text-[13.5px] shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-50 w-fit",
+              "pressable inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full font-semibold text-[13.5px] shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-50 w-fit whitespace-nowrap",
               dash.active_session
                 ? "bg-[#f18bb3] text-[#3f001c]"
                 : "bg-[var(--primary)] text-[var(--on-primary)]"
@@ -709,21 +707,21 @@ export function HomePage() {
         </div>
 
         <div className="flex flex-col items-end justify-between gap-1 shrink-0 z-10">
-          <span className="font-mono text-[26px] sm:text-[30px] font-semibold leading-none tabular-nums text-[var(--ink)]">
+          <span className="font-mono text-[24px] sm:text-[30px] font-semibold leading-none tabular-nums text-[var(--ink)]">
             {dash.active_session ? formatClock(activeElapsed) : "25:00"}
           </span>
-          <StudyDeskArt className="w-[116px] sm:w-[132px] h-[66px] sm:h-[74px] -mb-2 -mr-1" />
+          <StudyDeskArt className="w-[100px] sm:w-[132px] h-[60px] sm:h-[74px] -mb-2 -mr-1" />
         </div>
       </section>
 
       {/* 6. Bottom Two-Column Grid: Active Goals + Streak */}
-      <section className="grid grid-cols-12 gap-3 items-stretch">
+      <section className="rise-enter rise-enter-5 grid grid-cols-12 gap-3 items-stretch">
         {/* Active Goals */}
-        <div className="col-span-7 surface-card rounded-[22px] p-3.5 sm:p-4 flex flex-col justify-between gap-3 text-left">
-          <div className="flex items-center justify-between gap-1.5">
+        <div className="col-span-7 surface-card rounded-[22px] p-3 sm:p-4 flex flex-col justify-between gap-3 text-left min-w-0">
+          <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <Flag className="h-4 w-4 text-[var(--brand-navy)] dark:text-[var(--primary)] fill-current shrink-0" />
-              <h2 className="font-display text-[14.5px] sm:text-[15.5px] font-bold text-[var(--ink)] truncate">
+              <h2 className="font-display text-[13.5px] sm:text-[15.5px] font-bold text-[var(--ink)] truncate">
                 Active Goals
               </h2>
             </div>

@@ -311,10 +311,14 @@ export function AppShell() {
           className={cn(
             "flex-1 w-full max-w-[960px] mx-auto px-4 sm:px-6 lg:pr-8 lg:pt-7 lg:pb-12 min-w-0",
             screen === "home" ? "pt-2" : "pt-3",
-            keyboardOpen ? "pb-4" : "pb-28"
+            keyboardOpen
+              ? "pb-4"
+              : "pb-[calc(max(env(safe-area-inset-bottom,0px),16px)+78px)]"
           )}
         >
-          <Outlet />
+          <div key={location.pathname} className="rise-page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
 

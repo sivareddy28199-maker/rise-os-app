@@ -57,9 +57,9 @@ const FEATURE_GUIDE = [
     icon: CalendarCheck2,
     title: "Routines",
     description:
-      "Organize daily tasks, repeating routines (daily, weekly, or custom days), habits with streak tracking, short- and long-term goals, and your calendar schedule.",
+      "Organize daily tasks, habits with streak tracking, short- and long-term goals, and your calendar schedule.",
     howTo:
-      "Switch tabs to manage Tasks, Routines, Habits, Goals, and Calendar. Tap any task or habit to complete it and watch your streaks and daily score update automatically.",
+      "Switch tabs to manage Tasks, Habits, Goals, and Calendar. Tap any task or habit to complete it and watch your streaks and daily score update automatically.",
   },
   {
     icon: BookOpen,
@@ -73,9 +73,9 @@ const FEATURE_GUIDE = [
     icon: Sparkles,
     title: "MAX AI",
     description:
-      "Personal AI productivity assistant powered by the Google Gemini API. Supports model selection, file attachments, voice input, study planning, note summaries, and natural-language actions.",
+      "Personal AI productivity assistant powered by the Google Gemini API. Supports file attachments, voice input, study planning, note summaries, and natural-language actions.",
     howTo:
-      "Type or speak a question, attach text files with +, or switch models from the selector. MAX always asks for your confirmation before creating, editing, or deleting workspace data.",
+      "Type or speak a question, or attach text files with +. MAX always asks for your confirmation before creating, editing, or deleting workspace data.",
   },
   {
     icon: BarChart3,
@@ -503,10 +503,10 @@ export function ProfilePage() {
           <button
             type="button"
             onClick={logout}
-            className="pressable w-full min-h-[54px] px-4 py-2.5 flex items-center gap-3 text-left hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
+            className="pressable w-full min-h-[54px] px-4 py-2.5 flex items-center justify-center gap-2.5 text-center hover:bg-[var(--danger-soft)] transition-colors cursor-pointer"
           >
-            <span className="h-9 w-9 rounded-[12px] bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
-              <LogOut className="h-[18px] w-[18px]" strokeWidth={2} />
+            <span className="h-8 w-8 rounded-[10px] bg-[var(--danger-soft)] text-[var(--danger)] flex items-center justify-center shrink-0">
+              <LogOut className="h-[17px] w-[17px]" strokeWidth={2.1} />
             </span>
             <span className="text-[14.5px] font-semibold text-[var(--danger)]">
               Logout

@@ -29,7 +29,7 @@
   max-height: min(50dvh, calc(var(--pb-bounds, 500px) - 100%));
   scrollbar-width: thin;
   left: 0;
-  z-index: 30;
+  z-index: 60;
   padding: 6px;
   border-radius: 18px;
   background: var(--pb-menu);

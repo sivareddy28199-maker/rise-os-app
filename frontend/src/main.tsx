@@ -43,8 +43,14 @@ function ThemedToaster() {
       theme={resolvedTheme}
       gap={10}
       duration={3600}
-      offset={{ top: "max(env(safe-area-inset-top, 0px), 14px)" }}
-      mobileOffset={{ top: "max(env(safe-area-inset-top, 0px), 12px)", left: 12, right: 12 }}
+      visibleToasts={3}
+      swipeDirections={["left", "right", "top"]}
+      offset={{ top: "max(env(safe-area-inset-top, 0px), 16px)" }}
+      mobileOffset={{
+        top: "max(env(safe-area-inset-top, 0px), 14px)",
+        left: 16,
+        right: 16,
+      }}
       closeButton
       icons={{
         success: (

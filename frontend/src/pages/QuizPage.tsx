@@ -159,7 +159,7 @@ export function QuizPage() {
   return (
     <div className="space-y-4 max-w-4xl mx-auto pb-8">
       {/* Compact Exam Header */}
-      <div className="glass-header rounded-[20px] p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-2 z-10">
+      <div className="glass-header rounded-[20px] p-3 sm:p-4 flex items-center justify-between gap-2 sticky top-[max(env(safe-area-inset-top,0px),8px)] z-20">
         <div className="flex items-center gap-2 min-w-0">
           <Button size="icon" variant="ghost" onClick={() => navigate("/learn?tab=practice")} aria-label="Exit to Learn">
             <ArrowLeft className="h-4 w-4" strokeWidth={2} />

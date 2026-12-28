@@ -241,56 +241,63 @@ export function ShellSkeleton() {
 
 export function HomeSkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true" aria-label="Loading dashboard">
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-48 rounded-xl" />
-          <Skeleton className="h-4 w-32 rounded-lg" />
-        </div>
-        <Skeleton className="h-9 w-16 rounded-full" />
-      </div>
-
-      <SurfaceCard className="p-4 flex items-center gap-4 sm:gap-6">
-        <Skeleton className="h-[124px] w-[124px] rounded-full shrink-0" />
-        <div className="flex-1 space-y-3">
+    <div className="flex flex-col gap-4 sm:gap-5" aria-busy="true" aria-label="Loading dashboard">
+      {/* Score card skeleton */}
+      <SurfaceCard className="p-4 sm:p-5 rounded-[24px] flex items-center gap-4 sm:gap-6">
+        <Skeleton className="h-[112px] w-[112px] rounded-full shrink-0" />
+        <div className="w-px self-stretch bg-[var(--line)] shrink-0" />
+        <div className="flex-1 space-y-2.5 min-w-0">
           <Skeleton className="h-4 w-36 rounded-lg" />
-          <div className="grid grid-cols-2 gap-3">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="space-y-1.5">
-                <Skeleton className="h-3 w-full rounded-md" />
-                <Skeleton className="h-1.5 w-full rounded-full" />
-              </div>
-            ))}
-          </div>
+          <Skeleton className="h-5 w-24 rounded-full" />
+          <Skeleton className="h-10 w-full rounded-xl" />
+          <Skeleton className="h-3 w-28 rounded-lg" />
         </div>
       </SurfaceCard>
 
-      <div className="space-y-2.5">
-        <Skeleton className="h-4 w-24 rounded-lg" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <SurfaceCard key={i} className="p-4 space-y-2.5">
-              <Skeleton className="h-9 w-9 rounded-xl" />
-              <Skeleton className="h-5 w-14 rounded-lg" />
-              <Skeleton className="h-3 w-12 rounded-md" />
-            </SurfaceCard>
-          ))}
-        </div>
+      {/* 4-column metrics skeleton */}
+      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <SurfaceCard key={i} className="p-3 rounded-[18px] flex flex-col items-center gap-2">
+            <Skeleton className="h-5 w-5 rounded-full" />
+            <Skeleton className="h-3 w-10 rounded-md" />
+            <Skeleton className="h-4 w-12 rounded-md" />
+            <Skeleton className="h-1.5 w-full rounded-full" />
+          </SurfaceCard>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <SurfaceCard className="lg:col-span-6 p-4 space-y-3">
+      {/* Next Task skeleton */}
+      <SurfaceCard className="p-4 rounded-[22px] flex items-center gap-3.5">
+        <Skeleton className="h-12 w-12 rounded-full shrink-0" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-4 w-24 rounded-full" />
+          <Skeleton className="h-4 w-44 rounded-lg" />
+          <Skeleton className="h-3 w-28 rounded-md" />
+        </div>
+        <Skeleton className="h-9 w-9 rounded-full shrink-0" />
+      </SurfaceCard>
+
+      {/* Deep Work skeleton */}
+      <SurfaceCard className="p-4 sm:p-5 rounded-[22px] flex items-center justify-between gap-4">
+        <div className="space-y-3 flex-1">
+          <Skeleton className="h-4 w-36 rounded-lg" />
+          <Skeleton className="h-3 w-28 rounded-md" />
+          <Skeleton className="h-10 w-32 rounded-full" />
+        </div>
+        <Skeleton className="h-16 w-24 rounded-2xl shrink-0" />
+      </SurfaceCard>
+
+      {/* Bottom 2-column skeleton */}
+      <div className="grid grid-cols-12 gap-3">
+        <SurfaceCard className="col-span-7 p-4 rounded-[22px] space-y-3">
           <Skeleton className="h-4 w-28 rounded-lg" />
           <Skeleton className="h-12 w-full rounded-xl" />
           <Skeleton className="h-12 w-full rounded-xl" />
         </SurfaceCard>
-        <SurfaceCard className="lg:col-span-6 p-4 space-y-3">
-          <Skeleton className="h-4 w-28 rounded-lg" />
-          <div className="grid grid-cols-3 gap-2.5">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 w-full rounded-xl" />
-            ))}
-          </div>
+        <SurfaceCard className="col-span-5 p-4 rounded-[22px] space-y-2.5">
+          <Skeleton className="h-8 w-8 rounded-full" />
+          <Skeleton className="h-6 w-20 rounded-lg" />
+          <Skeleton className="h-3 w-16 rounded-md" />
         </SurfaceCard>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -295,10 +296,10 @@ export function ModalSheet({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#07151d]/45 dark:bg-[#031018]/72 backdrop-blur-[4px] pt-safe px-safe"
+      className="rise-backdrop-in fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-[#07151d]/48 dark:bg-[#031018]/74 backdrop-blur-[5px] pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -308,7 +309,7 @@ export function ModalSheet({
     >
       <div
         className={cn(
-          "glass-strong w-full rounded-t-[28px] sm:rounded-[28px] sm:m-4 max-h-[88dvh] flex flex-col overflow-hidden pb-safe",
+          "rise-sheet-in glass-strong w-full rounded-t-[28px] sm:rounded-[28px] sm:m-4 max-h-[calc(100dvh-max(env(safe-area-inset-top,0px),20px))] sm:max-h-[86dvh] flex flex-col overflow-hidden",
           maxWidth
         )}
       >
@@ -328,11 +329,12 @@ export function ModalSheet({
             <X className="h-[18px] w-[18px]" strokeWidth={2} />
           </Button>
         </div>
-        <div className="overflow-y-auto overscroll-contain scroll-pb-6 px-5 py-4 flex-1 text-left">
+        <div className="overflow-y-auto overscroll-contain scroll-pb-8 px-5 pt-4 pb-[calc(max(env(safe-area-inset-bottom,0px),16px)+8px)] flex-1 text-left">
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -409,7 +411,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-[20px] bg-[var(--card-inset)]", className)} />;
+  return <div className={cn("rise-skeleton rounded-[20px]", className)} />;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -428,7 +430,8 @@ export function FloatingActionButton({
   disabled?: boolean;
   className?: string;
 }) {
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <button
       type="button"
       onClick={onClick}
@@ -436,12 +439,13 @@ export function FloatingActionButton({
       aria-label={label}
       title={label}
       className={cn(
-        "pressable fixed fab-position z-20 inline-flex items-center justify-center gap-2 h-13 min-w-13 px-4 sm:px-5 rounded-full bg-[var(--primary)] hover:brightness-110 text-[var(--on-primary)] text-[14px] font-semibold shadow-[var(--fab-shadow)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none",
+        "pressable fixed fab-position z-20 inline-flex items-center justify-center gap-2 h-12 min-w-12 px-3.5 sm:px-5 rounded-full bg-[var(--primary)] hover:brightness-110 text-[var(--on-primary)] text-[13.5px] font-semibold shadow-[var(--fab-shadow)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed select-none",
         className
       )}
     >
       <span className="shrink-0 flex items-center justify-center">{icon}</span>
       <span className="hidden sm:inline whitespace-nowrap">{label}</span>
-    </button>
+    </button>,
+    document.body
   );
 }

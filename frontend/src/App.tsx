@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { SplashScreen } from "@/components/ui/SplashScreen";
 import { ShellSkeleton } from "@/components/ui/states";
 import { useAuth } from "@/lib/auth";
+import { MaxChatProvider } from "@/lib/maxChat";
 import { AuthPage } from "@/pages/AuthPage";
 import { HomePage } from "@/pages/HomePage";
 import { LearnPage } from "@/pages/LearnPage";
@@ -19,7 +20,11 @@ function ProtectedShell() {
     return <ShellSkeleton />;
   }
   if (!user) return <Navigate to="/auth" replace />;
-  return <AppShell />;
+  return (
+    <MaxChatProvider>
+      <AppShell />
+    </MaxChatProvider>
+  );
 }
 
 export function App() {
