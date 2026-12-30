@@ -53,6 +53,11 @@ def test_online_sqlite_backup_creates_restorable_gzip(app_ctx, tmp_path: Path):
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert "users" in tables
         assert "tasks" in tables
-        assert "ai_pending_actions" in tables
+        assert "generated_daily_quizzes" in tables
+        assert "progress_analysis_cache" in tables
+        assert "learning_preferences" in tables
+        assert "ai_pending_actions" not in tables
+        assert "ai_conversations" not in tables
+        assert "ai_messages" not in tables
     finally:
         conn.close()

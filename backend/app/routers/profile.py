@@ -5,15 +5,15 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import (
-    AIConversation,
-    AIMessage,
-    AIPendingAction,
     CurrentAffairsEntry,
     CurrentAffairsState,
+    GeneratedDailyQuiz,
     Goal,
     Habit,
     HabitLog,
+    LearningPreference,
     Note,
+    ProgressAnalysisCache,
     Question,
     QuestionHistory,
     QuizAttempt,
@@ -158,12 +158,14 @@ def export_user_data(db: Session = Depends(get_db), user: User = Depends(get_cur
         "question_history": _serialize_rows(
             db.query(QuestionHistory).filter(QuestionHistory.user_id == uid).all()
         ),
-        "ai_conversations": _serialize_rows(
-            db.query(AIConversation).filter(AIConversation.user_id == uid).all()
+        "learning_preferences": _serialize_rows(
+            db.query(LearningPreference).filter(LearningPreference.user_id == uid).all()
         ),
-        "ai_messages": _serialize_rows(db.query(AIMessage).filter(AIMessage.user_id == uid).all()),
-        "ai_pending_actions": _serialize_rows(
-            db.query(AIPendingAction).filter(AIPendingAction.user_id == uid).all()
+        "generated_daily_quizzes": _serialize_rows(
+            db.query(GeneratedDailyQuiz).filter(GeneratedDailyQuiz.user_id == uid).all()
+        ),
+        "progress_analysis_cache": _serialize_rows(
+            db.query(ProgressAnalysisCache).filter(ProgressAnalysisCache.user_id == uid).all()
         ),
     }
 
@@ -182,9 +184,8 @@ def reset_user_data(
     uid = user.id
     # Progress-only reset clears execution/activity data while keeping notes & custom curriculum
     progress_models = (
-        AIPendingAction,
-        AIMessage,
-        AIConversation,
+        ProgressAnalysisCache,
+        GeneratedDailyQuiz,
         QuestionHistory,
         QuizAttempt,
         StudySession,

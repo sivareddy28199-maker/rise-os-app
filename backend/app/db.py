@@ -55,6 +55,12 @@ def init_db(target_engine: Engine | None = None) -> None:
     Base.metadata.create_all(bind=eng)
     _ensure_column(eng, "users", "avatar_data", "TEXT")
     _ensure_column(eng, "user_targets", "language", "VARCHAR(16) NOT NULL DEFAULT 'en'")
+    _ensure_column(eng, "notes", "is_ai_generated", "BOOLEAN NOT NULL DEFAULT 0")
+    _ensure_column(eng, "notes", "structured_content", "TEXT")
+    with eng.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE IF EXISTS ai_pending_actions")
+        conn.exec_driver_sql("DROP TABLE IF EXISTS ai_messages")
+        conn.exec_driver_sql("DROP TABLE IF EXISTS ai_conversations")
 
 
 def get_db() -> Generator[Session, None, None]:

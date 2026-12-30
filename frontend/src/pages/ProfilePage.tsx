@@ -72,11 +72,11 @@ const FEATURE_GUIDE = [
   },
   {
     icon: Sparkles,
-    title: "MAX AI",
+    title: "Smart Quizzes & Notes",
     description:
-      "Personal AI productivity assistant powered by the Google Gemini API. Supports file attachments, voice input, study planning, note summaries, and natural-language actions.",
+      "Background Gemini-powered learning built into Learn and Progress. Generates fresh daily quizzes tailored to your subjects, structured study notes with revision bullets, and data-backed progress analysis.",
     howTo:
-      "Type or speak a question, or attach text files with +. MAX always asks for your confirmation before creating, editing, or deleting workspace data.",
+      "Open Learn → Practice for your daily smart quiz and preferences, Learn → Notes to create structured Smart Notes, and Progress to view strengths, weak areas, and actionable improvements.",
   },
   {
     icon: BarChart3,
@@ -886,9 +886,9 @@ export function ProfilePage() {
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">
-            <div className="font-semibold text-[var(--ink)]">MAX AI Setup</div>
+            <div className="font-semibold text-[var(--ink)]">Smart Learning Setup</div>
             <p>
-              MAX AI connects securely to Google Gemini on the backend using your configured API key. If unavailable, check your server environment configuration.
+              Daily quizzes, Smart Notes, and Progress Analysis connect securely to Google Gemini on the backend using your server environment key. If unavailable, check your backend configuration.
             </p>
           </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--card-inset)] p-3.5 space-y-1">

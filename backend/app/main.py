@@ -58,7 +58,7 @@ def create_app() -> FastAPI:
             return JSONResponse(status_code=503, content={"status": "error", "database": str(exc)})
 
     # Register domain routers dynamically as modules are added
-    for mod_name in ("auth", "profile", "routines", "learn", "quizzes", "dashboard", "analytics", "ai"):
+    for mod_name in ("auth", "profile", "routines", "learn", "quizzes", "dashboard", "analytics", "intelligence"):
         try:
             module = __import__(f"app.routers.{mod_name}", fromlist=["router"])
             app.include_router(module.router)

@@ -2,15 +2,17 @@
 
 > One app. One system. Complete control over personal growth.
 
-A complete, standalone, mobile-first installable **PWA** built with **React + TypeScript + Tailwind CSS v4 (Liquid Glass)** and **FastAPI + SQLite (WAL mode)**.
+A complete, standalone, mobile-first installable **PWA** built with **React + TypeScript + Tailwind CSS v4** and **FastAPI + SQLite (WAL mode)**.
 
-## Six Integrated Sections
-1. **Home** — Live greeting & date, transparent Daily Productivity Score (0–100), tasks, habits, priority goals, focus timer, quick actions, data-driven insight, and reminders.
-2. **Routines** — Tasks, daily/weekly/custom Routines checklists, Habits with 28-day history & daily/weekly streaks, Short/Long-term Goals with milestones, Calendar & Schedule view, and Reminders with snooze.
-3. **Learn** — SSC CGL Tier-I Subjects & topic mastery, Study Notes (CRUD + pin + AI summary preview), **100-question / 60-minute / +2, −0.5 SSC CGL Tier-I Full Mock** (plus 25-Q, 50-Q, Daily Quiz & custom Practice backed by 120 unique verified MCQs), separated **Current Affairs Log** vs **Curated Starter GK**, Spaced-Repetition Revision Planner, and persisted Study Timer.
-4. **MAX AI** — Official **Google Gemini API** (`google-genai` SDK, `GEMINI_API_KEY`, `GEMINI_MODEL`, defaulting to free-tier `gemini-4-hydrogen` with `store=False`) with honest `503` unconfigured status, an authenticated live connectivity probe (`GET /api/ai/health`, never exposes the key), and **mandatory Confirm / Cancel safety cards** before any DB mutation or deletion.
-5. **Progress** — 7 / 14 / 30-day productivity reports, Recharts visualizations, 28-day habit heatmap, subject-wise accuracy, mock history, and real DB-derived insights.
-6. **Profile** — Custom daily targets, Light / Dark / System theme, Liquid Glass intensity, Android PWA install, notifications, MAX AI status, safe JSON export, scoped Reset, password change, and account deletion.
+## Five Integrated Sections
+1. **Home** — Live greeting & date, Daily Productivity Score (0–100), upcoming tasks, focus session, active goals, streak progress, and data-driven insights.
+2. **Routines** — Tasks, daily/weekly/custom Routines checklists, Habits with streaks, Short/Long-term Goals with milestones, and Calendar view.
+3. **Learn** — SSC CGL Tier-I Subjects & topic mastery, Study Notes (CRUD + pin + **Smart Notes** structured generator + summary preview), **Smart Daily Quizzes** (auto-generated non-repeating MCQs based on your preferences), **100-question / 60-minute / +2, −0.5 SSC CGL Tier-I Full Mock** (plus 25-Q, 50-Q, Daily Quiz & custom Practice), separated **Current Affairs Log** vs **Curated Starter GK**, Spaced-Repetition Revision Planner, and Study Timer.
+4. **Progress** — 7 / 14 / 30-day productivity reports, Recharts visualizations, **Smart Progress Analysis** (cached strengths, weak areas, and 7-day improvement plan via Gemini API), subject-wise accuracy, mock history, and Daily Study Hours.
+5. **Profile** — Editable profile & photo, custom daily targets, Light / Dark theme toggle, notification preferences, language preference, password change, scoped Reset, and account deletion.
+
+## Server-Side Gemini Intelligence
+Powered by the official **Google Gemini API** (`google-genai` SDK, `GEMINI_API_KEY`, `GEMINI_MODEL`, `store=False`). The API key stays strictly on the backend and is never exposed to clients. Health check: `GET /api/intelligence/health`.
 
 ## Quick Start (Local)
 
@@ -38,7 +40,7 @@ Or run the unified same-origin production server locally:
 ## Tests & Build
 
 ```bash
-# Backend pytest suite (auth, isolation, 100-Q mock, AI confirmation safety, backups)
+# Backend pytest suite (auth, isolation, 100-Q mock, smart learning & caching, backups)
 cd backend && .venv/bin/pytest tests/ -v
 
 # Frontend typecheck & production build

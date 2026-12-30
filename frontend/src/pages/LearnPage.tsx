@@ -20,6 +20,8 @@ import {
 import { toast } from "sonner";
 import { CurrentAffairsView } from "@/components/learn/CurrentAffairsView";
 import { QuestionBankManager } from "@/components/learn/QuestionBankManager";
+import { SmartDailyQuizCard } from "@/components/learn/SmartDailyQuizCard";
+import { SmartNotesModal } from "@/components/learn/SmartNotesModal";
 import { BooksStackArt } from "@/components/ui/BrandArt";
 import { TextDecode } from "@/components/ui/motion";
 import SlideCommit from "@/components/ui/SlideCommit";
@@ -123,6 +125,7 @@ export function LearnPage() {
   const [nTags, setNTags] = useState("");
   const [nSubj, setNSubj] = useState("");
   const [summaryPreview, setSummaryPreview] = useState<{ noteId: string; text: string } | null>(null);
+  const [smartNoteOpen, setSmartNoteOpen] = useState(false);
 
   useEffect(() => {
     if (params.get("new") === "1" && tab === "notes") {
@@ -208,7 +211,8 @@ export function LearnPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notes"] }),
   });
   const summarizeNote = useMutation({
-    mutationFn: (id: string) => api.post<{ note_id: string; summary_preview: string }>("/api/ai/summarize-note", { note_id: id }),
+    mutationFn: (id: string) =>
+      api.post<{ note_id: string; summary_preview: string }>(`/api/intelligence/smart-notes/${id}/summarize`),
     onSuccess: (res) => setSummaryPreview({ noteId: res.note_id, text: res.summary_preview }),
     onError: onErr,
   });
@@ -506,9 +510,21 @@ export function LearnPage() {
       {/* NOTES */}
       {tab === "notes" && (
         <div className="space-y-4">
-          <div className="relative">
-            <Search className="h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
-            <Input className="pl-10 rounded-full" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 min-w-0">
+              <Search className="h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" strokeWidth={2} />
+              <Input className="pl-10 rounded-full" placeholder="Search notes..." value={noteSearch} onChange={(e) => setNoteSearch(e.target.value)} />
+            </div>
+            <Button
+              size="sm"
+              variant="soft"
+              disabled={!online}
+              onClick={() => setSmartNoteOpen(true)}
+              className="shrink-0 h-10 px-3.5"
+            >
+              <Sparkles className="h-4 w-4" strokeWidth={2} />
+              Smart Note
+            </Button>
           </div>
           {notesQ.error && notesQ.data && (
             <InlineError
@@ -532,15 +548,32 @@ export function LearnPage() {
             <EmptyState
               icon={<FileText className="h-5 w-5" strokeWidth={2} />}
               title="No notes"
-              description="Save formulas and summaries."
-              action={<Button onClick={() => { setEditNote(null); setNoteOpen(true); }} disabled={!online}><Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Note</Button>}
+              description="Save formulas, or generate a Smart Note."
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button variant="soft" onClick={() => setSmartNoteOpen(true)} disabled={!online}>
+                    <Sparkles className="h-[18px] w-[18px]" strokeWidth={2} /> Smart Note
+                  </Button>
+                  <Button onClick={() => { setEditNote(null); setNoteOpen(true); }} disabled={!online}>
+                    <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Note
+                  </Button>
+                </div>
+              }
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {filteredNotes.map((n) => (
                 <SurfaceCard key={n.id} className="space-y-2.5 text-left">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
+                    <div className="min-w-0 space-y-1">
+                      {n.is_ai_generated && (
+                        <Badge tone="accent">
+                          <Sparkles className="h-3 w-3 mr-1" strokeWidth={2.2} />
+                          Smart Note
+                        </Badge>
+                      )}
+                      <h3 className="text-sm font-semibold text-[var(--ink)] break-words min-w-0">{n.title}</h3>
+                    </div>
                     <button type="button" disabled={!online} onClick={() => togglePin.mutate(n)} aria-label="Pin note" className="pressable cursor-pointer shrink-0 p-1 disabled:opacity-45 disabled:cursor-not-allowed">
                       <Pin strokeWidth={2} className={cn("h-[18px] w-[18px]", n.pinned ? "text-[var(--highlight)] fill-[var(--highlight)]" : "text-[var(--ink-subtle)]")} />
                     </button>
@@ -587,6 +620,8 @@ export function LearnPage() {
           {!online && (
             <InlineError offline message="Offline — reconnect to start quizzes or mock tests." />
           )}
+          {/* Gemini-powered Daily Smart Quiz */}
+          <SmartDailyQuizCard subjects={subjects} />
           {/* Primary SSC CGL Tier-I Full Mock Card */}
           <div className="hero-solid-blue rounded-[24px] p-5 text-[#f5f1e8] text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1034,7 +1069,7 @@ export function LearnPage() {
       <ModalSheet
         open={Boolean(summaryPreview)}
         onClose={() => setSummaryPreview(null)}
-        title="MAX AI Summary Preview"
+        title="Smart Summary Preview"
         subtitle="Review before saving to your note."
       >
         {summaryPreview && (
@@ -1051,6 +1086,12 @@ export function LearnPage() {
           </div>
         )}
       </ModalSheet>
+
+      <SmartNotesModal
+        open={smartNoteOpen}
+        onClose={() => setSmartNoteOpen(false)}
+        subjects={subjects}
+      />
 
       {tab === "subjects" && (
         <FloatingActionButton

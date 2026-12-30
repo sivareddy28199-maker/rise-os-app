@@ -8,7 +8,6 @@ import {
   Flame,
   Home,
   RefreshCw,
-  Sparkles,
   Target,
   UserCircle2,
   WifiOff,
@@ -28,7 +27,6 @@ const BOTTOM_NAV_ITEMS = [
   { to: "/", label: "Home", icon: Home, end: true },
   { to: "/routines", label: "Routines", icon: CheckCircle2, end: false },
   { to: "/learn", label: "Learn", icon: BookOpen, end: false },
-  { to: "/max", label: "MAX AI", icon: Sparkles, end: false, pink: true },
   { to: "/progress", label: "Progress", icon: BarChart3, end: false },
 ];
 
@@ -40,7 +38,6 @@ const SIDEBAR_NAV_ITEMS = [
 function screenKey(pathname: string): string {
   if (pathname.startsWith("/routines")) return "routines";
   if (pathname.startsWith("/learn")) return "learn";
-  if (pathname.startsWith("/max")) return "max";
   if (pathname.startsWith("/progress")) return "progress";
   if (pathname.startsWith("/profile")) return "profile";
   return "home";
@@ -145,7 +142,7 @@ export function AppShell() {
         </div>
 
         <nav className="flex-1 space-y-1.5" aria-label="Primary navigation">
-          {SIDEBAR_NAV_ITEMS.map(({ to, label, icon: Icon, end, pink }) => (
+          {SIDEBAR_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -162,10 +159,7 @@ export function AppShell() {
               {({ isActive }) => (
                 <>
                   <Icon
-                    className={cn(
-                      "h-[20px] w-[20px] shrink-0",
-                      pink && !isActive && "text-[var(--accent-text)]"
-                    )}
+                    className="h-[20px] w-[20px] shrink-0"
                     strokeWidth={isActive ? 2.4 : 2}
                   />
                   <span className="truncate">{label}</span>
@@ -336,7 +330,7 @@ export function AppShell() {
           aria-label="Bottom navigation"
           className="lg:hidden fixed inset-x-0 dock-bottom mx-auto z-30 w-fit min-w-[320px] max-w-[95vw] h-[54px] glass-dock rounded-full flex items-center justify-between px-2 py-1.5 gap-1"
         >
-          {BOTTOM_NAV_ITEMS.map(({ to, label, icon: Icon, end, pink }) => (
+          {BOTTOM_NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -354,10 +348,7 @@ export function AppShell() {
               {({ isActive }) => (
                 <>
                   <Icon
-                    className={cn(
-                      "h-[21px] w-[21px] shrink-0",
-                      pink && !isActive && "text-[var(--accent-text)]"
-                    )}
+                    className="h-[21px] w-[21px] shrink-0"
                     strokeWidth={isActive ? 2.4 : 2}
                   />
                   <span

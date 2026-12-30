@@ -157,6 +157,15 @@ export interface Note {
   tags: string[];
   pinned: boolean;
   ai_summary: string | null;
+  is_ai_generated?: boolean;
+  structured_content?: {
+    summary?: string;
+    key_concepts?: string[];
+    examples?: string[];
+    important_points?: string[];
+    revision_summary?: string[];
+    model?: string;
+  } | null;
   created_at: string;
   updated_at: string;
 }
@@ -367,66 +376,71 @@ export interface AnalyticsPayload {
   }[];
 }
 
-export interface AIStatus {
+export interface IntelligenceStatus {
   configured: boolean;
   provider: string;
   model: string | null;
   key_set: boolean;
   missing_env: string[];
-  recommended_models?: string[];
   message: string;
 }
 
-export interface AIModelInfo {
-  id: string;
-  name: string;
-  input_token_limit: number | null;
-  output_token_limit: number | null;
-  thinking: boolean;
-  supported_actions: string[];
-  available: boolean;
-  requests_used_today: number;
-  remaining_requests: number | null;
-  quota_exposed: boolean;
-  status_label: string;
+export interface LearningPreferences {
+  preferred_subject_ids: string[];
+  preferred_difficulty: "mixed" | "easy" | "medium" | "hard";
+  daily_quiz_count: number;
+  auto_generate_daily: boolean;
+  updated_at?: string;
 }
 
-export interface AIModelsResponse {
-  configured: boolean;
-  provider: string;
-  default_model: string | null;
-  quota_exposed: boolean;
-  quota_note: string;
-  models: AIModelInfo[];
-}
-
-export interface AIConversation {
+export interface GeneratedDailyQuiz {
   id: string;
+  quiz_date: string;
   title: string;
+  subject_ids: string[];
+  subject_names: string[];
+  difficulty: "mixed" | "easy" | "medium" | "hard";
+  question_count: number;
+  question_ids: string[];
+  is_auto_daily: boolean;
+  source: string;
+  model: string;
   created_at: string;
-  updated_at: string;
 }
 
-export interface AIPendingAction {
-  id: string;
-  conversation_id: string;
-  message_id: string;
-  action_type: string;
-  risk_level: "normal" | "destructive";
+export interface DailyQuizResponse {
+  today: string;
+  configured: boolean;
+  status: IntelligenceStatus;
+  preferences: LearningPreferences;
+  today_quiz: GeneratedDailyQuiz | null;
+  history: GeneratedDailyQuiz[];
+  error?: string | null;
+}
+
+export interface AnalysisPoint {
+  title: string;
+  detail: string;
+  action?: string;
+}
+
+export interface ProgressAnalysisData {
+  range: "daily" | "weekly" | "monthly";
+  analysis_date: string;
   summary: string;
-  payload: Record<string, unknown>;
-  status: "pending" | "confirmed" | "rejected" | "failed";
-  result_detail: { record_id?: string; record_type?: string; message?: string; error?: string } | null;
-  resolved_at: string | null;
+  strengths: AnalysisPoint[];
+  weak_areas: AnalysisPoint[];
+  actionable_improvements: string[];
+  focus_next: string;
+  model: string;
   created_at: string;
+  cached: boolean;
 }
 
-export interface AIMessage {
-  id: string;
-  conversation_id: string;
-  role: "user" | "assistant";
-  content: string;
-  provider_meta: { provider?: string; model?: string };
-  pending_actions: AIPendingAction[];
-  created_at: string;
+export interface ProgressAnalysisResponse {
+  configured: boolean;
+  analysis: ProgressAnalysisData | null;
+  needs_data?: boolean;
+  message?: string;
+  error?: string | null;
 }

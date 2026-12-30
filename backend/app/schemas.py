@@ -472,28 +472,24 @@ class QuizSubmitRequest(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# MAX AI
+# Intelligent Learning & Analytics (Gemini-powered)
 # ---------------------------------------------------------------------------
-class ConversationCreate(BaseModel):
-    title: str = Field(default="New Conversation", min_length=1, max_length=200)
+class LearningPreferencesUpdate(BaseModel):
+    preferred_subject_ids: list[str] | None = Field(default=None, max_length=12)
+    preferred_difficulty: Literal["mixed", "easy", "medium", "hard"] | None = None
+    daily_quiz_count: int | None = Field(default=None, ge=3, le=20)
+    auto_generate_daily: bool | None = None
 
 
-class ConversationUpdate(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
+class DailyQuizGenerateRequest(BaseModel):
+    subject_ids: list[str] | None = Field(default=None, max_length=12)
+    difficulty: Literal["mixed", "easy", "medium", "hard"] | None = None
+    count: int | None = Field(default=None, ge=3, le=20)
+    force: bool = False
 
 
-class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=8000)
-    model: str | None = Field(default=None, min_length=1, max_length=120)
-    effort: Literal["Quick", "Balanced", "Deep"] | None = None
-
-
-class SummarizeNoteRequest(BaseModel):
-    note_id: str
-
-
-class GenerateQuizRequest(BaseModel):
-    subject_id: str
+class SmartNoteGenerateRequest(BaseModel):
+    subject_id: str | None = None
     topic_id: str | None = None
-    difficulty: Literal["easy", "medium", "hard"] = "medium"
-    count: int = Field(default=5, ge=1, le=10)
+    custom_topic: str | None = Field(default=None, min_length=2, max_length=160)
+    force: bool = False

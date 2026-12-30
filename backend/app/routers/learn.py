@@ -343,6 +343,8 @@ def list_notes(
                 "tags": n.tags or [],
                 "pinned": n.pinned,
                 "ai_summary": n.ai_summary,
+                "is_ai_generated": bool(n.is_ai_generated),
+                "structured_content": n.structured_content,
                 "created_at": n.created_at,
                 "updated_at": n.updated_at,
             }
@@ -380,6 +382,8 @@ def create_note(
         "tags": note.tags,
         "pinned": note.pinned,
         "ai_summary": note.ai_summary,
+        "is_ai_generated": bool(note.is_ai_generated),
+        "structured_content": note.structured_content,
         "created_at": note.created_at,
         "updated_at": note.updated_at,
     }
@@ -415,6 +419,8 @@ def update_note(
         "tags": note.tags,
         "pinned": note.pinned,
         "ai_summary": note.ai_summary,
+        "is_ai_generated": bool(note.is_ai_generated),
+        "structured_content": note.structured_content,
         "updated_at": note.updated_at,
     }
 

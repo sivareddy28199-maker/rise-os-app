@@ -28,11 +28,8 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
   const [explanation, setExplanation] = useState("");
   const [difficulty, setDifficulty] = useState<"easy" | "medium" | "hard">("medium");
 
-  // AI generation preview state
+  // Smart quiz generation state
   const [aiCount, setAiCount] = useState(5);
-  const [aiPreview, setAiPreview] = useState<
-    { subject_id: string; topic_id: string; prompt: string; options: string[]; correct_index: number; explanation: string; difficulty: string }[]
-  >([]);
 
   const { data } = useQuery({
     queryKey: ["questions", "custom"],
@@ -73,28 +70,22 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
 
   const genAI = useMutation({
     mutationFn: () =>
-      api.post<{ questions_preview: typeof aiPreview }>("/api/ai/generate-quiz", {
-        subject_id: selectedSubj?.id,
-        topic_id: topicId || selectedSubj?.topics[0]?.id,
-        difficulty,
-        count: aiCount,
-      }),
+      api.post<{ quiz: { title: string; question_count: number }; questions_created?: number }>(
+        "/api/intelligence/daily-quiz/generate",
+        {
+          subject_ids: selectedSubj?.id ? [selectedSubj.id] : [],
+          difficulty,
+          count: Math.max(3, Math.min(20, aiCount)),
+          force: true,
+        }
+      ),
     onSuccess: (res) => {
-      setAiPreview(res.questions_preview);
-      toast.success(`Generated ${res.questions_preview.length} preview questions — confirm to save.`);
-    },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "AI generation unavailable."),
-  });
-
-  const saveBulk = useMutation({
-    mutationFn: () => api.post("/api/quizzes/questions/bulk", { questions: aiPreview }),
-    onSuccess: () => {
-      toast.success("Saved AI-generated questions to your bank!");
-      setAiPreview([]);
+      toast.success(`Added ${res.questions_created ?? res.quiz.question_count} fresh MCQs to your Question Bank.`);
       setAiOpen(false);
       qc.invalidateQueries({ queryKey: ["questions"] });
+      qc.invalidateQueries({ queryKey: ["daily-smart-quiz"] });
     },
-    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Could not save questions."),
+    onError: (e: Error) => toast.error(e instanceof ApiError ? e.detail : "Smart generation unavailable."),
   });
 
   return (
@@ -120,7 +111,7 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         <EmptyState
           icon={<Plus className="h-5 w-5" strokeWidth={2} />}
           title="No custom MCQs"
-          description="Add MCQs or generate with MAX."
+          description="Add MCQs or generate a fresh set."
         />
       ) : (
         <div className="space-y-2">
@@ -221,15 +212,15 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
         </form>
       </ModalSheet>
 
-      {/* AI Quiz Generator Preview Modal */}
+      {/* Smart Quiz Generator Modal */}
       <ModalSheet
         open={aiOpen}
         onClose={() => setAiOpen(false)}
-        title="Generate Quiz with MAX AI"
-        subtitle="Uses Gemini. Review before saving."
+        title="Generate Smart MCQs"
+        subtitle="Fresh, non-repeating questions saved to your bank."
       >
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <Field label="Subject">
               <Select
                 value={selectedSubj?.id || ""}
@@ -244,30 +235,27 @@ export function QuestionBankManager({ subjects }: { subjects: Subject[] }) {
                 ))}
               </Select>
             </Field>
-            <Field label="Count (1–10)">
-              <Input type="number" min={1} max={10} value={aiCount} onChange={(e) => setAiCount(Number(e.target.value))} />
+            <Field label="Difficulty">
+              <Select value={difficulty} onChange={(e) => setDifficulty(e.target.value as "easy" | "medium" | "hard")}>
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </Select>
+            </Field>
+            <Field label="Count (3–20)">
+              <Input
+                type="number"
+                min={3}
+                max={20}
+                value={aiCount}
+                onChange={(e) => setAiCount(Number(e.target.value))}
+              />
             </Field>
           </div>
           <Button onClick={() => genAI.mutate()} loading={genAI.isPending} className="w-full">
             {!genAI.isPending && <Sparkles className="h-4 w-4" strokeWidth={2} />}
-            {genAI.isPending ? "Generating…" : "Generate Preview Questions"}
+            {genAI.isPending ? "Generating…" : "Generate & Save MCQs"}
           </Button>
-          {aiPreview.length > 0 && (
-            <div className="space-y-2.5 pt-2 border-t border-[var(--line)]">
-              <div className="text-xs font-bold text-[var(--ink)]">
-                Preview ({aiPreview.length} valid MCQs)
-              </div>
-              {aiPreview.map((q, i) => (
-                <div key={i} className="rounded-xl border border-[var(--line)] p-3 space-y-1 text-xs">
-                  <div className="font-semibold">{i + 1}. {q.prompt}</div>
-                  <div className="text-[var(--success)]">Answer: {q.options[q.correct_index]}</div>
-                </div>
-              ))}
-              <Button onClick={() => saveBulk.mutate()} loading={saveBulk.isPending} className="w-full">
-                {saveBulk.isPending ? "Saving…" : "Confirm & Save to Question Bank"}
-              </Button>
-            </div>
-          )}
         </div>
       </ModalSheet>
     </div>

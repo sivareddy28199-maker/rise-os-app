@@ -22,6 +22,7 @@ import {
   Target,
 } from "lucide-react";
 import ActivityRibbon, { type ActivityPoint } from "@/components/progress/ActivityRibbon";
+import { ProgressAnalysisCard } from "@/components/progress/ProgressAnalysisCard";
 import { NumberOdometer, TextDecode } from "@/components/ui/motion";
 import {
   Badge,
@@ -423,6 +424,9 @@ export function ProgressPage() {
           )}
         </SurfaceCard>
       )}
+
+      {/* Automated Gemini Progress Analysis */}
+      {section === "overview" && <ProgressAnalysisCard range={range} />}
 
       {/* Insights */}
       {section === "overview" && data.insights.length > 0 && (

@@ -177,23 +177,3 @@ export function GradCapArt({ className = "w-14 h-12" }: { className?: string }) 
     </svg>
   );
 }
-
-export function MaxRobotMascot({ className = "w-16 h-16" }: { className?: string }) {
-  return (
-    <div
-      className={`rounded-[22px] backdrop-blur-xl bg-[#fffdf8]/90 dark:bg-[#242424]/90 border border-[#242424]/10 dark:border-[#f5f1e8]/14 shadow-sm flex items-center justify-center shrink-0 ${className}`}
-    >
-      <svg viewBox="0 0 40 40" className="w-10 h-10" fill="none" aria-hidden="true">
-        <line x1="20" y1="5" x2="20" y2="10" className="stroke-[#635f58] dark:stroke-[#c7c1b4]" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="20" cy="4.5" r="2.2" className="fill-[#ffb547]" />
-        <rect x="8" y="10" width="24" height="18" rx="6" className="fill-[#242424] dark:fill-[#f5f1e8]" />
-        <rect x="11.5" y="13.5" width="17" height="9" rx="3.5" className="fill-[#f5f1e8]/15 dark:fill-[#171614]" />
-        <circle cx="16.5" cy="17.5" r="1.6" className="fill-[#ffb547]" />
-        <circle cx="23.5" cy="17.5" r="1.6" className="fill-[#ffb547]" />
-        <path d="M17.5 20.5C18.5 21.5 21.5 21.5 22.5 20.5" className="stroke-[#ffb547]" strokeWidth="1.6" strokeLinecap="round" />
-        <rect x="13" y="30" width="14" height="5.5" rx="2.75" className="fill-[#635f58] dark:fill-[#a8a296]" />
-        <circle cx="20" cy="32.75" r="1.3" className="fill-[#ffb547]" />
-      </svg>
-    </div>
-  );
-}

@@ -17,10 +17,10 @@ SECRET_KEY=<paste-generated-key>
 COOKIE_SECURE=true
 CORS_ORIGINS=https://rise.yourdomain.com
 
-# Optional — MAX AI stays honestly unconfigured until GEMINI_API_KEY is set
-# Recommended free-tier models: gemini-4-hydrogen (default) or gemini-3.5-flash-lite
+# Optional — Smart Daily Quizzes, Smart Notes, and Progress Analysis stay honestly
+# unconfigured until GEMINI_API_KEY is set on the backend.
 GEMINI_API_KEY=<your-server-only-gemini-key>
-GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 ## 2. Option A — VPS + Caddy (Recommended, Auto-HTTPS)

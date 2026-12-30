@@ -4,11 +4,9 @@ import { AppShell } from "@/components/layout/AppShell";
 import { SplashScreen } from "@/components/ui/SplashScreen";
 import { ShellSkeleton } from "@/components/ui/states";
 import { useAuth } from "@/lib/auth";
-import { MaxChatProvider } from "@/lib/maxChat";
 import { AuthPage } from "@/pages/AuthPage";
 import { HomePage } from "@/pages/HomePage";
 import { LearnPage } from "@/pages/LearnPage";
-import { MaxAIPage } from "@/pages/MaxAIPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 import { ProgressPage } from "@/pages/ProgressPage";
 import { QuizPage } from "@/pages/QuizPage";
@@ -20,11 +18,7 @@ function ProtectedShell() {
     return <ShellSkeleton />;
   }
   if (!user) return <Navigate to="/auth" replace />;
-  return (
-    <MaxChatProvider>
-      <AppShell />
-    </MaxChatProvider>
-  );
+  return <AppShell />;
 }
 
 export function App() {
@@ -55,7 +49,6 @@ export function App() {
           <Route path="/routines" element={<RoutinesPage />} />
           <Route path="/learn" element={<LearnPage />} />
           <Route path="/learn/quiz" element={<QuizPage />} />
-          <Route path="/max" element={<MaxAIPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

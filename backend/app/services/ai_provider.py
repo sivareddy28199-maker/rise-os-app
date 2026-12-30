@@ -4,107 +4,11 @@ import asyncio
 import json
 import re
 import time
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Protocol
+from typing import Any
 
 from app.config import Settings
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-_MODELS_CACHE_TTL_SECONDS = 300
-_NON_CHAT_MODEL_TOKENS = (
-    "embedding",
-    "imagen",
-    "-image",
-    "image-",
-    "nano-banana",
-    "lyria",
-    "tts",
-    "audio",
-    "veo",
-    "deep-research",
-    "antigravity-preview",
-    "omni-",
-    "computer-use",
-    "robotics",
-    "aqa",
-)
-
-# Lightweight in-memory cache of live discovered models + per-day request count & 429 status.
-# Note: Google Gemini's models.list() API does NOT expose remaining free-tier quota numbers.
-_MODELS_CACHE: dict[str, tuple[float, list[dict]]] = {}
-_MODEL_USAGE: dict[str, dict[str, dict]] = {}
-
-
-def _utc_day() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
-def record_model_outcome(
-    model_id: str,
-    *,
-    ok: bool,
-    rate_limited: bool = False,
-) -> None:
-    day = _utc_day()
-    bucket = _MODEL_USAGE.setdefault(day, {})
-    entry = bucket.setdefault(model_id, {"requests_used": 0, "rate_limited": False})
-    if ok:
-        entry["requests_used"] += 1
-        entry["rate_limited"] = False
-    elif rate_limited:
-        entry["rate_limited"] = True
-
-
-def _model_usage_snapshot(model_id: str) -> dict:
-    entry = _MODEL_USAGE.get(_utc_day(), {}).get(model_id, {"requests_used": 0, "rate_limited": False})
-    used = int(entry.get("requests_used", 0))
-    limited = bool(entry.get("rate_limited", False))
-    return {
-        "available": not limited,
-        "requests_used_today": used,
-        "remaining_requests": None,  # Gemini API does not expose remaining quota via API
-        "quota_exposed": False,
-        "status_label": "Quota hit" if limited else f"{used} used · Limit N/A",
-    }
-
-
-def _is_chat_model(model_id: str, supported_actions: list[str]) -> bool:
-    if "generateContent" not in supported_actions:
-        return False
-    low = model_id.lower()
-    return not any(tok in low for tok in _NON_CHAT_MODEL_TOKENS)
-
-
-def _model_capability_rank(model: dict) -> tuple:
-    """Sort discovered models from most capable to least capable using real metadata & version."""
-    mid = model["id"].lower()
-    version_match = re.search(r"(\d+(?:\.\d+)?)", mid)
-    version = float(version_match.group(1)) if version_match else 0.0
-
-    # Family & tier priority (higher = more capable)
-    if mid.startswith("gemma"):
-        family = 0
-        size_match = re.search(r"(\d+)b", mid)
-        tier = int(size_match.group(1)) if size_match else 0
-    else:
-        family = 1
-        if "argon" in mid or "carbon" in mid or "neon" in mid or "ultra" in mid:
-            tier = 50
-        elif "pro" in mid:
-            tier = 45
-        elif "helium" in mid or "hydrogen" in mid:
-            tier = 40
-        elif "flash-lite" in mid or "lite" in mid:
-            tier = 20
-        elif "flash" in mid:
-            tier = 30
-        else:
-            tier = 25
-
-    thinking_bonus = 1 if model.get("thinking") else 0
-    ctx = int(model.get("input_token_limit") or 0)
-    return (-family, -version, -tier, -thinking_bonus, -ctx, mid)
 
 
 class AIProviderError(Exception):
@@ -115,105 +19,49 @@ class AIProviderError(Exception):
         self.status_code = status_code
 
 
-@dataclass
-class ProposedToolCall:
-    name: str
-    args: dict
+_JSON_FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)\s*```", re.IGNORECASE)
 
 
-@dataclass
-class LLMResult:
-    content: str
-    tool_calls: list[ProposedToolCall] = field(default_factory=list)
-    model: str = ""
-    provider: str = "Google Gemini"
+def extract_json_payload(text: str) -> Any:
+    """Parse JSON from model output, safely stripping optional markdown fences."""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        raise AIProviderError(
+            code="invalid_response",
+            message="Gemini returned an empty response. Please try again.",
+            status_code=502,
+        )
 
+    candidates = [cleaned]
+    fence_match = _JSON_FENCE_RE.search(cleaned)
+    if fence_match:
+        candidates.insert(0, fence_match.group(1).strip())
 
-class LLMProvider(Protocol):
-    name: str
+    first_brace = cleaned.find("{")
+    last_brace = cleaned.rfind("}")
+    if first_brace != -1 and last_brace > first_brace:
+        candidates.append(cleaned[first_brace : last_brace + 1])
 
-    def status_info(self) -> dict: ...
+    first_bracket = cleaned.find("[")
+    last_bracket = cleaned.rfind("]")
+    if first_bracket != -1 and last_bracket > first_bracket:
+        candidates.append(cleaned[first_bracket : last_bracket + 1])
 
-    async def list_models(self, force_refresh: bool = False) -> dict: ...
-
-    async def complete(
-        self,
-        messages: list[dict],
-        tools: list[dict] | None = None,
-        temperature: float = 0.3,
-    ) -> LLMResult: ...
-
-    async def check_connection(self) -> dict: ...
-
-
-FENCED_ACTIONS_RE = re.compile(
-    r"```(?:json|rise_actions)\s*(\{[\s\S]*?\}|\[[\s\S]*?\])\s*```",
-    re.IGNORECASE,
-)
-
-
-def extract_fenced_actions(text: str) -> tuple[str, list[ProposedToolCall]]:
-    """Fallback parser if a model emits fenced action proposals inside plain text."""
-    calls: list[ProposedToolCall] = []
-    match = FENCED_ACTIONS_RE.search(text or "")
-    if not match:
-        return text, calls
-    try:
-        parsed = json.loads(match.group(1))
-    except json.JSONDecodeError:
-        return text, calls
-
-    items = parsed.get("actions", []) if isinstance(parsed, dict) else parsed
-    if isinstance(items, list):
-        for item in items:
-            if isinstance(item, dict) and isinstance(item.get("name"), str):
-                args = item.get("args") if isinstance(item.get("args"), dict) else {}
-                calls.append(ProposedToolCall(name=item["name"], args=args))
-    cleaned = FENCED_ACTIONS_RE.sub("", text).strip()
-    return cleaned, calls
-
-
-def _to_gemini_tool_declarations(tools: list[dict] | None) -> list[dict] | None:
-    """Convert tool schemas into official Gemini Interactions API function declarations."""
-    if not tools:
-        return None
-    out: list[dict] = []
-    for t in tools:
-        if t.get("type") == "function" and "function" in t:
-            fn = t["function"]
-            out.append(
-                {
-                    "type": "function",
-                    "name": fn["name"],
-                    "description": fn.get("description", ""),
-                    "parameters": fn.get("parameters", {"type": "object", "properties": {}}),
-                }
-            )
-        elif t.get("type") == "function" and "name" in t:
-            out.append(t)
-    return out or None
-
-
-def _build_interaction_payload(messages: list[dict]) -> tuple[str | None, list[dict]]:
-    """Split system prompt and format multi-turn history for stateless Interactions API."""
-    system_parts: list[str] = []
-    steps: list[dict] = []
-    for msg in messages:
-        role = msg.get("role", "user")
-        text = str(msg.get("content") or "")
-        if not text:
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError:
             continue
-        if role == "system":
-            system_parts.append(text)
-        elif role == "assistant":
-            steps.append({"type": "model_output", "content": [{"type": "text", "text": text}]})
-        else:
-            steps.append({"type": "user_input", "content": [{"type": "text", "text": text}]})
-    return ("\n\n".join(system_parts) or None), steps
+
+    raise AIProviderError(
+        code="invalid_response",
+        message="Gemini returned malformed structured data. Please try again.",
+        status_code=502,
+    )
 
 
-class GeminiProvider:
-    """Official Google Gemini API provider using the google-genai Interactions API."""
+class GeminiService:
+    """Server-side Google Gemini API client using the official google-genai Interactions API."""
 
     name = "Google Gemini"
 
@@ -233,8 +81,6 @@ class GeminiProvider:
         if not self.model:
             missing.append("GEMINI_MODEL")
 
-        cached_ids = [m["id"] for m in _MODELS_CACHE.get(self.api_key[-8:] if self.api_key else "", (0, []))[1][:5]]
-
         if missing:
             return {
                 "configured": False,
@@ -242,8 +88,7 @@ class GeminiProvider:
                 "model": self.model or None,
                 "key_set": bool(self.api_key),
                 "missing_env": missing,
-                "recommended_models": cached_ids or [self.model or DEFAULT_GEMINI_MODEL],
-                "message": "Set GEMINI_API_KEY on the backend to connect MAX AI.",
+                "message": "Set GEMINI_API_KEY on the backend to enable smart quizzes, notes, and progress analysis.",
             }
 
         return {
@@ -252,91 +97,16 @@ class GeminiProvider:
             "model": self.model,
             "key_set": True,
             "missing_env": [],
-            "recommended_models": cached_ids or [self.model],
             "message": f"Connected to {self.name} ({self.model}).",
         }
 
-    def _fetch_models_sync(self) -> list[dict]:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(
-            api_key=self.api_key,
-            http_options=types.HttpOptions(
-                timeout=min(self.timeout_ms, 15000),
-                retry_options=types.HttpRetryOptions(attempts=1),
-            ),
-        )
-        discovered: list[dict] = []
-        seen: set[str] = set()
-        for m in client.models.list():
-            raw_name = str(getattr(m, "name", "") or "")
-            mid = raw_name.removeprefix("models/").strip()
-            if not mid or mid in seen:
-                continue
-            actions = list(getattr(m, "supported_actions", None) or [])
-            if not _is_chat_model(mid, actions):
-                continue
-            seen.add(mid)
-            discovered.append(
-                {
-                    "id": mid,
-                    "name": str(getattr(m, "display_name", None) or mid).strip(),
-                    "input_token_limit": getattr(m, "input_token_limit", None),
-                    "output_token_limit": getattr(m, "output_token_limit", None),
-                    "thinking": bool(getattr(m, "thinking", False)),
-                    "supported_actions": actions,
-                }
-            )
-        discovered.sort(key=_model_capability_rank)
-        return discovered
-
-    async def list_models(self, force_refresh: bool = False) -> dict:
-        """Dynamically list all chat-capable models exposed by the configured Gemini API key."""
-        if not self.api_key:
-            return {
-                "configured": False,
-                "provider": self.name,
-                "default_model": self.model or None,
-                "quota_exposed": False,
-                "quota_note": "Gemini API does not report remaining request quota.",
-                "models": [],
-            }
-
-        cache_key = self.api_key[-8:]
-        now = time.monotonic()
-        cached = _MODELS_CACHE.get(cache_key)
-        if not force_refresh and cached and (now - cached[0]) < _MODELS_CACHE_TTL_SECONDS:
-            base_models = cached[1]
-        else:
-            try:
-                base_models = await asyncio.to_thread(self._fetch_models_sync)
-                _MODELS_CACHE[cache_key] = (now, base_models)
-            except Exception as exc:
-                if cached:
-                    base_models = cached[1]
-                else:
-                    raise AIProviderError(
-                        code="models_fetch_failed",
-                        message="Could not retrieve available Gemini models right now.",
-                        status_code=502,
-                    ) from exc
-
-        models_out = []
-        for m in base_models:
-            usage = _model_usage_snapshot(m["id"])
-            models_out.append({**m, **usage})
-
-        return {
-            "configured": True,
-            "provider": self.name,
-            "default_model": self.model,
-            "quota_exposed": False,
-            "quota_note": "Gemini API doesn't report remaining quota.",
-            "models": models_out,
-        }
-
-    def _call_sync(self, messages: list[dict], tools: list[dict] | None, temperature: float):
+    def _call_sync(
+        self,
+        *,
+        user_prompt: str,
+        system_instruction: str | None = None,
+        temperature: float = 0.3,
+    ):
         from google import genai
         from google.genai import types
 
@@ -347,30 +117,24 @@ class GeminiProvider:
                 retry_options=types.HttpRetryOptions(attempts=1),
             ),
         )
-        system_instruction, history_steps = _build_interaction_payload(messages)
-        if not history_steps:
-            raise AIProviderError("bad_request", "Cannot send an empty message.", status_code=400)
-
-        kwargs: dict = {
+        kwargs: dict[str, Any] = {
             "model": self.model,
-            "input": history_steps,
-            "store": False,  # Privacy: keep conversation storage strictly in local SQLite
+            "input": [{"type": "user_input", "content": [{"type": "text", "text": user_prompt}]}],
+            "store": False,
             "generation_config": {"temperature": temperature},
         }
         if system_instruction:
             kwargs["system_instruction"] = system_instruction
-        declarations = _to_gemini_tool_declarations(tools)
-        if declarations:
-            kwargs["tools"] = declarations
-
         return client.interactions.create(**kwargs)
 
-    async def complete(
+    async def complete_text(
         self,
-        messages: list[dict],
-        tools: list[dict] | None = None,
+        user_prompt: str,
+        *,
+        system_instruction: str | None = None,
         temperature: float = 0.3,
-    ) -> LLMResult:
+    ) -> tuple[str, str]:
+        """Return (text, model_name)."""
         if not self.is_configured:
             raise AIProviderError(
                 code="unconfigured",
@@ -378,8 +142,20 @@ class GeminiProvider:
                 status_code=503,
             )
 
+        if not user_prompt or not user_prompt.strip():
+            raise AIProviderError(
+                code="bad_request",
+                message="Cannot send an empty request.",
+                status_code=400,
+            )
+
         try:
-            interaction = await asyncio.to_thread(self._call_sync, messages, tools, temperature)
+            interaction = await asyncio.to_thread(
+                self._call_sync,
+                user_prompt=user_prompt.strip(),
+                system_instruction=system_instruction,
+                temperature=temperature,
+            )
         except AIProviderError:
             raise
         except Exception as exc:
@@ -413,10 +189,9 @@ class GeminiProvider:
                 or "quota" in low
                 or "rate limit" in low
             ):
-                record_model_outcome(self.model, ok=False, rate_limited=True)
                 raise AIProviderError(
                     code="rate_limited",
-                    message=f"Quota or rate limit reached for '{self.model}'. Try another available model.",
+                    message=f"Rate limit or quota reached for '{self.model}'. Please try again later.",
                     status_code=429,
                 ) from exc
             if "timeout" in exc_name or "timeout" in low or "timed out" in low or "deadline" in low:
@@ -437,34 +212,27 @@ class GeminiProvider:
                 status_code=502,
             ) from exc
 
-        record_model_outcome(self.model, ok=True)
-
         text = (getattr(interaction, "output_text", None) or "").strip()
-        calls: list[ProposedToolCall] = []
-        for step in getattr(interaction, "steps", None) or []:
-            step_type = getattr(step, "type", None)
-            if step_type == "function_call":
-                name = getattr(step, "name", None)
-                args = getattr(step, "arguments", None)
-                if isinstance(name, str) and name:
-                    calls.append(
-                        ProposedToolCall(name=name, args=dict(args) if isinstance(args, dict) else {})
-                    )
+        model_used = getattr(interaction, "model", None) or self.model
+        return text, model_used
 
-        if not calls and text:
-            text, calls = extract_fenced_actions(text)
-
-        return LLMResult(
-            content=text,
-            tool_calls=calls,
-            model=getattr(interaction, "model", None) or self.model,
-            provider=self.name,
+    async def complete_json(
+        self,
+        user_prompt: str,
+        *,
+        system_instruction: str | None = None,
+        temperature: float = 0.3,
+    ) -> tuple[Any, str]:
+        """Call Gemini and parse structured JSON output."""
+        text, model_used = await self.complete_text(
+            user_prompt,
+            system_instruction=system_instruction,
+            temperature=temperature,
         )
+        return extract_json_payload(text), model_used
 
     async def check_connection(self) -> dict:
-        """Send a minimal stateless probe to verify Gemini API connectivity without leaking the key."""
-        import time
-
+        """Send a minimal stateless probe to verify Gemini connectivity without leaking the key."""
         if not self.is_configured:
             st = self.status_info()
             return {
@@ -480,9 +248,8 @@ class GeminiProvider:
 
         started = time.perf_counter()
         try:
-            res = await self.complete(
-                [{"role": "user", "content": "Reply with exactly: OK"}],
-                tools=None,
+            text, model_used = await self.complete_text(
+                "Reply with exactly: OK",
                 temperature=0.0,
             )
         except AIProviderError as exc:
@@ -504,8 +271,8 @@ class GeminiProvider:
             "configured": True,
             "connected": True,
             "provider": self.name,
-            "model": res.model or self.model,
+            "model": model_used or self.model,
             "latency_ms": latency_ms,
-            "reply_preview": (res.content or "").strip()[:32],
-            "message": f"Connected to {self.name} ({res.model or self.model}) in {latency_ms} ms.",
+            "reply_preview": (text or "").strip()[:32],
+            "message": f"Connected to {self.name} ({model_used or self.model}) in {latency_ms} ms.",
         }

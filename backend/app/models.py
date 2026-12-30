@@ -242,6 +242,8 @@ class Note(Base):
     tags: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
     pinned: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     ai_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    is_ai_generated: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    structured_content: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, onupdate=utc_now_iso, nullable=False)
 
@@ -372,42 +374,48 @@ class QuestionHistory(Base):
 
 
 # ---------------------------------------------------------------------------
-# MAX AI & Safety Confirmation Flow
+# Intelligent Learning & Progress Analysis (Gemini-powered)
 # ---------------------------------------------------------------------------
-class AIConversation(Base):
-    __tablename__ = "ai_conversations"
+class LearningPreference(Base):
+    __tablename__ = "learning_preferences"
 
-    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    title: Mapped[str] = mapped_column(String(200), default="New Conversation", nullable=False)
-    created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
+    user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    preferred_subject_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    preferred_difficulty: Mapped[str] = mapped_column(String(16), default="mixed", nullable=False)  # mixed | easy | medium | hard
+    daily_quiz_count: Mapped[int] = mapped_column(Integer, default=10, nullable=False)
+    auto_generate_daily: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, onupdate=utc_now_iso, nullable=False)
 
 
-class AIMessage(Base):
-    __tablename__ = "ai_messages"
+class GeneratedDailyQuiz(Base):
+    __tablename__ = "generated_daily_quizzes"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    conversation_id: Mapped[str] = mapped_column(String(32), ForeignKey("ai_conversations.id", ondelete="CASCADE"), index=True, nullable=False)
     user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    role: Mapped[str] = mapped_column(String(16), nullable=False)  # user | assistant
-    content: Mapped[str] = mapped_column(Text, default="", nullable=False)
-    provider_meta: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    quiz_date: Mapped[str] = mapped_column(String(10), index=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    subject_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    difficulty: Mapped[str] = mapped_column(String(16), default="mixed", nullable=False)
+    question_ids: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    is_auto_daily: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    source: Mapped[str] = mapped_column(String(24), default="gemini", nullable=False)
+    model: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
 
 
-class AIPendingAction(Base):
-    __tablename__ = "ai_pending_actions"
+class ProgressAnalysisCache(Base):
+    __tablename__ = "progress_analysis_cache"
+    __table_args__ = (UniqueConstraint("user_id", "range_key", name="uq_progress_analysis_user_range"),)
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    conversation_id: Mapped[str] = mapped_column(String(32), ForeignKey("ai_conversations.id", ondelete="CASCADE"), index=True, nullable=False)
-    message_id: Mapped[str] = mapped_column(String(32), ForeignKey("ai_messages.id", ondelete="CASCADE"), index=True, nullable=False)
     user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    action_type: Mapped[str] = mapped_column(String(40), nullable=False)
-    risk_level: Mapped[str] = mapped_column(String(16), default="normal", nullable=False)  # normal | destructive
-    summary: Mapped[str] = mapped_column(String(300), nullable=False)
-    payload: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
-    status: Mapped[str] = mapped_column(String(16), default="pending", index=True, nullable=False)  # pending | confirmed | rejected | failed
-    result_detail: Mapped[dict | None] = mapped_column(JSON, nullable=True)
-    resolved_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    range_key: Mapped[str] = mapped_column(String(16), index=True, nullable=False)  # daily | weekly | monthly
+    analysis_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    data_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    summary: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    strengths: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    weak_areas: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    actionable_improvements: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    focus_next: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    model: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)

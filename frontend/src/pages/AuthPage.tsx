@@ -335,8 +335,9 @@ export function AuthPage() {
             by session cookies and salted password hashing.
           </p>
           <p>
-            MAX AI requests are sent through the backend using your server-side Gemini API key,
-            which is never exposed to the browser or stored in client code.
+            Smart quizzes, structured notes, and progress analysis run through the backend using
+            your server-side Gemini API key, which is never exposed to the browser or stored in
+            client code.
           </p>
           <p>
             You can reset your progress or permanently delete your account and associated records
@@ -354,17 +355,17 @@ export function AuthPage() {
         <div className="space-y-3 text-[13.5px] text-[var(--ink-muted)] leading-relaxed">
           <p>
             Rise OS is a personal productivity and study workspace. You are responsible for keeping
-            your sign-in password secure and verifying any study notes or AI-generated suggestions
+            your sign-in password secure and verifying any study notes or generated suggestions
             before relying on them.
           </p>
           <p>
             You can update your password inside Profile → Privacy &amp; Security while signed in.
-            Actions requested through MAX AI that create, modify, or delete records require your
-            explicit confirmation before being saved.
+            Generated quizzes and study notes are saved directly to your account so you can review
+            or delete them anytime.
           </p>
           <p>
-            Please avoid uploading sensitive credentials or confidential third-party documents into
-            notes or MAX AI prompts.
+            Please avoid entering sensitive credentials or confidential third-party documents into
+            your study notes or custom topics.
           </p>
         </div>
       </ModalSheet>
