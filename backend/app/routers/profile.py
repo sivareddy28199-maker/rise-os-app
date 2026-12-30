@@ -11,6 +11,7 @@ from app.models import (
     Goal,
     Habit,
     HabitLog,
+    HomeInsightCache,
     LearningPreference,
     Note,
     ProgressAnalysisCache,
@@ -167,6 +168,9 @@ def export_user_data(db: Session = Depends(get_db), user: User = Depends(get_cur
         "progress_analysis_cache": _serialize_rows(
             db.query(ProgressAnalysisCache).filter(ProgressAnalysisCache.user_id == uid).all()
         ),
+        "home_insight_cache": _serialize_rows(
+            db.query(HomeInsightCache).filter(HomeInsightCache.user_id == uid).all()
+        ),
     }
 
 
@@ -184,6 +188,7 @@ def reset_user_data(
     uid = user.id
     # Progress-only reset clears execution/activity data while keeping notes & custom curriculum
     progress_models = (
+        HomeInsightCache,
         ProgressAnalysisCache,
         GeneratedDailyQuiz,
         QuestionHistory,

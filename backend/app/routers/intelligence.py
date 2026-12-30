@@ -292,3 +292,44 @@ async def refresh_progress_analysis(
         return await analyze_progress(db, user, service, range_key=range_key, force=True, auto=False)
     except AIProviderError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+# ---------------------------------------------------------------------------
+# Proactive Home AI Insights
+# ---------------------------------------------------------------------------
+@router.get("/home-insights")
+async def get_home_insights_endpoint(
+    auto: bool = Query(default=True),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: GeminiService = Depends(get_gemini_service),
+):
+    from app.services.intelligence import get_home_insights
+
+    try:
+        if auto:
+            _check_intel_limit(user.id)
+        return await get_home_insights(db, user, service, force=False, auto=auto)
+    except AIProviderError as exc:
+        return {
+            "configured": service.is_configured,
+            "insights": [],
+            "cached": False,
+            "generated_at": None,
+            "error": exc.message,
+        }
+
+
+@router.post("/home-insights/refresh")
+async def refresh_home_insights_endpoint(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+    service: GeminiService = Depends(get_gemini_service),
+):
+    from app.services.intelligence import get_home_insights
+
+    _check_intel_limit(user.id)
+    try:
+        return await get_home_insights(db, user, service, force=True, auto=False)
+    except AIProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import HTTPException
@@ -10,18 +11,24 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     GeneratedDailyQuiz,
+    Goal,
+    Habit,
+    HabitLog,
+    HomeInsightCache,
     LearningPreference,
     Note,
     ProgressAnalysisCache,
     Question,
     QuizAttempt,
+    StudySession,
     Subject,
+    Task,
     Topic,
     User,
 )
 from app.services.ai_provider import AIProviderError, GeminiService
 from app.services.analytics import build_analytics_report
-from app.services.timezone import user_today, utc_now_iso
+from app.services.timezone import add_days, user_today, utc_now_iso
 
 
 def _normalize_text(text: str) -> str:
@@ -753,4 +760,393 @@ async def analyze_progress(
     return {
         "configured": True,
         "analysis": _serialize_analysis_cache(row, cached=False),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 4. Proactive Home AI Insights (cached periodically, real data comparison)
+# ---------------------------------------------------------------------------
+_HOME_INSIGHT_TTL_SECONDS = 4 * 3600
+_VALID_INSIGHT_CATEGORIES = {
+    "Performance",
+    "Study",
+    "Consistency",
+    "Recommendation",
+    "Focus",
+    "Goals",
+}
+_VALID_INSIGHT_TONES = {"positive", "attention", "neutral"}
+
+
+def _parse_iso_utc(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _build_home_insights_snapshot(db: Session, user: User, today: str) -> tuple[dict, bool]:
+    """Build a strictly factual, PII-free multi-period snapshot from SQLite."""
+    report_monthly = build_analytics_report(db, user, "monthly")
+    daily_trend = list(report_monthly.get("daily_trend") or [])
+    kpis = report_monthly.get("kpis") or {}
+
+    last_7 = daily_trend[-7:]
+    prev_7 = daily_trend[-14:-7]
+    last_3 = daily_trend[-3:]
+    prev_3 = daily_trend[-6:-3]
+
+    def _avg_score(rows: list[dict]) -> float | None:
+        return round(sum(float(r.get("score", 0)) for r in rows) / len(rows), 1) if rows else None
+
+    def _sum_key(rows: list[dict], key: str) -> float:
+        return round(sum(float(r.get(key, 0)) for r in rows), 1)
+
+    d7_start = add_days(today, -6)
+    d14_start = add_days(today, -13)
+    d7_end_prev = add_days(today, -7)
+
+    tasks_today = db.query(Task).filter(Task.user_id == user.id, Task.scheduled_date == today).all()
+    tasks_7d = (
+        db.query(Task)
+        .filter(Task.user_id == user.id, Task.scheduled_date >= d7_start, Task.scheduled_date <= today)
+        .all()
+    )
+    tasks_prev_7d = (
+        db.query(Task)
+        .filter(Task.user_id == user.id, Task.scheduled_date >= d14_start, Task.scheduled_date <= d7_end_prev)
+        .all()
+    )
+    overdue_count = (
+        db.query(Task)
+        .filter(Task.user_id == user.id, Task.status != "completed", Task.scheduled_date < today)
+        .count()
+    )
+    unfinished_high = sum(1 for t in tasks_today if t.status != "completed" and t.priority == "high")
+
+    t7_total = len(tasks_7d)
+    t7_done = sum(1 for t in tasks_7d if t.status == "completed")
+    t7_unfinished = t7_total - t7_done
+    tp7_total = len(tasks_prev_7d)
+    tp7_done = sum(1 for t in tasks_prev_7d if t.status == "completed")
+
+    # Focus & study sessions (last 7d vs prior 7d)
+    sess_7d = (
+        db.query(StudySession)
+        .filter(
+            StudySession.user_id == user.id,
+            StudySession.ended_at.isnot(None),
+            StudySession.local_date >= d7_start,
+            StudySession.local_date <= today,
+        )
+        .all()
+    )
+    sess_prev_7d = (
+        db.query(StudySession)
+        .filter(
+            StudySession.user_id == user.id,
+            StudySession.ended_at.isnot(None),
+            StudySession.local_date >= d14_start,
+            StudySession.local_date <= d7_end_prev,
+        )
+        .all()
+    )
+    focus_7d = [s for s in sess_7d if s.session_type == "focus"]
+    focus_prev_7d = [s for s in sess_prev_7d if s.session_type == "focus"]
+
+    avg_focus_min_7d = (
+        round((sum(s.duration_seconds or 0 for s in focus_7d) / 60.0) / len(focus_7d), 1)
+        if focus_7d
+        else 0.0
+    )
+    avg_focus_min_prev_7d = (
+        round((sum(s.duration_seconds or 0 for s in focus_prev_7d) / 60.0) / len(focus_prev_7d), 1)
+        if focus_prev_7d
+        else 0.0
+    )
+
+    # Habits today & 7d
+    habits = db.query(Habit).filter(Habit.user_id == user.id, Habit.active.is_(True)).all()
+    habits_done_today = (
+        db.query(HabitLog)
+        .filter(HabitLog.user_id == user.id, HabitLog.log_date == today, HabitLog.completed.is_(True))
+        .count()
+    )
+    habits_done_7d = (
+        db.query(HabitLog)
+        .filter(
+            HabitLog.user_id == user.id,
+            HabitLog.log_date >= d7_start,
+            HabitLog.log_date <= today,
+            HabitLog.completed.is_(True),
+        )
+        .count()
+    )
+
+    # Goals
+    goals = db.query(Goal).filter(Goal.user_id == user.id, Goal.status != "archived").all()
+    active_goals = [g for g in goals if g.status == "active"]
+    soon_deadline = add_days(today, 14)
+    upcoming_goal_deadlines = sum(
+        1 for g in active_goals if g.deadline and today <= g.deadline <= soon_deadline
+    )
+
+    # Quizzes & recent mocks
+    recent_mocks = [
+        {"mode": m.get("mode"), "percentage": m.get("percentage"), "date": m.get("date")}
+        for m in (report_monthly.get("mock_history") or [])[-4:]
+    ]
+    days_with_activity = sum(
+        1
+        for r in daily_trend
+        if (
+            r.get("score", 0) > 0
+            or r.get("study_minutes", 0) > 0
+            or r.get("tasks_completed", 0) > 0
+            or r.get("habits_completed", 0) > 0
+            or r.get("quiz_answered", 0) > 0
+        )
+    )
+
+    today_row = daily_trend[-1] if daily_trend else {}
+    yesterday_row = daily_trend[-2] if len(daily_trend) >= 2 else {}
+
+    target_minutes = int(user.targets.daily_study_minutes) if user.targets else 120
+
+    snapshot = {
+        "today": today,
+        "days_with_activity_last_30d": days_with_activity,
+        "productivity_score": {
+            "today": today_row.get("score", 0),
+            "yesterday": yesterday_row.get("score", 0),
+            "avg_last_7d": _avg_score(last_7),
+            "avg_prev_7d": _avg_score(prev_7),
+        },
+        "tasks": {
+            "today_total": len(tasks_today),
+            "today_completed": sum(1 for t in tasks_today if t.status == "completed"),
+            "today_unfinished_high_priority": unfinished_high,
+            "overdue_count": overdue_count,
+            "last_7d_created_or_scheduled": t7_total,
+            "last_7d_completed": t7_done,
+            "last_7d_unfinished": t7_unfinished,
+            "last_7d_completion_pct": round((t7_done / t7_total) * 100, 1) if t7_total else None,
+            "prev_7d_completion_pct": round((tp7_done / tp7_total) * 100, 1) if tp7_total else None,
+        },
+        "study": {
+            "today_minutes": round(float(today_row.get("study_minutes", 0)), 1),
+            "daily_target_minutes": target_minutes,
+            "last_3d_minutes": _sum_key(last_3, "study_minutes"),
+            "prev_3d_minutes": _sum_key(prev_3, "study_minutes"),
+            "last_7d_hours": round(_sum_key(last_7, "study_minutes") / 60.0, 2),
+            "prev_7d_hours": round(_sum_key(prev_7, "study_minutes") / 60.0, 2),
+            "last_3d_daily_minutes": [
+                {"date": r.get("date"), "minutes": round(float(r.get("study_minutes", 0)), 1)}
+                for r in last_3
+            ],
+        },
+        "focus_sessions": {
+            "last_7d_count": len(focus_7d),
+            "prev_7d_count": len(focus_prev_7d),
+            "avg_minutes_last_7d": avg_focus_min_7d,
+            "avg_minutes_prev_7d": avg_focus_min_prev_7d,
+            "total_sessions_last_7d": len(sess_7d),
+        },
+        "habits": {
+            "active_count": len(habits),
+            "completed_today": habits_done_today,
+            "completed_last_7d": habits_done_7d,
+            "consistency_30d_pct": kpis.get("habit_consistency_rate", 0),
+            "current_streak_days": kpis.get("current_streak", 0),
+            "longest_streak_days": kpis.get("longest_streak", 0),
+        },
+        "quizzes": {
+            "questions_answered_30d": kpis.get("quiz_attempts_count", 0),
+            "accuracy_30d_pct": kpis.get("quiz_accuracy", 0),
+            "recent_mocks": recent_mocks,
+            "weak_topics": [
+                {"topic": t.get("topic_name"), "accuracy": t.get("accuracy"), "attempts": t.get("attempts")}
+                for t in (report_monthly.get("weak_topics") or [])[:3]
+            ],
+            "strong_topics": [
+                {"topic": t.get("topic_name"), "accuracy": t.get("accuracy"), "attempts": t.get("attempts")}
+                for t in (report_monthly.get("strong_topics") or [])[:3]
+            ],
+        },
+        "goals": {
+            "active_count": len(active_goals),
+            "completed_count": kpis.get("goals_completed", 0),
+            "avg_progress_pct": kpis.get("goals_avg_progress", 0),
+            "due_within_14_days": upcoming_goal_deadlines,
+        },
+    }
+
+    has_activity = any(
+        (
+            days_with_activity > 0,
+            len(tasks_today) > 0,
+            t7_total > 0,
+            overdue_count > 0,
+            len(habits) > 0 and habits_done_7d > 0,
+            len(active_goals) > 0,
+            len(sess_7d) > 0,
+            kpis.get("quiz_attempts_count", 0) > 0,
+        )
+    )
+    return snapshot, has_activity
+
+
+def _clean_home_insights(val: Any, limit: int = 5) -> list[dict]:
+    if not isinstance(val, list):
+        return []
+    out: list[dict] = []
+    seen: set[str] = set()
+    for item in val:
+        if not isinstance(item, dict):
+            continue
+        raw_cat = str(item.get("category") or "Recommendation").strip().title()
+        if raw_cat not in _VALID_INSIGHT_CATEGORIES:
+            raw_cat = "Recommendation"
+        message = re.sub(r"\s+", " ", str(item.get("message") or "").strip())
+        if len(message) < 12:
+            continue
+        key = message.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        raw_tone = str(item.get("tone") or "neutral").strip().lower()
+        tone = raw_tone if raw_tone in _VALID_INSIGHT_TONES else "neutral"
+        out.append({"category": raw_cat, "message": message[:240], "tone": tone})
+        if len(out) >= limit:
+            break
+    return out
+
+
+async def get_home_insights(
+    db: Session,
+    user: User,
+    service: GeminiService,
+    *,
+    force: bool = False,
+    auto: bool = True,
+) -> dict:
+    today = user_today(user.timezone)
+    snapshot, has_activity = _build_home_insights_snapshot(db, user, today)
+
+    raw_fp = json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    fingerprint = hashlib.sha256(raw_fp).hexdigest()
+
+    existing = db.query(HomeInsightCache).filter(HomeInsightCache.user_id == user.id).first()
+
+    if not has_activity:
+        return {
+            "configured": service.is_configured,
+            "needs_data": True,
+            "insights": [],
+            "cached": False,
+            "generated_at": None,
+            "message": "Log a task, habit, study session, or quiz to unlock personalized AI insights.",
+        }
+
+    # Serve cache cleanly without calling Gemini on every Home screen open
+    if existing and not force and existing.insights:
+        gen_dt = _parse_iso_utc(existing.generated_at)
+        age_seconds = (
+            (datetime.now(timezone.utc) - gen_dt).total_seconds()
+            if gen_dt is not None
+            else _HOME_INSIGHT_TTL_SECONDS + 1
+        )
+        same_day = existing.insight_date == today
+        same_data = existing.data_fingerprint == fingerprint
+        if same_day and (same_data or (auto and age_seconds < _HOME_INSIGHT_TTL_SECONDS)):
+            return {
+                "configured": service.is_configured,
+                "insights": list(existing.insights or []),
+                "cached": True,
+                "model": existing.model,
+                "generated_at": existing.generated_at,
+            }
+
+    if not service.is_configured:
+        return {
+            "configured": False,
+            "insights": list(existing.insights or []) if existing else [],
+            "cached": bool(existing and existing.insights),
+            "generated_at": existing.generated_at if existing else None,
+            "message": service.status_info()["message"],
+        }
+
+    system_instruction = (
+        "You are an insightful, concise, honest personal productivity analyst embedded inside Rise OS. "
+        "You observe the user's actual SQLite activity metrics and independently decide which 3 to 5 "
+        "observations matter most right now. "
+        "Never invent numbers, trends, or historical comparisons that are not supported by the data. "
+        "Avoid generic motivational quotes or clichés. Be direct, specific, constructive, and human. "
+        "Return ONLY valid JSON with no markdown fences or commentary."
+    )
+    user_prompt = (
+        "Analyze this user's real productivity, study, habit, focus, quiz, and goal snapshot:\n"
+        f"{json.dumps(snapshot, ensure_ascii=True)}\n\n"
+        "Independently select the 3 to 5 most valuable, distinct observations (mix genuine wins/improvements "
+        "with concrete areas needing attention or smart recommendations when the data supports them).\n"
+        "Strict rules:\n"
+        "- If days_with_activity_last_30d < 3, do NOT claim multi-week trends or long-term declines.\n"
+        "- Only mention quiz/mock/goal metrics if they have non-zero counts.\n"
+        "- Keep each message to 1–2 crisp sentences (max 170 characters), grounded in the exact numbers.\n"
+        "- Never mention JSON, fields, or databases.\n\n"
+        "Return JSON with exact shape:\n"
+        "{\n"
+        '  "insights": [\n'
+        "    {\n"
+        '      "category": "Performance|Study|Consistency|Recommendation|Focus|Goals",\n'
+        '      "message": "concise specific observation",\n'
+        '      "tone": "positive|attention|neutral"\n'
+        "    }\n"
+        "  ]\n"
+        "}"
+    )
+
+    payload, model_used = await service.complete_json(
+        user_prompt,
+        system_instruction=system_instruction,
+        temperature=0.35,
+    )
+    raw_list = payload.get("insights") if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
+    cleaned = _clean_home_insights(raw_list, limit=5)
+    if not cleaned:
+        raise AIProviderError(
+            "invalid_response",
+            "Could not extract valid insights from Gemini. Please try again.",
+            status_code=502,
+        )
+
+    now_iso = utc_now_iso()
+    if existing:
+        existing.insight_date = today
+        existing.data_fingerprint = fingerprint
+        existing.insights = cleaned
+        existing.model = model_used or service.model
+        existing.generated_at = now_iso
+        row = existing
+    else:
+        row = HomeInsightCache(
+            user_id=user.id,
+            insight_date=today,
+            data_fingerprint=fingerprint,
+            insights=cleaned,
+            model=model_used or service.model,
+            generated_at=now_iso,
+        )
+        db.add(row)
+
+    db.commit()
+    db.refresh(row)
+    return {
+        "configured": True,
+        "insights": list(row.insights or []),
+        "cached": False,
+        "model": row.model,
+        "generated_at": row.generated_at,
     }

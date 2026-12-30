@@ -271,3 +271,92 @@ def test_smart_note_generation_caching_and_progress_analysis(app_ctx):
         assert fake.text_calls == 1
     finally:
         app.dependency_overrides.clear()
+
+
+def test_home_ai_insights_honest_states_and_caching(app_ctx):
+    client = app_ctx["client"]
+    app = app_ctx["app"]
+    _register_and_login(client, "home_insights@example.com")
+
+    # 1. Empty user -> honest needs_data state, zero Gemini call
+    fake_empty = FakeGeminiService(configured=True, json_responses=[])
+    app.dependency_overrides[get_gemini_service] = lambda: fake_empty
+    try:
+        r_empty = client.get("/api/intelligence/home-insights?auto=true")
+        assert r_empty.status_code == 200
+        assert r_empty.json()["needs_data"] is True
+        assert r_empty.json()["insights"] == []
+        assert fake_empty.json_calls == 0
+    finally:
+        app.dependency_overrides.clear()
+
+    # 2. Add real activity
+    t_res = client.post(
+        "/api/tasks",
+        json={"title": "Finish reasoning mock", "priority": "high", "category": "study"},
+        headers=CSRF,
+    )
+    assert t_res.status_code == 201
+
+    # 3. Unconfigured Gemini -> honest unconfigured message, no fake quote
+    fake_off = FakeGeminiService(configured=False)
+    app.dependency_overrides[get_gemini_service] = lambda: fake_off
+    try:
+        r_off = client.get("/api/intelligence/home-insights?auto=true")
+        assert r_off.status_code == 200
+        assert r_off.json()["configured"] is False
+        assert r_off.json()["insights"] == []
+    finally:
+        app.dependency_overrides.clear()
+
+    # 4. Configured Gemini -> generates, validates categories, caches, and supports force refresh
+    first_batch = {
+        "insights": [
+            {
+                "category": "Performance",
+                "message": "You have 1 high-priority study task lined up today. Completing it early builds momentum.",
+                "tone": "neutral",
+            },
+            {
+                "category": "InvalidCategory",
+                "message": "Keep today focused by protecting one uninterrupted 25-minute session.",
+                "tone": "attention",
+            },
+        ]
+    }
+    second_batch = {
+        "insights": [
+            {
+                "category": "Consistency",
+                "message": "Fresh observation after manual refresh based on your current tasks.",
+                "tone": "positive",
+            }
+        ]
+    }
+    fake_on = FakeGeminiService(configured=True, json_responses=[first_batch, second_batch])
+    app.dependency_overrides[get_gemini_service] = lambda: fake_on
+    try:
+        g1 = client.get("/api/intelligence/home-insights?auto=true")
+        assert g1.status_code == 200, g1.text
+        d1 = g1.json()
+        assert d1["cached"] is False
+        assert len(d1["insights"]) == 2
+        assert d1["insights"][0]["category"] == "Performance"
+        # Unknown category falls back cleanly to Recommendation
+        assert d1["insights"][1]["category"] == "Recommendation"
+        assert fake_on.json_calls == 1
+
+        # Second Home visit serves cache -> zero extra Gemini calls
+        g2 = client.get("/api/intelligence/home-insights?auto=true")
+        assert g2.status_code == 200
+        assert g2.json()["cached"] is True
+        assert fake_on.json_calls == 1
+
+        # Explicit refresh bypasses cache
+        g3 = client.post("/api/intelligence/home-insights/refresh", headers=CSRF)
+        assert g3.status_code == 200
+        assert g3.json()["cached"] is False
+        assert g3.json()["insights"][0]["category"] == "Consistency"
+        assert fake_on.json_calls == 2
+    finally:
+        app.dependency_overrides.clear()

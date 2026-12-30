@@ -419,3 +419,14 @@ class ProgressAnalysisCache(Base):
     focus_next: Mapped[str] = mapped_column(String(300), default="", nullable=False)
     model: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
+
+
+class HomeInsightCache(Base):
+    __tablename__ = "home_insight_cache"
+
+    user_id: Mapped[str] = mapped_column(String(32), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    insight_date: Mapped[str] = mapped_column(String(10), nullable=False)
+    data_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    insights: Mapped[list[dict]] = mapped_column(JSON, default=list, nullable=False)
+    model: Mapped[str] = mapped_column(String(80), default="", nullable=False)
+    generated_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)

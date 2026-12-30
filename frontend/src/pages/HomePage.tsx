@@ -26,6 +26,7 @@ import {
   Timer,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AIInsightsCard } from "@/components/home/AIInsightsCard";
 import { AnimatedCheckmark, NumberOdometer, TextDecode } from "@/components/ui/motion";
 import { Button, ModalSheet } from "@/components/ui/primitives";
 import { ErrorState, HomeSkeleton, InlineError, SyncingPill } from "@/components/ui/states";
@@ -516,6 +517,9 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* 2b. Proactive Gemini AI Insights & Recommendations */}
+      <AIInsightsCard />
 
       {/* 3. Daily Metrics — 4 Equal Columns */}
       <section aria-label="Daily metrics" className="rise-enter rise-enter-2 grid grid-cols-4 gap-2 sm:gap-3">

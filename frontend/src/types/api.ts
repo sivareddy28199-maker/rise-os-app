@@ -444,3 +444,28 @@ export interface ProgressAnalysisResponse {
   message?: string;
   error?: string | null;
 }
+
+export type HomeInsightCategory =
+  | "Performance"
+  | "Study"
+  | "Consistency"
+  | "Recommendation"
+  | "Focus"
+  | "Goals";
+
+export interface HomeInsight {
+  category: HomeInsightCategory;
+  message: string;
+  tone: "positive" | "attention" | "neutral";
+}
+
+export interface HomeInsightsResponse {
+  configured: boolean;
+  needs_data?: boolean;
+  insights: HomeInsight[];
+  cached: boolean;
+  model?: string;
+  generated_at?: string | null;
+  message?: string;
+  error?: string | null;
+}
