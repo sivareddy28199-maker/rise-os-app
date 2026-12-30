@@ -1017,16 +1017,12 @@ def _clean_home_insights(val: Any, limit: int = 5) -> list[dict]:
             continue
         seen.add(key)
         raw_tone = str(item.get("tone") or "neutral").strip().lower()
-        tone = raw_tone if raw_tone in _VALID_INSIGHT_TONES else "neutral"
-        highlights = _clean_string_list(item.get("highlights"), 3)
-        improvements = _clean_string_list(item.get("improvements"), 2)
+        tone = raw_tone if raw_tone in _VALID_INSIGHT_TONES else "positive"
         out.append(
             {
                 "category": raw_cat,
-                "message": message[:240],
+                "message": message[:150],
                 "tone": tone,
-                "highlights": highlights,
-                "improvements": improvements,
             }
         )
         if len(out) >= limit:
@@ -1045,7 +1041,7 @@ async def get_home_insights(
     today = user_today(user.timezone)
     snapshot, has_activity = _build_home_insights_snapshot(db, user, today)
 
-    raw_fp = ("v2:" + json.dumps(snapshot, sort_keys=True, separators=(",", ":"))).encode("utf-8")
+    raw_fp = ("v3:" + json.dumps(snapshot, sort_keys=True, separators=(",", ":"))).encode("utf-8")
     fingerprint = hashlib.sha256(raw_fp).hexdigest()
 
     existing = db.query(HomeInsightCache).filter(HomeInsightCache.user_id == user.id).first()
@@ -1061,7 +1057,7 @@ async def get_home_insights(
         }
 
     # Serve cache cleanly without calling Gemini on every Home screen open.
-    # Require fingerprint schema match (v2) so upgraded insight format refreshes once automatically.
+    # Require v3 concise cache format (no legacy highlights/improvements arrays).
     if existing and not force and existing.insights:
         gen_dt = _parse_iso_utc(existing.generated_at)
         age_seconds = (
@@ -1071,11 +1067,11 @@ async def get_home_insights(
         )
         same_day = existing.insight_date == today
         same_data = existing.data_fingerprint == fingerprint
-        has_rich_format = any(
-            isinstance(i, dict) and ("highlights" in i or "improvements" in i)
+        is_concise_format = all(
+            isinstance(i, dict) and "highlights" not in i and "improvements" not in i
             for i in existing.insights
         )
-        if same_day and has_rich_format and (same_data or (auto and age_seconds < _HOME_INSIGHT_TTL_SECONDS)):
+        if same_day and is_concise_format and (same_data or (auto and age_seconds < _HOME_INSIGHT_TTL_SECONDS)):
             return {
                 "configured": service.is_configured,
                 "insights": list(existing.insights or []),
@@ -1094,45 +1090,34 @@ async def get_home_insights(
         }
 
     system_instruction = (
-        "You are a warm, sharp, human personal productivity coach inside Rise OS. "
-        "You look closely at the user's real activity data and speak to them naturally—"
-        "like a thoughtful mentor who notices both their effort and their blind spots. "
-        "Use natural human phrasing such as 'Congratulations!', 'Nice work!', 'Great progress!', "
-        "'You're building momentum—', and 'One thing you're overlooking...'. "
-        "Never invent numbers, achievements, or trends that aren't in the data. "
-        "Avoid generic motivational quotes or robotic wording. "
+        "You are an encouraging, natural, observant coach inside Rise OS. "
+        "Your job is to briefly appreciate the user's real achievements, positive performance, "
+        "and consistency in 1–2 short, crisp lines. "
+        "Use warm, human phrasing such as 'Nice work!', 'Great progress!', 'Congratulations!', "
+        "or 'You're building strong consistency—'. "
+        "Do NOT include improvement suggestions, criticism, or lengthy explanations. "
+        "Never invent numbers or achievements not present in the data. Avoid generic quotes. "
         "Return ONLY valid JSON with no markdown fences or commentary."
     )
     user_prompt = (
-        "Analyze this user's real productivity, study, habit, focus, quiz, and goal snapshot:\n"
+        "Review this user's real productivity, study, habit, focus, quiz, and goal snapshot:\n"
         f"{json.dumps(snapshot, ensure_ascii=True)}\n\n"
-        "Generate 3 distinct, emotionally engaging, performance-oriented insights.\n"
-        "For EACH insight:\n"
-        "- 'message': 1 warm, natural headline sentence grounded in real data "
-        "(e.g., 'Nice work—you completed 80% of your priorities this week!' or "
-        "'Great progress on your streak, though study time dipped slightly.').\n"
-        "- 'highlights': 2 to 3 genuine, concise positive observations strictly supported by the numbers. "
-        "If the user only has limited activity so far, honestly acknowledge what they DID start or complete "
-        "(e.g., planning tasks, setting goals, logging a session) without fabricating wins.\n"
-        "- 'improvements': 1 to 2 constructive, actionable areas needing improvement using natural phrasing "
-        "like 'One thing you're overlooking...' or 'A small shift to try...'.\n"
-        "- 'category': one of Performance, Study, Consistency, Recommendation, Focus, Goals.\n"
-        "- 'tone': positive, attention, or neutral.\n\n"
-        "Strict honesty rules:\n"
-        "- Every number must match the snapshot exactly.\n"
-        "- If days_with_activity_last_30d < 3, do NOT claim multi-week trends.\n"
-        "- Only cite quiz/mock/goal figures when their counts are non-zero.\n"
-        "- Keep every bullet short (under 110 characters), direct, and human.\n"
+        "Generate 3 to 4 brief, encouraging insights that celebrate what the user genuinely did well.\n"
+        "Strict rules:\n"
+        "- Each 'message' must be 1–2 short lines maximum (under 115 characters).\n"
+        "- Focus strictly on appreciating achievements, positive performance, effort, and consistency.\n"
+        "- NO improvement suggestions, advice, warnings, or lengthy explanations.\n"
+        "- Every number must match the snapshot exactly. Never fabricate wins.\n"
+        "- If days_with_activity_last_30d < 3, appreciate what they started or completed without claiming multi-week trends.\n"
+        "- Only mention quiz/mock/goal metrics when their counts are non-zero.\n"
         "- Never mention JSON, fields, or databases.\n\n"
         "Return JSON with exact shape:\n"
         "{\n"
         '  "insights": [\n'
         "    {\n"
-        '      "category": "Performance|Study|Consistency|Recommendation|Focus|Goals",\n'
-        '      "message": "warm, data-backed headline sentence",\n'
-        '      "tone": "positive|attention|neutral",\n'
-        '      "highlights": ["positive observation 1", "positive observation 2"],\n'
-        '      "improvements": ["One thing you\'re overlooking..."]\n'
+        '      "category": "Performance|Study|Consistency|Focus|Goals",\n'
+        '      "message": "1–2 short encouraging lines grounded in real data",\n'
+        '      "tone": "positive"\n'
         "    }\n"
         "  ]\n"
         "}"
@@ -1141,7 +1126,7 @@ async def get_home_insights(
     payload, model_used = await service.complete_json(
         user_prompt,
         system_instruction=system_instruction,
-        temperature=0.4,
+        temperature=0.35,
     )
     raw_list = payload.get("insights") if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
     cleaned = _clean_home_insights(raw_list, limit=5)

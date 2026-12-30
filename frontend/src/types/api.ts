@@ -457,8 +457,6 @@ export interface HomeInsight {
   category: HomeInsightCategory;
   message: string;
   tone: "positive" | "attention" | "neutral";
-  highlights?: string[];
-  improvements?: string[];
 }
 
 export interface HomeInsightsResponse {
