@@ -1,4 +1,4 @@
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import { Keyboard } from "@capacitor/keyboard";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -6,8 +6,51 @@ import { Network } from "@capacitor/network";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { StatusBar, Style } from "@capacitor/status-bar";
 
+interface SecureTokenPluginInterface {
+  set(options: { token: string }): Promise<void>;
+  get(): Promise<{ token: string | null }>;
+  clear(): Promise<void>;
+}
+
+const SecureToken = registerPlugin<SecureTokenPluginInterface>("SecureToken");
+
 export const isNativeAndroid = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+
+/** Save session JWT inside Android Keystore-backed AES-256-GCM storage (no-op on web). */
+export async function saveSecureSessionToken(token: string | null | undefined): Promise<void> {
+  if (!isNativeAndroid()) return;
+  try {
+    if (!token) {
+      await SecureToken.clear();
+      return;
+    }
+    await SecureToken.set({ token });
+  } catch {
+    // Keep runtime graceful if Keystore is temporarily unavailable
+  }
+}
+
+/** Load decrypted session JWT from Android Keystore on app startup (null on web). */
+export async function loadSecureSessionToken(): Promise<string | null> {
+  if (!isNativeAndroid()) return null;
+  try {
+    const res = await SecureToken.get();
+    return typeof res?.token === "string" && res.token.trim() ? res.token.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Clear encrypted session JWT from Android Keystore on logout/revocation (no-op on web). */
+export async function clearSecureSessionToken(): Promise<void> {
+  if (!isNativeAndroid()) return;
+  try {
+    await SecureToken.clear();
+  } catch {
+    // Ignore cleanup errors
+  }
+}
 
 /** Configure native Android status bar colors to match Rise OS light/dark theme. */
 export async function syncNativeStatusBar(theme: "light" | "dark"): Promise<void> {

@@ -27,6 +27,7 @@ export interface UserTargets {
 export interface ProfilePayload {
   user: User;
   targets: UserTargets;
+  access_token?: string;
 }
 
 export type Priority = "low" | "medium" | "high";

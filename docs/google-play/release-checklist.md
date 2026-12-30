@@ -7,20 +7,22 @@ Before deploying publicly, rotate your `GEMINI_API_KEY` in Google AI Studio if i
 
 ## 2. Deploy the HTTPS Backend First
 Android release builds strictly block HTTP (`usesCleartextTraffic="false"`).
-1. Deploy the FastAPI backend (`Dockerfile` + `docker-compose.yml` or Railway/Fly.io/Render/VPS with Caddy/Nginx TLS) to a permanent HTTPS domain, e.g. `https://api.yourdomain.com`.
-2. Set production backend environment variables:
-   - `SECRET_KEY` (48+ random bytes: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`)
-   - `COOKIE_SECURE=true`
-   - `CORS_ORIGINS=https://yourdomain.com,https://localhost`
-   - `TRUSTED_PROXIES=<reverse-proxy-IP-only>`
-   - `GEMINI_API_KEY=<fresh-rotated-key>`
+1. Copy `.env.production.example` to `.env.production` on your server and fill:
+   - `RISE_DOMAIN` (your domain with DNS A/AAAA pointed at the server)
+   - `SECRET_KEY` (48+ random bytes: `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`) — backend fails fast if shorter than 32 chars when `COOKIE_SECURE=true`
+   - `TRUSTED_PROXIES` (your Caddy Docker bridge subnet or proxy IP; CIDR supported)
+   - `GEMINI_API_KEY` (freshly rotated key — server-side only)
    - `GEMINI_MODEL=gemini-3.5-flash-lite`
+2. Start the hardened HTTPS stack (FastAPI + Caddy auto-TLS + daily online SQLite backup sidecar):
+   ```bash
+   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+   ```
 3. Verify public URLs respond cleanly over HTTPS:
-   - `https://api.yourdomain.com/api/health` → `200 {"status":"ok","database":"ok"}`
-   - `https://api.yourdomain.com/api/intelligence/health` → `401` (auth required!)
-   - `https://yourdomain.com/privacy-policy.html` → `200`
-   - `https://yourdomain.com/account-deletion.html` → `200`
-4. Schedule daily online backups using `backend/scripts/backup.py` and copy encrypted `.db.gz` files off-host.
+   - `https://<RISE_DOMAIN>/api/health` → `200 {"status":"ok","database":"ok"}`
+   - `https://<RISE_DOMAIN>/api/intelligence/health` → `401` (auth required!)
+   - `https://<RISE_DOMAIN>/privacy-policy.html` → `200`
+   - `https://<RISE_DOMAIN>/account-deletion.html` → `200`
+4. Copy `.db.gz` backups from the `rise_os_data:/app/backend/data/backups` volume off-host regularly (optionally encrypted with `age` or `gpg`).
 
 ## 3. Generate Your Release Upload Keystore (Run Locally on Your Machine)
 ```bash

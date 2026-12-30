@@ -38,6 +38,7 @@ import {
 import { DisabledHint } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { isNativeAndroid, requestNativeNotificationPermission } from "@/lib/native";
 import { useOnlineStatus } from "@/lib/pwa";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -165,7 +166,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 export function ProfilePage() {
   const navigate = useNavigate();
   const online = useOnlineStatus();
-  const { user, targets, applyProfile, logout } = useAuth();
+  const { user, targets, applyProfile, logout, updateSessionToken } = useAuth();
   const { resolvedTheme, setTheme } = useTheme();
 
   const [name, setName] = useState(user?.name || "");
@@ -309,11 +310,17 @@ export function ProfilePage() {
 
   const changePw = useMutation({
     mutationFn: () =>
-      api.post("/api/auth/change-password", {
-        current_password: curPw,
-        new_password: newPw,
-      }),
-    onSuccess: () => {
+      api.post<{ ok: boolean; message: string; access_token?: string }>(
+        "/api/auth/change-password",
+        {
+          current_password: curPw,
+          new_password: newPw,
+        }
+      ),
+    onSuccess: async (res) => {
+      if (res?.access_token) {
+        await updateSessionToken(res.access_token);
+      }
       toast.success("Password updated.");
       setPwOpen(false);
       setCurPw("");
@@ -348,6 +355,17 @@ export function ProfilePage() {
   });
 
   const requestNotif = async () => {
+    if (isNativeAndroid()) {
+      const granted = await requestNativeNotificationPermission();
+      setNotifPerm(granted ? "granted" : "denied");
+      setBrowserNotif(granted);
+      if (granted) {
+        toast.success("Android notifications enabled.");
+      } else {
+        toast.error("Notification permission denied. You can enable it in Android Settings.");
+      }
+      return;
+    }
     if (typeof Notification === "undefined") {
       toast.error("Browser notifications are not supported on this device.");
       return;

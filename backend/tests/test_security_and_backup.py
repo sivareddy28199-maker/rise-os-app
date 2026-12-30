@@ -195,3 +195,41 @@ def test_article_source_url_rejects_javascript_scheme(app_ctx):
     )
     assert ok.status_code == 201
 
+
+def test_trusted_proxies_cidr_uses_rightmost_untrusted_ip(monkeypatch):
+    from starlette.requests import Request
+    from app import config
+    from app.security import client_ip
+
+    monkeypatch.setenv("TRUSTED_PROXIES", "172.18.0.0/16")
+    config.get_settings.cache_clear()
+    try:
+        scope = {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/health",
+            "headers": [(b"x-forwarded-for", b"1.2.3.4, 203.0.113.9, 172.18.0.5")],
+            "client": ("172.18.0.2", 54321),
+        }
+        assert client_ip(Request(scope)) == "203.0.113.9"
+    finally:
+        config.get_settings.cache_clear()
+
+
+def test_production_rejects_weak_secret_key(monkeypatch, tmp_path: Path):
+    import pytest
+    from fastapi.testclient import TestClient
+    from app import config, main
+
+    monkeypatch.setenv("COOKIE_SECURE", "true")
+    monkeypatch.setenv("SECRET_KEY", "short")
+    monkeypatch.setenv("RISE_DB_PATH", str(tmp_path / "prod_check.db"))
+    config.get_settings.cache_clear()
+    try:
+        app = main.create_app()
+        with pytest.raises(RuntimeError, match="SECRET_KEY"):
+            with TestClient(app):
+                pass
+    finally:
+        config.get_settings.cache_clear()
+

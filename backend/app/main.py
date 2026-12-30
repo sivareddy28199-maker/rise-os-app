@@ -15,6 +15,11 @@ from app.db import SessionLocal, init_db
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    cfg = get_settings()
+    if cfg.cookie_secure and len(cfg.secret_key.strip()) < 32:
+        raise RuntimeError(
+            "Production safety error: SECRET_KEY must be set to at least 32 random characters when COOKIE_SECURE=true."
+        )
     init_db()
     # Seed starter SSC CGL curriculum idempotently once seed module exists
     try:

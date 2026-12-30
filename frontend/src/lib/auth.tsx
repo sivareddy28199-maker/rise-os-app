@@ -1,6 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { api, setUnauthorizedHandler } from "@/lib/api";
+import { api, setNativeBearerToken, setUnauthorizedHandler } from "@/lib/api";
+import {
+  clearSecureSessionToken,
+  isNativeAndroid,
+  loadSecureSessionToken,
+  saveSecureSessionToken,
+} from "@/lib/native";
 import { useTheme } from "@/lib/theme";
 import type { ProfilePayload, User, UserTargets } from "@/types/api";
 
@@ -13,6 +19,7 @@ interface AuthCtx {
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   applyProfile: (p: ProfilePayload) => void;
+  updateSessionToken: (token: string | null | undefined) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthCtx | null>(null);
@@ -37,6 +44,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
   const { setTheme, setGlassMode } = useTheme();
 
+  const updateSessionToken = useCallback(async (token: string | null | undefined) => {
+    if (!isNativeAndroid()) return;
+    if (token) {
+      setNativeBearerToken(token);
+      await saveSecureSessionToken(token);
+    } else {
+      setNativeBearerToken(null);
+      await clearSecureSessionToken();
+    }
+  }, []);
+
   const applyProfile = useCallback(
     (p: ProfilePayload) => {
       setUser(p.user);
@@ -51,9 +69,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     try {
+      if (isNativeAndroid()) {
+        const storedToken = await loadSecureSessionToken();
+        setNativeBearerToken(storedToken);
+        if (!storedToken) {
+          setUser(null);
+          setTargets(null);
+          return;
+        }
+      }
       const data = await api.get<ProfilePayload>("/api/auth/me");
       applyProfile(data);
-    } catch {
+    } catch (err) {
+      const status = (err as { status?: number })?.status;
+      if (isNativeAndroid() && (status === 401 || status === 403)) {
+        setNativeBearerToken(null);
+        await clearSecureSessionToken();
+      }
       setUser(null);
       setTargets(null);
     } finally {
@@ -62,10 +94,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyProfile]);
 
   useEffect(() => {
-    refreshProfile();
+    void refreshProfile();
     setUnauthorizedHandler(() => {
       setUser(null);
       setTargets(null);
+      setNativeBearerToken(null);
+      void clearSecureSessionToken();
       qc.clear();
       clearApiCache();
     });
@@ -76,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string) => {
     clearApiCache();
     const data = await api.post<ProfilePayload>("/api/auth/login", { email, password });
+    await updateSessionToken(data.access_token);
     qc.clear();
     applyProfile(data);
   };
@@ -88,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       password,
       timezone,
     });
+    await updateSessionToken(data.access_token);
     qc.clear();
     applyProfile(data);
   };
@@ -98,6 +134,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Clear local state regardless
     }
+    await updateSessionToken(null);
     setUser(null);
     setTargets(null);
     qc.clear();
@@ -105,7 +142,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, targets, loading, login, register, logout, refreshProfile, applyProfile }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        targets,
+        loading,
+        login,
+        register,
+        logout,
+        refreshProfile,
+        applyProfile,
+        updateSessionToken,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

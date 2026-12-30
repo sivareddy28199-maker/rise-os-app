@@ -25,7 +25,7 @@ Rise OS is your all-in-one personal productivity and study operating system desi
 No ads. No third-party tracking. Full in-app data reset and permanent account deletion anytime under Profile → Account & Security.
 
 ## Visual Assets Checklist
-- **App Icon (512 × 512 PNG, 32-bit, no transparency):** Export from `frontend/public/icons/icon-512.png` (verify solid `#f5f1e8` background & no alpha channel before uploading).
+- **App Icon (512 × 512 PNG, opaque RGB, no transparency):** Ready at `docs/google-play/play-store-icon-512.png` (512×512, 8-bit RGB `color_type=2`, flattened on `#f5f1e8`).
 - **Feature Graphic (1024 × 500 PNG/JPG):** Create a clean ivory (`#f5f1e8`) + charcoal (`#242424`) + amber (`#ffb547`) banner with the Rise OS emblem, title, and "Become Better, Every Day." tagline.
 - **Phone Screenshots (minimum 2, recommended 6–8, 1080 × 1920 or 1080 × 2400):**
   1. Home Dashboard (Productivity Score + AI Insights)

@@ -1,0 +1,84 @@
+# Production HTTPS stack: FastAPI backend + Caddy auto-TLS + automated daily SQLite backups
+# Usage: docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
+services:
+  rise-os:
+    build: .
+    container_name: rise-os-app
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - rise_os_data:/app/backend/data
+    environment:
+      RISE_DB_PATH: /app/backend/data/rise_os.db
+      FRONTEND_DIST_DIR: /app/frontend/dist
+      SECRET_KEY: ${SECRET_KEY:?Set a strong 32+ char SECRET_KEY in .env.production}
+      COOKIE_SECURE: "true"
+      CORS_ORIGINS: https://${RISE_DOMAIN:?Set RISE_DOMAIN in .env.production},https://localhost
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.18.0.0/16}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-45}
+      RATE_LIMIT_AUTH_PER_MIN: ${RATE_LIMIT_AUTH_PER_MIN:-30}
+      RATE_LIMIT_AI_PER_MIN: ${RATE_LIMIT_AI_PER_MIN:-20}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - rise_internal
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: rise-os-caddy
+    restart: unless-stopped
+    depends_on:
+      rise-os:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      RISE_DOMAIN: ${RISE_DOMAIN:?Set RISE_DOMAIN in .env.production}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - rise_internal
+
+  backup:
+    image: python:3.12-slim
+    container_name: rise-os-backup
+    restart: unless-stopped
+    depends_on:
+      rise-os:
+        condition: service_healthy
+    volumes:
+      - rise_os_data:/data
+      - ./backend/scripts/backup.py:/scripts/backup.py:ro
+    environment:
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          if [ -f /data/rise_os.db ]; then
+            python3 /scripts/backup.py --db /data/rise_os.db --out /data/backups --keep "$${BACKUP_KEEP:-14}" || true
+          fi
+          sleep "$${BACKUP_INTERVAL_SECONDS:-86400}"
+        done
+    networks:
+      - rise_internal
+
+volumes:
+  rise_os_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  rise_internal:
+    driver: bridge

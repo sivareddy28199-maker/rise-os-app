@@ -1,0 +1,22 @@
+# RISE OS — Automatic HTTPS Reverse Proxy (Caddy 2)
+# Replace {$RISE_DOMAIN} in .env.production with your real domain (e.g. app.riseos.in)
+{$RISE_DOMAIN} {
+    encode gzip zstd
+
+    request_body {
+        max_size 10MB
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    reverse_proxy rise-os:8000 {
+        header_up X-Forwarded-Proto {scheme}
+        header_up X-Real-IP {remote_host}
+    }
+}

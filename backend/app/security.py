@@ -193,16 +193,35 @@ class RateLimiter:
 rate_limiter = RateLimiter()
 
 
+def _is_trusted_proxy(ip_str: str, trusted: set[str]) -> bool:
+    import ipaddress
+
+    if ip_str in trusted:
+        return True
+    try:
+        ip_obj = ipaddress.ip_address(ip_str)
+    except ValueError:
+        return False
+    for entry in trusted:
+        if "/" in entry:
+            try:
+                if ip_obj in ipaddress.ip_network(entry, strict=False):
+                    return True
+            except ValueError:
+                continue
+    return False
+
+
 def client_ip(request: Request) -> str:
     peer_host = request.client.host if request.client else "unknown"
     trusted = get_settings().trusted_proxy_list
-    if peer_host in trusted:
+    if trusted and _is_trusted_proxy(peer_host, trusted):
         raw_forwarded = request.headers.get("X-Forwarded-For", "")
         if raw_forwarded:
             hops = [h.strip() for h in raw_forwarded.split(",") if h.strip()]
             # Walk right-to-left and pick the first untrusted client IP
             for hop in reversed(hops):
-                if hop not in trusted:
+                if not _is_trusted_proxy(hop, trusted):
                     return hop
             if hops:
                 return hops[0]

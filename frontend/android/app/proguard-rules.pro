@@ -16,6 +16,10 @@
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Capacitor plugin annotations and reflection entry points safe under R8
+-keepattributes *Annotation*,Signature,SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keepclassmembers class com.riseos.app.SecureTokenPlugin {
+    @com.getcapacitor.PluginMethod <methods>;
+}
