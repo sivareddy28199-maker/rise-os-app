@@ -188,9 +188,9 @@ export function TaskDialog({
             label="Slide to create task"
             doneLabel="Task created"
             errorLabel="Add a title first"
-            handleColor="#1b435d"
-            trackLight="rgba(27, 67, 93, 0.12)"
-            trackDark="rgba(165, 203, 234, 0.18)"
+            handleColor="#ffb547"
+            trackLight="rgba(36, 36, 36, 0.10)"
+            trackDark="rgba(245, 241, 232, 0.14)"
             onConfirm={validateAndSave}
             onDone={() => scheduleClose(650)}
             onClose={onClose}
@@ -349,7 +349,7 @@ export function RoutineDialog({
             label="Slide to create routine"
             doneLabel="Routine created"
             errorLabel="Add a title first"
-            handleColor="#497796"
+            handleColor="#ffb547"
             trackLight="rgba(73, 119, 150, 0.14)"
             trackDark="rgba(158, 204, 238, 0.18)"
             onConfirm={validateAndSave}
@@ -365,7 +365,7 @@ export function RoutineDialog({
 /* -------------------------------------------------------------------------- */
 /* Habit Dialog                                                               */
 /* -------------------------------------------------------------------------- */
-const HABIT_COLORS = ["#1b435d", "#497796", "#94b4c9", "#f087a7", "#346381", "#002d44"];
+const HABIT_COLORS = ["#ffb547", "#242424", "#635f58", "#1b7f56", "#a15c00", "#bf3626"];
 
 export function HabitDialog({
   open,
@@ -384,7 +384,7 @@ export function HabitDialog({
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("study");
   const [targetPerWeek, setTargetPerWeek] = useState(7);
-  const [color, setColor] = useState("#1b435d");
+  const [color, setColor] = useState("#ffb547");
   const [err, setErr] = useState("");
   const scheduleClose = useDelayedClose(onClose, open);
 
@@ -394,7 +394,7 @@ export function HabitDialog({
     setDescription(initial?.description ?? "");
     setCategory(initial?.category ?? "study");
     setTargetPerWeek(initial?.target_per_week ?? 7);
-    setColor(initial?.color ?? "#1b435d");
+    setColor(initial?.color ?? "#ffb547");
     setErr("");
   }, [open, initial]);
 
@@ -627,7 +627,7 @@ export function GoalDialog({
             label="Slide to create goal"
             doneLabel="Goal created"
             errorLabel="Add a title first"
-            handleColor="#7b2947"
+            handleColor="#ffb547"
             trackLight="rgba(240, 135, 167, 0.16)"
             trackDark="rgba(255, 177, 198, 0.16)"
             onConfirm={validateAndSave}

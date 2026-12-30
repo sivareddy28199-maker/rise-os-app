@@ -22,6 +22,7 @@ import {
   Target,
 } from "lucide-react";
 import ActivityRibbon, { type ActivityPoint } from "@/components/progress/ActivityRibbon";
+import { NumberOdometer, TextDecode } from "@/components/ui/motion";
 import {
   Badge,
   Button,
@@ -57,9 +58,9 @@ export function ProgressPage() {
   const [range, setRange] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [section, setSection] = useState<ProgressSection>("overview");
 
-  const accentPrimary = isDark ? "#a5cbea" : "#1b435d";
-  const accentSecondary = isDark ? "#9eccee" : "#497796";
-  const accentPink = "#f087a7";
+  const accentPrimary = isDark ? "#ffb547" : "#242424";
+  const accentSecondary = isDark ? "#c7c1b4" : "#635f58";
+  const accentAmber = "#ffb547";
 
   const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["analytics", range],
@@ -181,11 +182,11 @@ export function ProgressPage() {
       )}
 
       {/* Header */}
-      <div className="flex items-end justify-between gap-3">
+      <div className="rise-enter flex items-end justify-between gap-3">
         <div className="min-w-0 text-left space-y-0.5">
           <div className="flex items-center gap-2">
             <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
-              Progress
+              <TextDecode text="Progress" durationMs={380} />
             </h1>
             {isFetching && !isLoading && online && <SyncingPill />}
           </div>
@@ -199,25 +200,27 @@ export function ProgressPage() {
       </div>
 
       {/* Category Pill Tabs */}
-      <SegmentedTabs
-        value={section}
-        onChange={setSection}
-        items={[
-          { value: "overview", label: "Overview" },
-          { value: "study", label: "Study" },
-          { value: "habits", label: "Habits" },
-          { value: "tasks", label: "Tasks" },
-        ]}
-      />
+      <div className="rise-enter rise-enter-1">
+        <SegmentedTabs
+          value={section}
+          onChange={setSection}
+          items={[
+            { value: "overview", label: "Overview" },
+            { value: "study", label: "Study" },
+            { value: "habits", label: "Habits" },
+            { value: "tasks", label: "Tasks" },
+          ]}
+        />
+      </div>
 
       {/* Interactive ActivityRibbon driven by real daily_trend telemetry */}
       {section === "overview" && (
-        <div className="space-y-2 text-left">
+        <div className="rise-enter rise-enter-2 space-y-2 text-left">
           <ActivityRibbon
             data={scoreSeries}
             label="Productivity"
             unit="/ 100"
-            color={accentPrimary}
+            color={accentAmber}
             maxScale={100}
             height={128}
             footer={rangeToggle}
@@ -231,48 +234,54 @@ export function ProgressPage() {
       )}
 
       {section === "study" && (
-        <ActivityRibbon
-          data={studySeries}
-          label="Study Hours"
-          unit="hrs"
-          formatValue={(v) => v.toFixed(2)}
-          color={accentPrimary}
-          height={128}
-          footer={rangeToggle}
-        />
+        <div className="rise-enter rise-enter-2">
+          <ActivityRibbon
+            data={studySeries}
+            label="Study Hours"
+            unit="hrs"
+            formatValue={(v) => v.toFixed(2)}
+            color={accentPrimary}
+            height={128}
+            footer={rangeToggle}
+          />
+        </div>
       )}
 
       {section === "habits" && (
-        <ActivityRibbon
-          data={habitSeries}
-          label="Habits"
-          unit="done"
-          color={accentPink}
-          height={120}
-          footer={rangeToggle}
-        />
+        <div className="rise-enter rise-enter-2">
+          <ActivityRibbon
+            data={habitSeries}
+            label="Habits"
+            unit="done"
+            color={accentAmber}
+            height={120}
+            footer={rangeToggle}
+          />
+        </div>
       )}
 
       {section === "tasks" && (
-        <ActivityRibbon
-          data={taskSeries}
-          label="Tasks"
-          unit="done"
-          color={accentSecondary}
-          height={120}
-          footer={rangeToggle}
-        />
+        <div className="rise-enter rise-enter-2">
+          <ActivityRibbon
+            data={taskSeries}
+            label="Tasks"
+            unit="done"
+            color={accentSecondary}
+            height={120}
+            footer={rangeToggle}
+          />
+        </div>
       )}
 
       {/* 3 Compact Highlight KPI Tiles */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="rise-enter rise-enter-3 grid grid-cols-3 gap-2.5 sm:gap-3">
         <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Clock className="h-4 w-4 text-[var(--secondary)] shrink-0" strokeWidth={2} />
+            <Clock className="h-4 w-4 text-[var(--accent-text)] shrink-0" strokeWidth={2} />
             <span className="truncate">Study</span>
           </div>
           <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
-            {kpis.study_hours}h
+            <NumberOdometer value={kpis.study_hours} decimals={kpis.study_hours % 1 === 0 ? 0 : 1} suffix="h" duration={0.55} />
           </div>
           <div className="text-[11px] font-normal text-[var(--ink-subtle)] truncate">Focus</div>
         </SurfaceCard>
@@ -283,21 +292,21 @@ export function ProgressPage() {
             <span className="truncate">Tasks</span>
           </div>
           <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
-            {kpis.tasks_completed}
+            <NumberOdometer value={kpis.tasks_completed} duration={0.5} />
             <span className="text-xs font-medium text-[var(--ink-subtle)]">/{kpis.tasks_total}</span>
           </div>
           <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
-            {kpis.task_completion_rate}%
+            <NumberOdometer value={kpis.task_completion_rate} suffix="%" duration={0.5} />
           </div>
         </SurfaceCard>
 
         <SurfaceCard className="p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--ink-muted)]">
-            <Flame className="h-4 w-4 text-[var(--brand-pink)] fill-[var(--brand-pink)] shrink-0" strokeWidth={2} />
+            <Flame className="h-4 w-4 text-[#e07a16] fill-[#ffb547] shrink-0" strokeWidth={2} />
             <span className="truncate">Streak</span>
           </div>
           <div className="font-mono text-[19px] sm:text-[22px] font-semibold tabular-nums text-[var(--ink)] leading-tight">
-            {kpis.current_streak}d
+            <NumberOdometer value={kpis.current_streak} suffix="d" duration={0.5} />
           </div>
           <div className="text-[11px] font-normal tabular-nums text-[var(--ink-subtle)] truncate">
             Best {kpis.longest_streak}d

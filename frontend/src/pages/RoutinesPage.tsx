@@ -18,7 +18,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AnimatePresence, Reorder } from "motion/react";
 import { CalendarScheduleView } from "@/components/routines/CalendarScheduleView";
+import {
+  ReorderableGoalItem,
+  ReorderableHabitItem,
+  ReorderableTaskItem,
+  usePersistedOrder,
+} from "@/components/routines/ReorderableItems";
 import {
   GoalDialog,
   HabitDialog,
@@ -26,6 +33,7 @@ import {
   TaskDialog,
 } from "@/components/routines/RoutineDialogs";
 import { ChecklistArt } from "@/components/ui/BrandArt";
+import { AnimatedCheckmark, NumberOdometer, TextDecode } from "@/components/ui/motion";
 import {
   Badge,
   Button,
@@ -296,6 +304,10 @@ export function RoutinesPage() {
   const allHabits = habitsQ.data?.habits || [];
   const allGoals = goalsQ.data?.goals || [];
 
+  const [orderedTasks, setOrderedTasks] = usePersistedOrder("rise_order_tasks", allTasks);
+  const [orderedHabits, setOrderedHabits] = usePersistedOrder("rise_order_habits", allHabits);
+  const [orderedGoals, setOrderedGoals] = usePersistedOrder("rise_order_goals", allGoals);
+
   const todayTasks = allTasks.filter((t) => t.scheduled_date === today || t.is_overdue);
   const selectedDayTasks = useMemo(() => {
     if (selectedDate === today) return todayTasks;
@@ -555,11 +567,11 @@ export function RoutinesPage() {
 
   return (
     <div className="space-y-5">
-      {/* Screen Title & Quick Add CTA (matching reference) */}
-      <section aria-label="Routines header" className="flex items-end justify-between gap-3">
+      {/* Screen Title & Quick Add CTA */}
+      <section aria-label="Routines header" className="rise-enter flex items-end justify-between gap-3">
         <div className="min-w-0 text-left space-y-0.5">
           <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
-            Routines
+            <TextDecode text="Routines" durationMs={380} />
           </h1>
           <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
             Tasks, habits &amp; goals
@@ -570,17 +582,17 @@ export function RoutinesPage() {
           type="button"
           disabled={!online}
           onClick={handleQuickAdd}
-          className="pressable shrink-0 inline-flex items-center gap-1 px-4 h-10 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[13.5px] font-semibold shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-45"
+          className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[13.5px] font-semibold shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-45"
         >
           <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
-          <span>New</span>
+          <span>{tab === "habits" ? "Add Habit" : tab === "goals" ? "Add Goal" : "Add Task"}</span>
         </button>
       </section>
 
       {/* Frosted Weekly Calendar Strip */}
       <section
         aria-label="Weekly calendar"
-        className="surface-card rounded-[24px] p-3.5 sm:p-4 flex flex-col gap-3"
+        className="rise-enter rise-enter-1 surface-card rounded-[24px] p-3.5 sm:p-4 flex flex-col gap-3"
       >
         <div className="flex items-center justify-between gap-2 px-1">
           <span className="text-[15px] font-semibold text-[var(--ink)] truncate">
@@ -619,10 +631,12 @@ export function RoutinesPage() {
                 <span
                   className={cn(
                     "w-1.5 h-1.5 rounded-full transition-opacity",
-                    active || hasHigh
-                      ? "bg-[var(--brand-pink)] opacity-100"
+                    active
+                      ? "bg-[#242424] opacity-100"
+                      : hasHigh
+                      ? "bg-[#ffb547] opacity-100"
                       : hasTasks || d.isToday
-                      ? "bg-[var(--brand-muted-blue)]/80 opacity-100"
+                      ? "bg-[#635f58]/80 opacity-100"
                       : "opacity-0"
                   )}
                 />
@@ -632,10 +646,10 @@ export function RoutinesPage() {
         </div>
       </section>
 
-      {/* Category Filter Chips (matching reference) */}
+      {/* Category Filter Chips */}
       <section
         aria-label="Filter routines"
-        className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar -mx-1 px-1"
+        className="rise-enter rise-enter-2 flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar -mx-1 px-1"
       >
         {(
           [
@@ -666,11 +680,11 @@ export function RoutinesPage() {
 
       {/* TASKS */}
       {tab === "tasks" && (
-        <div className="space-y-4">
-          {/* Frosted Navy Progress Banner */}
-          <div className="hero-solid-blue rounded-[24px] p-5 text-white flex items-center justify-between gap-4 text-left">
+        <div className="space-y-4 rise-enter rise-enter-3">
+          {/* Charcoal Structural Progress Banner */}
+          <div className="hero-solid-blue rounded-[24px] p-5 text-[#f5f1e8] flex items-center justify-between gap-4 text-left">
             <div className="space-y-2.5 min-w-0">
-              <div className="text-[12.5px] font-semibold text-white/85 uppercase tracking-[0.06em] truncate">
+              <div className="text-[12.5px] font-semibold text-[#f5f1e8]/80 uppercase tracking-[0.06em] truncate">
                 Task Progress
               </div>
               <div className="flex items-center gap-4">
@@ -678,18 +692,18 @@ export function RoutinesPage() {
                   value={progressPct}
                   size={74}
                   stroke={6}
-                  color="#f087a7"
-                  trackColor="rgba(255,255,255,0.22)"
+                  color="#ffb547"
+                  trackColor="rgba(245,241,232,0.18)"
                 >
-                  <span className="font-mono text-[16px] font-semibold tabular-nums text-white leading-none">
-                    {progressPct}%
+                  <span className="font-mono text-[16px] font-semibold tabular-nums text-[#f5f1e8] leading-none">
+                    <NumberOdometer value={progressPct} suffix="%" duration={0.55} />
                   </span>
                 </ProgressRing>
                 <div className="space-y-0.5 min-w-0">
                   <div className="font-display text-[17px] font-bold tabular-nums">
-                    {completedCount} of {totalCount} done
+                    <NumberOdometer value={completedCount} duration={0.45} /> of {totalCount} done
                   </div>
-                  <div className="text-xs font-medium text-white/80">
+                  <div className="text-xs font-medium text-[#f5f1e8]/75">
                     {progressPct >= 75 ? "Strong momentum" : totalCount === 0 ? "Plan your day" : "Keep going"}
                   </div>
                 </div>
@@ -743,7 +757,7 @@ export function RoutinesPage() {
               onRetry={() => tasksQ.refetch()}
               retrying={tasksQ.isFetching}
             />
-          ) : !allTasks.length ? (
+          ) : !orderedTasks.length ? (
             <EmptyState
               icon={<CheckCircle2 className="h-5 w-5" strokeWidth={2} />}
               title="No tasks"
@@ -755,10 +769,43 @@ export function RoutinesPage() {
               }
             />
           ) : (
-            <SurfaceCard className="p-2">
-              <div className="divide-y divide-[var(--line)]">
-                {allTasks.map((t) => renderTaskRow(t, false))}
+            <SurfaceCard className="p-2 space-y-1">
+              <div className="flex items-center justify-between gap-2 px-2 pt-1.5 pb-2 border-b border-[var(--line)]">
+                <span className="text-[11.5px] font-medium text-[var(--ink-subtle)]">
+                  Swipe right to complete · left for edit/delete
+                </span>
+                <Button
+                  size="sm"
+                  onClick={() => { setEditTask(null); setTaskOpen(true); }}
+                  disabled={!online}
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} /> Add Task
+                </Button>
               </div>
+              <Reorder.Group
+                axis="y"
+                values={orderedTasks}
+                onReorder={setOrderedTasks}
+                className="divide-y divide-[var(--line)] m-0 p-0"
+              >
+                <AnimatePresence initial={false}>
+                  {orderedTasks.map((t) => (
+                    <ReorderableTaskItem
+                      key={t.id}
+                      task={t}
+                      online={online}
+                      busy={
+                        (toggleTask.isPending && toggleTask.variables?.id === t.id) ||
+                        (delTask.isPending && delTask.variables === t.id)
+                      }
+                      deleting={delTask.isPending && delTask.variables === t.id}
+                      onToggle={() => toggleTask.mutate(t)}
+                      onEdit={() => { setEditTask(t); setTaskOpen(true); }}
+                      onDelete={() => delTask.mutate(t.id)}
+                    />
+                  ))}
+                </AnimatePresence>
+              </Reorder.Group>
             </SurfaceCard>
           )}
 
@@ -776,8 +823,10 @@ export function RoutinesPage() {
                 </button>
               </div>
               <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
-                <Flame className="h-[18px] w-[18px] text-[var(--brand-pink)] fill-[var(--brand-pink)] shrink-0" strokeWidth={2} />
-                <span className="font-mono tabular-nums shrink-0">{primaryHabit.current_streak}d</span>
+                <Flame className="h-[18px] w-[18px] text-[#e07a16] fill-[#ffb547] shrink-0" strokeWidth={2} />
+                <span className="font-mono tabular-nums shrink-0">
+                  <NumberOdometer value={primaryHabit.current_streak} suffix="d" duration={0.45} />
+                </span>
                 <span className="text-xs font-normal text-[var(--ink-muted)] break-words">• {primaryHabit.name}</span>
               </div>
               <div className="grid grid-cols-7 gap-2 pt-1">
@@ -792,16 +841,7 @@ export function RoutinesPage() {
                       onClick={() => cell && toggleHabit.mutate({ id: primaryHabit.id, log_date: cell.date })}
                       className="pressable flex flex-col items-center gap-1.5 cursor-pointer disabled:cursor-default"
                     >
-                      <span
-                        className={cn(
-                          "h-8 w-8 rounded-full flex items-center justify-center transition",
-                          done
-                            ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                            : "border-2 border-[var(--line-strong)] bg-[var(--card-inset)]"
-                        )}
-                      >
-                        {done && <Check className="h-3.5 w-3.5" strokeWidth={2.8} />}
-                      </span>
+                      <AnimatedCheckmark checked={done} size={32} />
                       <span className="text-[10.5px] font-medium text-[var(--ink-muted)]">{day}</span>
                     </button>
                   );
@@ -814,11 +854,11 @@ export function RoutinesPage() {
 
       {/* HABITS */}
       {tab === "habits" && (
-        <div className="space-y-3">
-          <div className="flex justify-between items-center px-0.5">
+        <div className="space-y-3 rise-enter rise-enter-3">
+          <div className="flex justify-between items-center gap-2 px-0.5">
             <p className="text-[13px] text-[var(--ink-muted)]">28-day streaks &amp; history.</p>
             <Button size="sm" onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}>
-              <Plus className="h-4 w-4" strokeWidth={2} /> Habit
+              <Plus className="h-4 w-4" strokeWidth={2.2} /> Add Habit
             </Button>
           </div>
           {habitsQ.error && habitsQ.data && (
@@ -839,92 +879,52 @@ export function RoutinesPage() {
               onRetry={() => habitsQ.refetch()}
               retrying={habitsQ.isFetching}
             />
-          ) : !allHabits.length ? (
+          ) : !orderedHabits.length ? (
             <EmptyState
               icon={<Flame className="h-5 w-5" strokeWidth={2} />}
               title="No habits"
               description="Build daily or weekly habits."
-              action={<Button onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}><Plus className="h-4 w-4" strokeWidth={2} /> Add Habit</Button>}
+              action={
+                <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}>
+                  <Plus className="h-4 w-4" strokeWidth={2} /> Add Habit
+                </Button>
+              }
             />
           ) : (
-            <div className="space-y-3">
-              {allHabits.map((h) => {
-                const habitBusy = (toggleHabit.isPending && toggleHabit.variables?.id === h.id) || (delHabit.isPending && delHabit.variables === h.id);
-                return (
-                <SurfaceCard key={h.id} className={cn("space-y-3 p-4", habitBusy && "opacity-70")}>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3 min-w-0">
-                      <button
-                        type="button"
-                        disabled={!online || habitBusy}
-                        onClick={() => toggleHabit.mutate({ id: h.id })}
-                        aria-label={`Toggle ${h.name}`}
-                        className={cn(
-                          "pressable h-10 w-10 rounded-[14px] flex items-center justify-center cursor-pointer shrink-0 border disabled:opacity-45 disabled:cursor-not-allowed transition",
-                          h.completed_today
-                            ? "text-[var(--on-primary)] border-transparent bg-[var(--primary)]"
-                            : "bg-[var(--card-inset)] border-[var(--line-strong)] text-[var(--ink-subtle)]"
-                        )}
-                      >
-                        <Check className="h-5 w-5" strokeWidth={2.4} />
-                      </button>
-                      <div className="min-w-0 text-left">
-                        <div className="text-[15px] font-semibold text-[var(--ink)] break-words">{h.name}</div>
-                        <div className="flex flex-wrap items-center gap-2 text-[12px] font-normal text-[var(--ink-muted)] tabular-nums">
-                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--tertiary)]">
-                            <Flame className="h-3.5 w-3.5 fill-[var(--brand-pink)] text-[var(--brand-pink)]" strokeWidth={2} />
-                            {h.current_streak} {h.streak_unit}
-                          </span>
-                          <span>Best {h.longest_streak} {h.streak_unit}</span>
-                          <span>• {h.target_per_week}/wk</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex gap-1 shrink-0">
-                      <Button size="icon" variant="ghost" className="h-8 w-8" disabled={!online || habitBusy} onClick={() => { setEditHabit(h); setHabitOpen(true); }} aria-label="Edit habit">
-                        <Pencil className="h-4 w-4" strokeWidth={2} />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-8 w-8"
-                        loading={delHabit.isPending && delHabit.variables === h.id}
-                        disabled={!online || habitBusy}
-                        onClick={() => delHabit.mutate(h.id)}
-                        aria-label="Delete habit"
-                      >
-                        <Trash2 className="h-4 w-4 text-[var(--danger)]" strokeWidth={2} />
-                      </Button>
-                    </div>
-                  </div>
-                  {h.history && (
-                    <div className="grid grid-cols-14 gap-1">
-                      {h.history.map((cell) => (
-                        <button
-                          key={cell.date}
-                          type="button"
-                          disabled={!online || habitBusy}
-                          title={`${formatShortDate(cell.date)}${cell.completed ? " (Done)" : ""}`}
-                          onClick={() => toggleHabit.mutate({ id: h.id, log_date: cell.date })}
-                          className="pressable h-4 rounded-[5px] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
-                          style={{
-                            backgroundColor: cell.completed ? "var(--primary)" : "var(--surface-highest)",
-                          }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </SurfaceCard>
-                );
-              })}
-            </div>
+            <Reorder.Group
+              axis="y"
+              values={orderedHabits}
+              onReorder={setOrderedHabits}
+              className="space-y-3 m-0 p-0"
+            >
+              <AnimatePresence initial={false}>
+                {orderedHabits.map((h) => {
+                  const habitBusy =
+                    (toggleHabit.isPending && toggleHabit.variables?.id === h.id) ||
+                    (delHabit.isPending && delHabit.variables === h.id);
+                  return (
+                    <ReorderableHabitItem
+                      key={h.id}
+                      habit={h}
+                      online={online}
+                      busy={habitBusy}
+                      deleting={delHabit.isPending && delHabit.variables === h.id}
+                      onToggleToday={() => toggleHabit.mutate({ id: h.id })}
+                      onToggleDate={(date) => toggleHabit.mutate({ id: h.id, log_date: date })}
+                      onEdit={() => { setEditHabit(h); setHabitOpen(true); }}
+                      onDelete={() => delHabit.mutate(h.id)}
+                    />
+                  );
+                })}
+              </AnimatePresence>
+            </Reorder.Group>
           )}
         </div>
       )}
 
       {/* GOALS */}
       {tab === "goals" && (
-        <div className="space-y-3">
+        <div className="space-y-3 rise-enter rise-enter-3">
           <div className="flex flex-wrap justify-between items-center gap-2">
             <div className="flex gap-1.5">
               {(["all", "short_term", "long_term"] as const).map((h) => (
@@ -944,7 +944,7 @@ export function RoutinesPage() {
               ))}
             </div>
             <Button size="sm" onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}>
-              <Plus className="h-4 w-4" strokeWidth={2} /> Goal
+              <Plus className="h-4 w-4" strokeWidth={2.2} /> Add Goal
             </Button>
           </div>
           {goalsQ.error && goalsQ.data && (
@@ -965,87 +965,40 @@ export function RoutinesPage() {
               onRetry={() => goalsQ.refetch()}
               retrying={goalsQ.isFetching}
             />
-          ) : !allGoals.length ? (
+          ) : !orderedGoals.length ? (
             <EmptyState
               icon={<Target className="h-5 w-5" strokeWidth={2} />}
               title="No goals"
               description="Set goals. Track milestones. Make progress."
-              action={<Button onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}><Plus className="h-4 w-4" strokeWidth={2} /> Add Goal</Button>}
+              action={
+                <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}>
+                  <Plus className="h-4 w-4" strokeWidth={2} /> Add Goal
+                </Button>
+              }
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {allGoals.map((g, idx) => (
-                <SurfaceCard key={g.id} className="space-y-3 p-4 text-left">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-[15px] font-semibold text-[var(--ink)] break-words">{g.title}</h3>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <Badge tone={g.status === "completed" ? "success" : "accent"}>{g.status}</Badge>
-                        <Badge tone="neutral">{g.horizon === "short_term" ? "Short-term" : "Long-term"}</Badge>
-                        {g.deadline && <span className="text-[11px] text-[var(--ink-muted)]">Due {formatShortDate(g.deadline)}</span>}
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        "px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums shrink-0",
-                        idx % 2 === 0
-                          ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                          : "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)] text-white dark:text-[var(--on-primary)]"
-                      )}
-                    >
-                      {g.progress_pct}%
-                    </span>
-                  </div>
-                  <div className="space-y-1">
-                    <div className="h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
-                      <div
-                        className={cn(
-                          "h-full rounded-full transition-all",
-                          idx % 2 === 0 ? "bg-[var(--primary)]" : "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)]"
-                        )}
-                        style={{ width: `${g.progress_pct}%` }}
-                      />
-                    </div>
-                    <div className="text-[11.5px] text-[var(--ink-muted)] tabular-nums">
-                      {g.current_value} / {g.target_value} {g.unit}
-                    </div>
-                  </div>
-                  {g.milestones.length > 0 && (
-                    <ul className="space-y-1">
-                      {g.milestones.map((m) => (
-                        <li key={m.id}>
-                          <button
-                            type="button"
-                            disabled={!online || (toggleMilestone.isPending && toggleMilestone.variables?.g.id === g.id)}
-                            onClick={() => toggleMilestone.mutate({ g, mid: m.id })}
-                            className="pressable flex items-center gap-2 text-[13px] py-1 cursor-pointer w-full text-left disabled:opacity-45 disabled:cursor-not-allowed"
-                          >
-                            {m.done ? <CheckCircle2 className="h-[18px] w-[18px] text-[var(--success)] shrink-0" strokeWidth={2.2} /> : <Circle className="h-[18px] w-[18px] text-[var(--secondary)] shrink-0" strokeWidth={1.9} />}
-                            <span className={cn("break-words", m.done && "line-through text-[var(--ink-muted)]")}>{m.title}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <div className="flex justify-end gap-1 pt-2 border-t border-[var(--line)]">
-                    <Button size="icon" variant="ghost" className="h-8 w-8" disabled={!online} onClick={() => { setEditGoal(g); setGoalOpen(true); }} aria-label="Edit goal">
-                      <Pencil className="h-4 w-4" strokeWidth={2} />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8"
-                      loading={delGoal.isPending && delGoal.variables === g.id}
-                      disabled={!online}
-                      onClick={() => delGoal.mutate(g.id)}
-                      aria-label="Delete goal"
-                    >
-                      <Trash2 className="h-4 w-4 text-[var(--danger)]" strokeWidth={2} />
-                    </Button>
-                  </div>
-                </SurfaceCard>
-              ))}
-            </div>
+            <Reorder.Group
+              axis="y"
+              values={orderedGoals}
+              onReorder={setOrderedGoals}
+              className="grid grid-cols-1 md:grid-cols-2 gap-3 m-0 p-0"
+            >
+              <AnimatePresence initial={false}>
+                {orderedGoals.map((g, idx) => (
+                  <ReorderableGoalItem
+                    key={g.id}
+                    goal={g}
+                    index={idx}
+                    online={online}
+                    deleting={delGoal.isPending && delGoal.variables === g.id}
+                    milestoneBusy={toggleMilestone.isPending && toggleMilestone.variables?.g.id === g.id}
+                    onToggleMilestone={(mid) => toggleMilestone.mutate({ g, mid })}
+                    onEdit={() => { setEditGoal(g); setGoalOpen(true); }}
+                    onDelete={() => delGoal.mutate(g.id)}
+                  />
+                ))}
+              </AnimatePresence>
+            </Reorder.Group>
           )}
         </div>
       )}

@@ -124,7 +124,7 @@ export function Field({
 }
 
 const inputBase =
-  "w-full min-h-[44px] rounded-[14px] border border-[var(--line-strong)] bg-white/80 dark:bg-[#0f1d25]/80 px-3.5 py-2 text-[15px] sm:text-[14px] font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/25 transition scroll-mb-6 disabled:opacity-50 disabled:cursor-not-allowed";
+  "w-full min-h-[44px] rounded-[14px] border border-[var(--line-strong)] bg-[#fffdf8]/90 dark:bg-[#1e1d1a]/90 px-3.5 py-2 text-[15px] sm:text-[14px] font-normal leading-normal text-[var(--ink)] placeholder:text-[var(--ink-subtle)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/28 transition scroll-mb-6 disabled:opacity-50 disabled:cursor-not-allowed";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   ({ className, ...props }, ref) => (
@@ -299,7 +299,7 @@ export function ModalSheet({
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div
-      className="rise-backdrop-in fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-[#07151d]/48 dark:bg-[#031018]/74 backdrop-blur-[5px] pt-safe px-safe"
+      className="rise-backdrop-in fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-[#171614]/48 dark:bg-[#0d0c0b]/74 backdrop-blur-[5px] pt-safe px-safe"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -398,14 +398,14 @@ export function EmptyState({
 }) {
   return (
     <div className="surface-card rounded-[20px] p-5 text-left flex flex-col items-start gap-3">
-      <div className="h-10 w-10 rounded-[14px] bg-[var(--secondary-container)]/70 text-[var(--on-secondary-container)] flex items-center justify-center">
+      <div className="h-10 w-10 rounded-[14px] bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
         {icon}
       </div>
       <div className="space-y-1 max-w-md">
         <h3 className="text-[16px] font-semibold text-[var(--ink)]">{title}</h3>
         <p className="text-[13.5px] font-normal text-[var(--ink-muted)] leading-snug">{description}</p>
       </div>
-      {action && <div>{action}</div>}
+      {action && <div className="w-full flex justify-end pt-1">{action}</div>}
     </div>
   );
 }

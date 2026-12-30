@@ -26,7 +26,7 @@ const onColor = (hex: string) => {
   const n = parseInt(full, 16);
   if (Number.isNaN(n)) return '#ffffff';
   const yiq = (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000;
-  return yiq >= 150 ? '#0f1d25' : '#f5faff';
+  return yiq >= 150 ? '#1f1b15' : '#f5f1e8';
 };
 
 const velocityOf = (hist: Array<[number, number]>) => {
@@ -85,7 +85,7 @@ export default function SlideCommit({
   onDone,
   onError,
   trackColor = 'rgba(27, 67, 93, 0.12)',
-  handleColor = '#1b435d',
+  handleColor = '#ffb547',
   labelColor,
   successColor = '#006c49',
   dangerColor = '#ba1a1a',

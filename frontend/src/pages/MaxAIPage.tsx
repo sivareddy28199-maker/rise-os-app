@@ -26,6 +26,7 @@ import PromptBar, {
   type PromptBarSource,
 } from "@/components/max/PromptBar";
 import { MaxRobotMascot } from "@/components/ui/BrandArt";
+import { TextDecode } from "@/components/ui/motion";
 import {
   Badge,
   Button,
@@ -184,7 +185,7 @@ function PendingActionCard({
           ) : action.status === "failed" || action.status === "rejected" ? (
             <XCircle className="h-[18px] w-[18px] text-[var(--ink-muted)] shrink-0 mt-0.5" />
           ) : (
-            <AlertTriangle className="h-[18px] w-[18px] text-[var(--primary)] shrink-0 mt-0.5" />
+            <AlertTriangle className="h-[18px] w-[18px] text-[var(--accent-text)] shrink-0 mt-0.5" />
           )}
           <div className="min-w-0">
             <div className="text-[13px] font-semibold text-[var(--ink)] break-words">{action.summary}</div>
@@ -553,12 +554,12 @@ export function MaxAIPage() {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="font-display text-[22px] sm:text-[24px] font-bold leading-none tracking-[-0.02em] text-[var(--ink)] truncate">
-                MAX AI
+                <TextDecode text="MAX AI" durationMs={360} />
               </h1>
               <span
                 className={cn(
                   "h-2 w-2 rounded-full shrink-0",
-                  aiStatus?.configured ? "bg-[#20a477]" : "bg-[var(--warning)]"
+                  aiStatus?.configured ? "bg-[#1b7f56] dark:bg-[#5fd6a0]" : "bg-[var(--warning)]"
                 )}
                 title={aiStatus?.configured ? "Connected" : "Setup required"}
                 aria-label={aiStatus?.configured ? "Connected" : "Setup required"}
@@ -617,7 +618,7 @@ export function MaxAIPage() {
                       statusQ.refetch();
                     }
                   }}
-                  className="text-[12px] font-semibold text-[var(--primary)] hover:underline inline-flex items-center gap-1"
+                  className="text-[12px] font-semibold text-[var(--accent-text)] hover:underline inline-flex items-center gap-1"
                 >
                   <RefreshCw className={cn("h-3.5 w-3.5", statusQ.isFetching && "animate-spin")} strokeWidth={2} />
                   Check
@@ -812,10 +813,10 @@ export function MaxAIPage() {
                 abortRef.current?.abort();
                 abortRef.current = null;
               }}
-              background={isDark ? "rgba(19, 33, 42, 0.88)" : "rgba(255, 255, 255, 0.88)"}
-              color={isDark ? "#d6e4f0" : "#0f1d25"}
-              menuBackground={isDark ? "#13212a" : "#ffffff"}
-              sparkColor="#f087a7"
+              background={isDark ? "rgba(36, 36, 36, 0.90)" : "rgba(255, 253, 248, 0.92)"}
+              color={isDark ? "#f5f1e8" : "#242424"}
+              menuBackground={isDark ? "#242424" : "#fffdf8"}
+              sparkColor="#ffb547"
               sparkBoost={0}
               width="100%"
               radius={27}

@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner";
 import { UserAvatar } from "@/components/profile/AvatarEditorModal";
 import { RiseBrandLockup, RiseLogoMark } from "@/components/ui/BrandArt";
+import { NumberOdometer, TextDecode } from "@/components/ui/motion";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { greetingForHour } from "@/lib/format";
@@ -153,7 +154,7 @@ export function AppShell() {
                 cn(
                   "pressable flex items-center gap-3 px-3.5 min-h-[44px] rounded-full text-[14px] font-semibold text-left",
                   isActive
-                    ? "bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15 text-[var(--primary)]"
+                    ? "bg-[var(--primary)] text-[var(--on-primary)] shadow-[var(--card-shadow)]"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--card-inset)]"
                 )
               }
@@ -163,7 +164,7 @@ export function AppShell() {
                   <Icon
                     className={cn(
                       "h-[20px] w-[20px] shrink-0",
-                      pink && "text-[var(--brand-pink)]"
+                      pink && !isActive && "text-[var(--accent-text)]"
                     )}
                     strokeWidth={isActive ? 2.4 : 2}
                   />
@@ -178,8 +179,8 @@ export function AppShell() {
           <div className="flex items-center justify-between px-2">
             <span className="text-[12px] font-medium text-[var(--ink-muted)]">Current streak</span>
             <span className="inline-flex items-center gap-1 rounded-full glass-pill px-2.5 py-0.5 text-[12px] font-semibold tabular-nums text-[var(--ink)]">
-              <Flame className="h-3.5 w-3.5 text-[var(--brand-pink)] fill-[var(--brand-pink)]" strokeWidth={1.8} />
-              <span>{streak}d</span>
+              <Flame className="h-3.5 w-3.5 text-[#e07a16] fill-[#ffb547]" strokeWidth={1.8} />
+              <NumberOdometer value={streak} suffix="d" duration={0.45} />
             </span>
           </div>
           <button
@@ -219,17 +220,21 @@ export function AppShell() {
                 </button>
                 <div className="flex flex-col min-w-0 flex-1">
                   <h1 className="font-display text-[17.5px] sm:text-[20px] font-bold text-[var(--ink)] leading-tight tracking-[-0.02em] truncate">
-                    {greetingForHour(new Date().getHours())}
-                    {user?.name?.trim()
-                      ? `, ${user.name.trim().split(/\s+/)[0]}`
-                      : dash?.user_name?.trim()
-                      ? `, ${dash.user_name.trim().split(/\s+/)[0]}`
-                      : ""}
+                    <TextDecode
+                      text={`${greetingForHour(new Date().getHours())}${
+                        user?.name?.trim()
+                          ? `, ${user.name.trim().split(/\s+/)[0]}`
+                          : dash?.user_name?.trim()
+                          ? `, ${dash.user_name.trim().split(/\s+/)[0]}`
+                          : ""
+                      }`}
+                      durationMs={420}
+                    />
                   </h1>
                   <p className="inline-flex items-center gap-1 text-[11.5px] sm:text-[12.5px] font-medium text-[var(--ink-muted)] leading-tight mt-0.5 truncate">
                     <span className="truncate">A new day make it count.</span>
                     <Target
-                      className="h-3.5 w-3.5 text-[#f18bb3] shrink-0"
+                      className="h-3.5 w-3.5 text-[#d98e1b] dark:text-[#ffb547] shrink-0"
                       strokeWidth={2.2}
                       aria-hidden="true"
                     />
@@ -245,12 +250,15 @@ export function AppShell() {
                   className="inline-flex items-center gap-1 rounded-full glass-pill px-2.5 py-1 text-[var(--ink)]"
                 >
                   <Flame
-                    className="h-[16px] w-[16px] text-[#ff6b4a] fill-[#ff8c42] shrink-0"
+                    className="h-[16px] w-[16px] text-[#e07a16] fill-[#ffb547] shrink-0"
                     strokeWidth={1.8}
                   />
-                  <span className="font-mono text-[12px] font-semibold tabular-nums">
-                    {streak}d
-                  </span>
+                  <NumberOdometer
+                    value={streak}
+                    suffix="d"
+                    duration={0.45}
+                    className="font-mono text-[12px] font-semibold"
+                  />
                 </div>
 
                 {/* Enlarged Circular Profile Avatar (links directly to /profile) */}
@@ -260,7 +268,7 @@ export function AppShell() {
                   aria-label={`${user?.name || "User"} profile and settings`}
                   className="pressable relative inline-flex items-center justify-center rounded-full cursor-pointer shrink-0"
                 >
-                  <span className="inline-flex items-center justify-center rounded-full overflow-hidden border-2 border-white/95 dark:border-[#42474d]/60 shadow-sm">
+                  <span className="inline-flex items-center justify-center rounded-full overflow-hidden border-2 border-[#fffdf8] dark:border-[#f5f1e8]/25 shadow-sm">
                     <UserAvatar
                       name={user?.name}
                       email={user?.email}
@@ -273,8 +281,8 @@ export function AppShell() {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-[#07151d]",
-                      online ? "bg-[#20a477]" : "bg-[var(--ink-subtle)]"
+                      "absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-[#f5f1e8] dark:border-[#171614]",
+                      online ? "bg-[#1b7f56] dark:bg-[#5fd6a0]" : "bg-[var(--ink-subtle)]"
                     )}
                   />
                 </button>
@@ -322,7 +330,7 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Expanding-Pill Floating Frosted Glass Bottom Navigation (exact match to reference) */}
+      {/* Expanding-Pill Floating Frosted Glass Bottom Navigation */}
       {!keyboardOpen && (
         <nav
           aria-label="Bottom navigation"
@@ -338,7 +346,7 @@ export function AppShell() {
                 cn(
                   "pressable flex items-center justify-center rounded-full relative h-10 min-w-[44px] transition-all duration-200 ease-out select-none",
                   isActive
-                    ? "px-3.5 gap-1.5 bg-[var(--primary)]/10 dark:bg-[var(--primary)]/16 text-[var(--primary)]"
+                    ? "px-3.5 gap-1.5 bg-[var(--primary)] text-[var(--on-primary)] shadow-sm"
                     : "px-2.5 gap-0 bg-transparent text-[var(--ink-muted)] hover:bg-[var(--card-inset)]"
                 )
               }
@@ -348,7 +356,7 @@ export function AppShell() {
                   <Icon
                     className={cn(
                       "h-[21px] w-[21px] shrink-0",
-                      pink && "text-[var(--brand-pink)]"
+                      pink && !isActive && "text-[var(--accent-text)]"
                     )}
                     strokeWidth={isActive ? 2.4 : 2}
                   />

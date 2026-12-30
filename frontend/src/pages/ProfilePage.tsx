@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { AvatarEditorModal, UserAvatar } from "@/components/profile/AvatarEditorModal";
 import { RiseLogoMark } from "@/components/ui/BrandArt";
+import { TextDecode } from "@/components/ui/motion";
 import {
   Button,
   Field,
@@ -284,9 +285,13 @@ export function ProfilePage() {
 
   const isDark = resolvedTheme === "dark";
 
-  const handleToggleDarkMode = async () => {
+  const handleToggleDarkMode = async (e?: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e?.currentTarget.getBoundingClientRect();
+    const origin = rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : undefined;
     const next = isDark ? "light" : "dark";
-    setTheme(next);
+    setTheme(next, origin);
     if (!online) {
       toast.warning("Theme applied locally. Reconnect to sync across devices.");
       return;
@@ -374,12 +379,12 @@ export function ProfilePage() {
           <ArrowLeft className="h-[19px] w-[19px]" strokeWidth={2} />
         </button>
         <h1 className="font-display text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] leading-tight text-[var(--ink)] truncate">
-          Settings
+          <TextDecode text="Settings" durationMs={360} />
         </h1>
       </header>
 
       {/* Profile Identity Card (frosted glass) */}
-      <section className="surface-card rounded-[24px] p-4 flex items-center gap-3.5 text-left">
+      <section className="rise-enter rise-enter-1 surface-card rounded-[24px] p-4 flex items-center gap-3.5 text-left">
         <button
           type="button"
           onClick={() => setAvatarOpen(true)}
@@ -418,7 +423,7 @@ export function ProfilePage() {
       </section>
 
       {/* Account */}
-      <section className="space-y-2 text-left">
+      <section className="rise-enter rise-enter-2 space-y-2 text-left">
         <SectionHeading>Account</SectionHeading>
         <div className="surface-card rounded-[20px] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
@@ -435,7 +440,7 @@ export function ProfilePage() {
       </section>
 
       {/* Preferences */}
-      <section className="space-y-2 text-left">
+      <section className="rise-enter rise-enter-3 space-y-2 text-left">
         <SectionHeading>Preferences</SectionHeading>
         <div className="surface-card rounded-[20px] overflow-hidden divide-y divide-[var(--line)]">
           <SettingRow
@@ -453,7 +458,7 @@ export function ProfilePage() {
                 aria-checked={isDark}
                 aria-label="Toggle Dark Mode"
                 disabled={themeSaving}
-                onClick={handleToggleDarkMode}
+                onClick={(e) => handleToggleDarkMode(e)}
                 className={cn(
                   "pressable relative inline-flex h-[28px] w-[48px] items-center rounded-full border transition-colors duration-200 cursor-pointer disabled:opacity-70 shrink-0",
                   isDark
@@ -463,8 +468,10 @@ export function ProfilePage() {
               >
                 <span
                   className={cn(
-                    "inline-block h-[22px] w-[22px] rounded-full bg-white shadow-sm transition-transform duration-200",
-                    isDark ? "translate-x-[22px]" : "translate-x-[2px]"
+                    "inline-block h-[22px] w-[22px] rounded-full shadow-sm transition-transform duration-200",
+                    isDark
+                      ? "translate-x-[22px] bg-[#1a1712]"
+                      : "translate-x-[2px] bg-[#fffdf8]"
                   )}
                 />
               </button>

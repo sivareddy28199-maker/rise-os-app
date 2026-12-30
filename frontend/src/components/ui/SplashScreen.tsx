@@ -28,7 +28,9 @@ export function SplashScreen({ exiting }: { exiting: boolean }) {
         </div>
 
         <div className="flex flex-col items-center gap-1">
-          <h1 className="rise-splash__wordmark">Rise OS</h1>
+          <h1 className="rise-splash__wordmark">
+            Rise <span>OS</span>
+          </h1>
           <p className="rise-splash__tagline">Become better, every day.</p>
         </div>
       </main>

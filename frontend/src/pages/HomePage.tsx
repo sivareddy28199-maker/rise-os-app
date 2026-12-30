@@ -26,6 +26,7 @@ import {
   Timer,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AnimatedCheckmark, NumberOdometer, TextDecode } from "@/components/ui/motion";
 import { Button, ModalSheet } from "@/components/ui/primitives";
 import { ErrorState, HomeSkeleton, InlineError, SyncingPill } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
@@ -40,14 +41,14 @@ import type { AnalyticsPayload, DashboardPayload, Task } from "@/types/api";
 function TargetDartArt({ className = "w-14 h-14" }: { className?: string }) {
   return (
     <svg viewBox="0 0 68 68" className={className} fill="none" aria-hidden="true">
-      <circle cx="30" cy="36" r="24" fill="#176db5" fillOpacity="0.18" />
-      <circle cx="30" cy="36" r="22" fill="#ffffff" stroke="#176db5" strokeWidth="4.5" />
-      <circle cx="30" cy="36" r="14" fill="#78b9e8" fillOpacity="0.32" stroke="#176db5" strokeWidth="4" />
-      <circle cx="30" cy="36" r="6" fill="#176db5" />
+      <circle cx="30" cy="36" r="24" fill="#ffb547" fillOpacity="0.22" />
+      <circle cx="30" cy="36" r="22" fill="#fffdf8" stroke="#242424" strokeWidth="4.2" />
+      <circle cx="30" cy="36" r="14" fill="#ffb547" fillOpacity="0.28" stroke="#ffb547" strokeWidth="3.8" />
+      <circle cx="30" cy="36" r="6" fill="#242424" />
       {/* Dart */}
-      <line x1="30" y1="36" x2="54" y2="12" stroke="#102b50" strokeWidth="3.2" strokeLinecap="round" className="dark:stroke-[#d6e4f0]" />
-      <path d="M51 15 L53 6 L59 9 L55 15 Z" fill="#176db5" />
-      <path d="M51 15 L59 17 L61 11 L55 15 Z" fill="#f18bb3" />
+      <line x1="30" y1="36" x2="54" y2="12" stroke="#242424" strokeWidth="3.2" strokeLinecap="round" className="dark:stroke-[#f5f1e8]" />
+      <path d="M51 15 L53 6 L59 9 L55 15 Z" fill="#ffb547" />
+      <path d="M51 15 L59 17 L61 11 L55 15 Z" fill="#242424" className="dark:fill-[#f5f1e8]" />
     </svg>
   );
 }
@@ -56,22 +57,23 @@ function StudyDeskArt({ className = "w-28 h-20" }: { className?: string }) {
   return (
     <svg viewBox="0 0 132 82" className={className} fill="none" aria-hidden="true">
       {/* Ground surface shadow */}
-      <ellipse cx="66" cy="73" rx="58" ry="6" fill="#176db5" fillOpacity="0.10" />
+      <ellipse cx="66" cy="73" rx="58" ry="6" fill="#242424" fillOpacity="0.09" />
       {/* Stack of books */}
-      <rect x="10" y="57" width="44" height="12" rx="3" fill="#1b435d" />
-      <rect x="13" y="59" width="38" height="4" rx="1.5" fill="#e9f5ff" fillOpacity="0.9" />
-      <rect x="14" y="46" width="38" height="11" rx="3" fill="#497796" />
-      <rect x="17" y="48" width="32" height="3.5" rx="1.5" fill="#e9f5ff" fillOpacity="0.88" />
-      {/* Minimal frosted candle */}
-      <rect x="64" y="44" width="22" height="26" rx="4" fill="#d5e5f8" stroke="#ffffff" strokeWidth="1.5" />
-      <rect x="64" y="44" width="22" height="6" rx="2.5" fill="#ffffff" fillOpacity="0.7" />
-      <line x1="75" y1="40" x2="75" y2="44" stroke="#647895" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="10" y="57" width="44" height="12" rx="3" fill="#242424" />
+      <rect x="13" y="59" width="38" height="4" rx="1.5" fill="#f5f1e8" fillOpacity="0.92" />
+      <rect x="14" y="46" width="38" height="11" rx="3" fill="#635f58" />
+      <rect x="17" y="48" width="32" height="3.5" rx="1.5" fill="#f5f1e8" fillOpacity="0.90" />
+      {/* Warm desk candle */}
+      <rect x="64" y="44" width="22" height="26" rx="4" fill="#ffefd1" stroke="#fffdf8" strokeWidth="1.5" />
+      <rect x="64" y="44" width="22" height="6" rx="2.5" fill="#ffb547" fillOpacity="0.45" />
+      <line x1="75" y1="39" x2="75" y2="44" stroke="#635f58" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="75" cy="36.5" r="2.6" fill="#ffb547" />
       {/* Potted plant */}
-      <path d="M98 52 H118 L115 70 H101 Z" fill="#94b4c9" />
-      <rect x="96" y="48" width="24" height="5" rx="2" fill="#78b9e8" />
-      <path d="M108 48 C108 38 100 32 95 28 C101 28 107 33 108 42 Z" fill="#20a477" />
-      <path d="M108 48 C108 36 112 24 119 19 C117 28 113 38 108 48 Z" fill="#20a477" fillOpacity="0.88" />
-      <path d="M108 48 C108 34 103 22 104 14 C109 22 110 34 108 48 Z" fill="#176db5" fillOpacity="0.78" />
+      <path d="M98 52 H118 L115 70 H101 Z" fill="#b5afa3" />
+      <rect x="96" y="48" width="24" height="5" rx="2" fill="#635f58" />
+      <path d="M108 48 C108 38 100 32 95 28 C101 28 107 33 108 42 Z" fill="#1b7f56" />
+      <path d="M108 48 C108 36 112 24 119 19 C117 28 113 38 108 48 Z" fill="#2a9467" />
+      <path d="M108 48 C108 34 103 22 104 14 C109 22 110 34 108 48 Z" fill="#ffb547" fillOpacity="0.88" />
     </svg>
   );
 }
@@ -81,15 +83,15 @@ function StreakMountainArt({ className = "w-28 h-24" }: { className?: string }) 
     <svg viewBox="0 0 120 96" className={className} fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="rise-streak-mtn" x1="60" y1="22" x2="60" y2="96" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4f74c8" />
-          <stop offset="1" stopColor="#1b435d" />
+          <stop stopColor="#4f4c46" />
+          <stop offset="1" stopColor="#242424" />
         </linearGradient>
       </defs>
-      <path d="M12 96 L46 46 L76 96 Z" fill="#78b9e8" fillOpacity="0.45" />
+      <path d="M12 96 L46 46 L76 96 Z" fill="#ffb547" fillOpacity="0.34" />
       <path d="M32 96 L74 28 L120 96 Z" fill="url(#rise-streak-mtn)" />
-      <path d="M61 48 L74 28 L87 48 L79 44 L74 50 L68 44 Z" fill="#f5faff" fillOpacity="0.92" />
-      <line x1="74" y1="28" x2="74" y2="10" stroke="#1b435d" strokeWidth="2.2" strokeLinecap="round" className="dark:stroke-[#a5cbea]" />
-      <path d="M74 11 L92 16.5 L74 22 Z" fill="#f18bb3" />
+      <path d="M61 48 L74 28 L87 48 L79 44 L74 50 L68 44 Z" fill="#f5f1e8" fillOpacity="0.92" />
+      <line x1="74" y1="28" x2="74" y2="10" stroke="#242424" strokeWidth="2.2" strokeLinecap="round" className="dark:stroke-[#f5f1e8]" />
+      <path d="M74 11 L92 16.5 L74 22 Z" fill="#ffb547" />
     </svg>
   );
 }
@@ -122,9 +124,9 @@ function CircularScoreGauge({
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="block -rotate-90" aria-hidden="true">
         <defs>
           <linearGradient id="rise-home-ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#78b9e8" />
-            <stop offset="55%" stopColor="#176db5" />
-            <stop offset="100%" stopColor="#1b435d" />
+            <stop offset="0%" stopColor="#ffd180" />
+            <stop offset="55%" stopColor="#ffb547" />
+            <stop offset="100%" stopColor="#d98a18" />
           </linearGradient>
         </defs>
         <circle
@@ -145,12 +147,12 @@ function CircularScoreGauge({
           strokeLinecap="round"
           strokeDasharray={circ}
           strokeDashoffset={dashOffset}
-          className="transition-all duration-500 ease-out"
+          className="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
         />
       </svg>
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <span className="font-display inline-flex items-baseline justify-center text-[30px] font-bold leading-none tracking-[-0.03em] text-[var(--ink)] tabular-nums">
-          <span>{clamped}</span>
+          <NumberOdometer value={clamped} duration={0.65} />
           <span className="text-[16px] font-semibold ml-px">%</span>
         </span>
       </div>
@@ -188,21 +190,21 @@ function WeeklySparkline({ points }: { points: number[] }) {
     <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[46px] overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id="rise-spark-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#176db5" stopOpacity="0.22" />
-          <stop offset="100%" stopColor="#176db5" stopOpacity="0.01" />
+          <stop offset="0%" stopColor="#ffb547" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#ffb547" stopOpacity="0.02" />
         </linearGradient>
       </defs>
       <path d={areaD} fill="url(#rise-spark-fill)" />
       <path
         d={lineD}
         fill="none"
-        stroke="#176db5"
+        stroke="#242424"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="dark:stroke-[#9eccee]"
+        className="dark:stroke-[#ffb547]"
       />
-      <circle cx={last.x} cy={last.y} r="3.4" fill="#176db5" className="dark:fill-[#a5cbea]" />
+      <circle cx={last.x} cy={last.y} r="3.8" fill="#ffb547" stroke="#242424" strokeWidth="1.5" className="dark:stroke-[#f5f1e8]" />
     </svg>
   );
 }
@@ -341,37 +343,41 @@ export function HomePage() {
     {
       name: "Tasks",
       icon: ClipboardCheck,
-      value: `${tScore.points}/${tScore.max_points}`,
+      points: tScore.points,
+      max: tScore.max_points,
       pct: pctOf(tScore.points, tScore.max_points),
-      barClass: "bg-[#176db5] dark:bg-[#a5cbea]",
-      iconClass: "text-[#176db5] dark:text-[#a5cbea]",
+      barClass: "bg-[#ffb547]",
+      iconClass: "text-[#242424] dark:text-[#ffb547]",
       to: "/routines?tab=tasks",
     },
     {
       name: "Habits",
       icon: RefreshCw,
-      value: `${hScore.points}/${hScore.max_points}`,
+      points: hScore.points,
+      max: hScore.max_points,
       pct: pctOf(hScore.points, hScore.max_points),
-      barClass: "bg-[#20a477] dark:bg-[#6fdba8]",
-      iconClass: "text-[#176db5] dark:text-[#9eccee]",
+      barClass: "bg-[#1b7f56] dark:bg-[#5fd6a0]",
+      iconClass: "text-[#242424] dark:text-[#c7c1b4]",
       to: "/routines?tab=habits",
     },
     {
       name: "Study",
       icon: GraduationCap,
-      value: `${sScore.points}/${sScore.max_points}`,
+      points: sScore.points,
+      max: sScore.max_points,
       pct: pctOf(sScore.points, sScore.max_points),
-      barClass: "bg-[#1b435d] dark:bg-[#a5cbea]",
-      iconClass: "text-[#1b435d] dark:text-[#a5cbea]",
+      barClass: "bg-[#242424] dark:bg-[#f5f1e8]",
+      iconClass: "text-[#242424] dark:text-[#f5f1e8]",
       to: "/learn?tab=timer",
     },
     {
       name: "Focus",
       icon: Timer,
-      value: `${qScore.points}/${qScore.max_points}`,
+      points: qScore.points,
+      max: qScore.max_points,
       pct: pctOf(qScore.points, qScore.max_points),
-      barClass: "bg-[#f18bb3]",
-      iconClass: "text-[#176db5] dark:text-[#9eccee]",
+      barClass: "bg-[#d98e1b] dark:bg-[#ffc66d]",
+      iconClass: "text-[#8f5400] dark:text-[#ffb547]",
       to: "/progress",
     },
   ];
@@ -423,13 +429,13 @@ export function HomePage() {
       <section aria-label="Greeting" className="hidden lg:flex flex-col gap-1 text-left">
         <div className="flex items-center gap-2">
           <h1 className="font-display text-[32px] font-bold leading-[1.15] tracking-[-0.025em] text-[var(--ink)]">
-            {greetingForHour(now.getHours())}, {firstName}
+            <TextDecode text={`${greetingForHour(now.getHours())}, ${firstName}`} durationMs={440} />
           </h1>
           {isFetching && !isLoading && online && <SyncingPill />}
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[14px] text-[var(--ink-muted)]">
           <span>A new day make it count.</span>
-          <Target className="h-4 w-4 text-[#f18bb3] shrink-0" strokeWidth={2.2} aria-hidden="true" />
+          <Target className="h-4 w-4 text-[#d98e1b] dark:text-[#ffb547] shrink-0" strokeWidth={2.2} aria-hidden="true" />
           {dash.overdue_count > 0 && (
             <span className="inline-flex items-center rounded-full bg-[var(--danger-soft)] text-[var(--on-danger-soft)] px-2 py-0.5 text-[11px] font-semibold tabular-nums">
               {dash.overdue_count} overdue
@@ -496,7 +502,7 @@ export function HomePage() {
                 </span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--secondary-container)]/75 text-[var(--on-secondary-container)] text-[11.5px] font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[11.5px] font-semibold">
                 {dash.productivity_score}/100 today
               </span>
             )}
@@ -506,14 +512,14 @@ export function HomePage() {
 
           <div className="flex items-center gap-1 text-[12px] font-medium text-[var(--ink-muted)]">
             <span className="truncate">{scoreCaption}</span>
-            <Star className="h-3.5 w-3.5 text-[#f59e0b] fill-[#f59e0b] shrink-0" aria-hidden="true" />
+            <Star className="h-3.5 w-3.5 text-[#ffb547] fill-[#ffb547] shrink-0" aria-hidden="true" />
           </div>
         </div>
       </section>
 
       {/* 3. Daily Metrics — 4 Equal Columns */}
       <section aria-label="Daily metrics" className="rise-enter rise-enter-2 grid grid-cols-4 gap-2 sm:gap-3">
-        {metricCards.map(({ name, icon: Icon, value, pct, barClass, iconClass, to }) => (
+        {metricCards.map(({ name, icon: Icon, points, max, pct, barClass, iconClass, to }) => (
           <Link
             key={name}
             to={to}
@@ -524,11 +530,12 @@ export function HomePage() {
               {name}
             </span>
             <span className="font-mono text-[12px] sm:text-[14.5px] font-semibold tabular-nums text-[var(--ink)] leading-tight whitespace-nowrap">
-              {value}
+              <NumberOdometer value={points} duration={0.55} />
+              <span className="text-[var(--ink-subtle)]">/{max}</span>
             </span>
             <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden mt-0.5">
               <div
-                className={cn("h-full rounded-full transition-all duration-500 ease-out", barClass)}
+                className={cn("h-full rounded-full transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]", barClass)}
                 style={{ width: `${Math.max(pct > 0 ? 8 : 0, pct)}%` }}
               />
             </div>
@@ -536,19 +543,18 @@ export function HomePage() {
         ))}
       </section>
 
-      {/* 4. Your Next Task — Highlighted Glass Card */}
+      {/* 4. Your Next Task — Highlighted Warm Amber Glass Card */}
       <section aria-label="Your next task" className="rise-enter rise-enter-3 flex flex-col gap-2.5">
         <div
           className={cn(
-            "rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 border backdrop-blur-xl shadow-[var(--card-shadow)] transition-colors",
-            "bg-[#cfe6fb]/75 border-white/85 dark:bg-[#174b68]/55 dark:border-[#9eccee]/25"
+            "surface-card-tinted rounded-[22px] p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4 transition-colors"
           )}
         >
           <TargetDartArt className="w-12 h-12 sm:w-14 sm:h-14 shrink-0" />
 
           <div className="flex-1 min-w-0 flex flex-col gap-1 text-left">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center rounded-full bg-white/85 dark:bg-[#0f1d25]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#176db5] dark:text-[#a5cbea]">
+              <span className="inline-flex items-center rounded-full bg-[#fffdf8]/90 dark:bg-[#242424]/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#8f5400] dark:text-[#ffb547]">
                 Your Next Task
               </span>
               {nextTask && (
@@ -556,10 +562,10 @@ export function HomePage() {
                   className={cn(
                     "inline-flex items-center rounded-full px-2 py-0.5 text-[10.5px] font-semibold capitalize",
                     nextTask.priority === "high"
-                      ? "bg-[#ffd9e1] text-[#7b2947] dark:bg-[#722140] dark:text-[#ffd9e1]"
+                      ? "bg-[#242424] text-[#f5f1e8] dark:bg-[#f5f1e8] dark:text-[#242424]"
                       : nextTask.priority === "medium"
-                      ? "bg-white/65 text-[var(--ink-muted)] dark:bg-[#1e2c34]/80 dark:text-[#c2c7cd]"
-                      : "bg-white/50 text-[var(--ink-subtle)] dark:bg-[#1e2c34]/60 dark:text-[#8c9197]"
+                      ? "bg-[var(--card-solid)]/80 text-[var(--ink-muted)]"
+                      : "bg-[var(--card-solid)]/60 text-[var(--ink-subtle)]"
                   )}
                 >
                   {nextTask.priority}
@@ -595,10 +601,10 @@ export function HomePage() {
                 <button
                   type="button"
                   onClick={() => setQuickAddOpen((v) => !v)}
-                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#176db5] dark:text-[#a5cbea] w-fit cursor-pointer hover:underline"
+                  className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#945600] dark:text-[#ffb547] w-fit cursor-pointer hover:underline"
                 >
                   <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
-                  <span>Add a task</span>
+                  <span>Add Task</span>
                 </button>
               </>
             )}
@@ -611,17 +617,17 @@ export function HomePage() {
                 disabled={!online || toggleTask.isPending}
                 onClick={() => toggleTask.mutate(nextTask)}
                 aria-label={`Mark ${nextTask.title} complete`}
-                className="pressable h-9 w-9 rounded-full bg-white/80 dark:bg-[#0f1d25]/70 border border-white dark:border-[#9eccee]/25 text-[#20a477] dark:text-[#6fdba8] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                className="pressable inline-flex items-center justify-center rounded-full cursor-pointer disabled:opacity-50"
                 title="Mark done"
               >
-                <Check className="h-4 w-4" strokeWidth={2.6} />
+                <AnimatedCheckmark checked={nextTask.status === "completed"} size={34} />
               </button>
             )}
             <button
               type="button"
               onClick={() => (nextTask ? navigate("/routines?tab=tasks") : setQuickAddOpen((v) => !v))}
               aria-label={nextTask ? "Open tasks" : "Add task"}
-              className="pressable h-9 w-9 rounded-full bg-[#78b9e8]/45 dark:bg-[#1b435d]/80 border border-white/80 dark:border-[#9eccee]/30 text-[#102b50] dark:text-[#e6f2ff] flex items-center justify-center cursor-pointer"
+              className="pressable h-9 w-9 rounded-full bg-[var(--primary)] text-[var(--on-primary)] shadow-sm flex items-center justify-center cursor-pointer"
             >
               {nextTask ? (
                 <ArrowRight className="h-4 w-4" strokeWidth={2.4} />
@@ -667,7 +673,7 @@ export function HomePage() {
         <div className="flex-1 flex flex-col gap-3 min-w-0 text-left z-10">
           <div className="flex items-start gap-2.5">
             <AudioWaveform
-              className="h-5 w-5 text-[#176db5] dark:text-[#a5cbea] shrink-0 mt-0.5"
+              className="h-5 w-5 text-[#945600] dark:text-[#ffb547] shrink-0 mt-0.5"
               strokeWidth={2.2}
             />
             <div className="min-w-0">
@@ -691,7 +697,7 @@ export function HomePage() {
             className={cn(
               "pressable inline-flex items-center justify-center gap-2 h-11 px-4 sm:px-5 rounded-full font-semibold text-[13.5px] shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-50 w-fit whitespace-nowrap",
               dash.active_session
-                ? "bg-[#f18bb3] text-[#3f001c]"
+                ? "bg-[#242424] text-[#f5f1e8] dark:bg-[#f5f1e8] dark:text-[#242424]"
                 : "bg-[var(--primary)] text-[var(--on-primary)]"
             )}
           >
@@ -720,31 +726,32 @@ export function HomePage() {
         <div className="col-span-7 surface-card rounded-[22px] p-3 sm:p-4 flex flex-col justify-between gap-3 text-left min-w-0">
           <div className="flex items-center justify-between gap-1">
             <div className="flex items-center gap-1.5 min-w-0">
-              <Flag className="h-4 w-4 text-[var(--brand-navy)] dark:text-[var(--primary)] fill-current shrink-0" />
+              <Flag className="h-4 w-4 text-[#945600] dark:text-[#ffb547] fill-current shrink-0" />
               <h2 className="font-display text-[13.5px] sm:text-[15.5px] font-bold text-[var(--ink)] truncate">
                 Active Goals
               </h2>
             </div>
             <Link
               to="/routines?tab=goals"
-              className="inline-flex items-center text-[11px] font-semibold text-[#176db5] dark:text-[#a5cbea] hover:underline shrink-0"
+              className="inline-flex items-center text-[11px] font-semibold text-[#945600] dark:text-[#ffb547] hover:underline shrink-0"
             >
               View all <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
             </Link>
           </div>
 
           {topGoals.length === 0 ? (
-            <div className="flex-1 flex flex-col items-start justify-center gap-2 py-2">
+            <div className="flex-1 flex flex-col justify-between gap-2.5 py-1">
               <p className="text-[12px] text-[var(--ink-muted)] leading-snug">
                 No active goals yet.
               </p>
-              <Button
-                size="sm"
-                variant="soft"
-                onClick={() => navigate("/routines?tab=goals&new=1")}
-              >
-                <Plus className="h-3.5 w-3.5" strokeWidth={2.4} /> Add goal
-              </Button>
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/routines?tab=goals&new=1")}
+                >
+                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} /> Add Goal
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
@@ -765,8 +772,8 @@ export function HomePage() {
                       className={cn(
                         "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
                         idx === 0
-                          ? "bg-[#e7e2fc] text-[#5c4dc4] dark:bg-[#2a274d] dark:text-[#c7befc]"
-                          : "bg-[#d6eefa] text-[#176db5] dark:bg-[#174b68] dark:text-[#a5cbea]"
+                          ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                          : "bg-[var(--secondary-container)] text-[var(--on-secondary-container)]"
                       )}
                     >
                       <GoalIcon className="h-4 w-4" strokeWidth={2} />
@@ -781,12 +788,12 @@ export function HomePage() {
                       <div className="flex items-center gap-1.5 mt-1">
                         <div className="flex-1 h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#176db5] dark:bg-[#a5cbea] transition-all duration-300"
+                            className="h-full rounded-full bg-[var(--primary)] transition-all duration-500"
                             style={{ width: `${Math.min(100, Math.max(0, g.progress_pct))}%` }}
                           />
                         </div>
                         <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[var(--ink)] shrink-0">
-                          {g.progress_pct}%
+                          <NumberOdometer value={g.progress_pct} suffix="%" duration={0.5} />
                         </span>
                       </div>
                     </div>
@@ -802,16 +809,16 @@ export function HomePage() {
           to="/routines?tab=habits"
           className={cn(
             "col-span-5 pressable rounded-[22px] p-3.5 sm:p-4 flex flex-col justify-between relative overflow-hidden border backdrop-blur-xl shadow-[var(--card-shadow)] text-left",
-            "bg-gradient-to-br from-[#ece8ff]/85 via-white/75 to-[#dbeafe]/80 border-white/90",
-            "dark:from-[#232042]/75 dark:via-[#13212a]/80 dark:to-[#174b68]/55 dark:border-[#42474d]/50"
+            "bg-[#fff6e5]/90 border-[#ffb547]/35",
+            "dark:bg-[#242424]/92 dark:border-[#ffb547]/22"
           )}
         >
           <div className="flex flex-col gap-1 z-10">
-            <span className="h-8 w-8 rounded-full bg-[#ffe8e0] dark:bg-[#4a2622] flex items-center justify-center mb-1">
-              <Flame className="h-5 w-5 text-[#ff6b4a] fill-[#ff923c]" strokeWidth={1.8} />
+            <span className="h-8 w-8 rounded-full bg-[#ffb547]/22 flex items-center justify-center mb-1">
+              <Flame className="h-5 w-5 text-[#e07a16] fill-[#ffb547]" strokeWidth={1.8} />
             </span>
             <div className="font-display text-[19px] sm:text-[21px] font-bold leading-[1.12] tracking-[-0.02em] text-[var(--ink)] tabular-nums">
-              {dash.current_streak} Day
+              <NumberOdometer value={dash.current_streak} duration={0.55} /> Day
               <br />
               Streak
             </div>
@@ -851,7 +858,7 @@ export function HomePage() {
                 </div>
                 <div className="h-2 rounded-full bg-[var(--surface-highest)] overflow-hidden">
                   <div
-                    className="h-full bg-[#176db5] dark:bg-[#a5cbea] rounded-full transition-all duration-300"
+                    className="h-full bg-[var(--primary)] rounded-full transition-all duration-300"
                     style={{ width: `${Math.min(100, pct)}%` }}
                   />
                 </div>
@@ -860,8 +867,8 @@ export function HomePage() {
           })}
           <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-[15px] font-bold">
             <span>Total</span>
-            <span className="font-mono text-[var(--primary)] tabular-nums">
-              {dash.productivity_score} / 100
+            <span className="font-mono text-[var(--accent-text)] tabular-nums">
+              <NumberOdometer value={dash.productivity_score} duration={0.5} /> / 100
             </span>
           </div>
           <Button

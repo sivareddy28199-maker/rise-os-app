@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { CurrentAffairsView } from "@/components/learn/CurrentAffairsView";
 import { QuestionBankManager } from "@/components/learn/QuestionBankManager";
 import { BooksStackArt } from "@/components/ui/BrandArt";
+import { TextDecode } from "@/components/ui/motion";
 import SlideCommit from "@/components/ui/SlideCommit";
 import {
   Badge,
@@ -301,7 +302,7 @@ export function LearnPage() {
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0 text-left space-y-0.5">
           <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
-            Learn
+            <TextDecode text="Learn" durationMs={360} />
           </h1>
           <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
             Study, notes &amp; SSC CGL mocks
@@ -587,21 +588,21 @@ export function LearnPage() {
             <InlineError offline message="Offline — reconnect to start quizzes or mock tests." />
           )}
           {/* Primary SSC CGL Tier-I Full Mock Card */}
-          <div className="hero-solid-blue rounded-[24px] p-5 text-white text-left">
+          <div className="hero-solid-blue rounded-[24px] p-5 text-[#f5f1e8] text-left">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[11px] font-semibold">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#f5f1e8]/14 text-[#f5f1e8] text-[11px] font-semibold">
                     SSC CGL Tier-I
                   </span>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[var(--brand-pink)] text-[#3f001c] font-mono text-[11px] font-semibold">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#ffb547] text-[#1f1b15] font-mono text-[11px] font-semibold">
                     +2 / −0.5
                   </span>
                 </div>
-                <h3 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-white truncate">
+                <h3 className="font-display text-[20px] sm:text-[22px] font-bold tracking-[-0.02em] text-[#f5f1e8] truncate">
                   Tier-I Mock (100 Q)
                 </h3>
-                <p className="text-[12.5px] text-white/80 max-w-xl">
+                <p className="text-[12.5px] text-[#f5f1e8]/80 max-w-xl">
                   Quant • Reasoning • English • GA • 60 min • Max 200 marks
                 </p>
               </div>
@@ -609,7 +610,7 @@ export function LearnPage() {
                 type="button"
                 disabled={!online || startQuiz.isPending}
                 onClick={() => startQuiz.mutate("mock_100")}
-                className="pressable shrink-0 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-white text-[#002d44] font-semibold text-[13.5px] shadow-sm cursor-pointer disabled:opacity-50"
+                className="pressable shrink-0 inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full bg-[#ffb547] text-[#1f1b15] font-semibold text-[13.5px] shadow-sm cursor-pointer disabled:opacity-50"
               >
                 <Trophy className="h-[18px] w-[18px]" strokeWidth={2.2} />
                 {startQuiz.isPending && startQuiz.variables === "mock_100" ? "Starting…" : "Start Mock"}
@@ -933,11 +934,11 @@ export function LearnPage() {
               label="Slide to add subject"
               doneLabel="Subject added"
               errorLabel="Add a name first"
-              handleColor="#1b435d"
-              trackColor={isDark ? "rgba(165, 203, 234, 0.16)" : "rgba(27, 67, 93, 0.12)"}
-              labelColor={isDark ? "rgba(214,228,240,0.88)" : undefined}
-              successColor={isDark ? "#6fdba8" : "#006c49"}
-              dangerColor={isDark ? "#ffb4ab" : "#ba1a1a"}
+              handleColor="#ffb547"
+              trackColor={isDark ? "rgba(245, 241, 232, 0.14)" : "rgba(36, 36, 36, 0.10)"}
+              labelColor={isDark ? "rgba(245,241,232,0.88)" : undefined}
+              successColor={isDark ? "#5fd6a0" : "#1b7f56"}
+              dangerColor={isDark ? "#ff9c8f" : "#bf3626"}
               holdMs={950}
               onConfirm={async () => {
                 if (!subjName.trim()) throw new Error("Subject name is required.");
@@ -1004,11 +1005,11 @@ export function LearnPage() {
                 label="Slide to save note"
                 doneLabel="Note saved"
                 errorLabel="Add title & content"
-                handleColor="#1b435d"
-                trackColor={isDark ? "rgba(165, 203, 234, 0.16)" : "rgba(27, 67, 93, 0.12)"}
-                labelColor={isDark ? "rgba(214,228,240,0.88)" : undefined}
-                successColor={isDark ? "#6fdba8" : "#006c49"}
-                dangerColor={isDark ? "#ffb4ab" : "#ba1a1a"}
+                handleColor="#ffb547"
+                trackColor={isDark ? "rgba(245, 241, 232, 0.14)" : "rgba(36, 36, 36, 0.10)"}
+                labelColor={isDark ? "rgba(245,241,232,0.88)" : undefined}
+                successColor={isDark ? "#5fd6a0" : "#1b7f56"}
+                dangerColor={isDark ? "#ff9c8f" : "#bf3626"}
                 holdMs={950}
                 onConfirm={async () => {
                   if (!nTitle.trim() || !nContent.trim()) throw new Error("Title and content are required.");

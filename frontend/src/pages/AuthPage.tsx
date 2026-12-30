@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 import { RiseLogoMark } from "@/components/ui/BrandArt";
+import { TextDecode } from "@/components/ui/motion";
 import { Button, Input, ModalSheet } from "@/components/ui/primitives";
 import { DisabledHint, InlineError, SuccessNotice } from "@/components/ui/states";
 import { ApiError } from "@/lib/api";
@@ -115,7 +116,7 @@ export function AuthPage() {
           <RiseLogoMark size={80} className="rounded-[24px]" />
           <div className="flex flex-col gap-1">
             <h1 className="font-display text-[32px] font-bold leading-[1.18] tracking-[-0.02em] text-[var(--ink)]">
-              {isLogin ? "Welcome back" : "Create your account"}
+              <TextDecode text={isLogin ? "Welcome back" : "Create your account"} durationMs={420} />
             </h1>
             <p className="text-[14px] font-normal text-[var(--ink-muted)]">
               Become better, every day.
@@ -294,7 +295,7 @@ export function AuthPage() {
               type="button"
               onClick={() => switchMode(isLogin ? "signup" : "login")}
               disabled={submitting || succeeded}
-              className="font-semibold text-[var(--primary)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
+              className="font-semibold text-[var(--accent-text)] underline-offset-4 hover:underline cursor-pointer disabled:opacity-50"
             >
               {isLogin ? "Create account" : "Sign in"}
             </button>
