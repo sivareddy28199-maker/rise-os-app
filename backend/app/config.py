@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     )
     csrf_header_name: str = "X-Requested-With"
     csrf_header_value: str = "rise-os"
+    # Comma-separated proxy IPs allowed to supply X-Forwarded-For (empty = ignore spoofable headers)
+    trusted_proxies: str = ""
 
     # Official Google Gemini API (server-side only; never exposed to browser)
     gemini_api_key: str = ""
@@ -54,6 +56,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def trusted_proxy_list(self) -> set[str]:
+        return {p.strip() for p in self.trusted_proxies.split(",") if p.strip()}
 
     @property
     def resolved_secret_key(self) -> str:

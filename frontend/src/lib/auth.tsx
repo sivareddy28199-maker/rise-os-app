@@ -17,6 +17,19 @@ interface AuthCtx {
 
 const AuthContext = createContext<AuthCtx | null>(null);
 
+function clearApiCache() {
+  try {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.controller?.postMessage({ type: "CLEAR_API_CACHE" });
+    }
+    if (typeof caches !== "undefined") {
+      caches.delete("rise-os-api-v1").catch(() => {});
+    }
+  } catch {
+    // ignore environments without Cache API
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [targets, setTargets] = useState<UserTargets | null>(null);
@@ -54,18 +67,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
       setTargets(null);
       qc.clear();
+      clearApiCache();
     });
     return () => setUnauthorizedHandler(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const login = async (email: string, password: string) => {
+    clearApiCache();
     const data = await api.post<ProfilePayload>("/api/auth/login", { email, password });
     qc.clear();
     applyProfile(data);
   };
 
   const register = async (name: string, email: string, password: string, timezone = "Asia/Kolkata") => {
+    clearApiCache();
     const data = await api.post<ProfilePayload>("/api/auth/register", {
       name,
       email,
@@ -85,6 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setTargets(null);
     qc.clear();
+    clearApiCache();
   };
 
   return (

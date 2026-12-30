@@ -106,12 +106,24 @@ def _serialize_attempt_summary(a: QuizAttempt) -> dict:
 
 
 def _build_attempt_detail(db: Session, attempt: QuizAttempt, user_id: str) -> dict:
-    subj_map = {s.id: s for s in db.query(Subject).all()}
-    topic_map = {t.id: t for t in db.query(Topic).all()}
+    subj_map = {
+        s.id: s
+        for s in db.query(Subject)
+        .filter((Subject.is_system.is_(True)) | (Subject.user_id == user_id))
+        .all()
+    }
+    topic_map = {
+        t.id: t
+        for t in db.query(Topic)
+        .filter((Topic.is_system.is_(True)) | (Topic.user_id == user_id))
+        .all()
+    }
     q_ids = list(attempt.question_ids or [])
     q_map = {
         q.id: q
-        for q in db.query(Question).filter(Question.id.in_(q_ids)).all()
+        for q in db.query(Question)
+        .filter(Question.id.in_(q_ids), (Question.is_system.is_(True)) | (Question.user_id == user_id))
+        .all()
     } if q_ids else {}
 
     is_done = attempt.completed_at is not None
@@ -182,8 +194,18 @@ def list_questions(
     if q and q.strip():
         query = query.filter(Question.prompt.ilike(f"%{q.strip()}%"))
     rows = query.order_by(Question.is_system.asc(), Question.created_at.desc()).limit(limit).all()
-    subj_map = {s.id: s for s in db.query(Subject).all()}
-    topic_map = {t.id: t for t in db.query(Topic).all()}
+    subj_map = {
+        s.id: s
+        for s in db.query(Subject)
+        .filter((Subject.is_system.is_(True)) | (Subject.user_id == user.id))
+        .all()
+    }
+    topic_map = {
+        t.id: t
+        for t in db.query(Topic)
+        .filter((Topic.is_system.is_(True)) | (Topic.user_id == user.id))
+        .all()
+    }
     return {"questions": [_question_public(row, subj_map, topic_map, True) for row in rows]}
 
 
@@ -483,8 +505,18 @@ def submit_attempt(
 
     correct_marks, wrong_penalty, _ = _scoring_rules(attempt.mode)
     q_ids = list(attempt.question_ids or [])
-    q_map = {q.id: q for q in db.query(Question).filter(Question.id.in_(q_ids)).all()} if q_ids else {}
-    subj_map = {s.id: s for s in db.query(Subject).all()}
+    q_map = {
+        q.id: q
+        for q in db.query(Question)
+        .filter(Question.id.in_(q_ids), (Question.is_system.is_(True)) | (Question.user_id == user.id))
+        .all()
+    } if q_ids else {}
+    subj_map = {
+        s.id: s
+        for s in db.query(Subject)
+        .filter((Subject.is_system.is_(True)) | (Subject.user_id == user.id))
+        .all()
+    }
 
     clean_answers = {
         k: v for k, v in payload.answers.items() if k in set(q_ids) and (v is None or 0 <= v <= 3)

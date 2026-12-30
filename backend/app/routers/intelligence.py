@@ -44,9 +44,11 @@ def get_intelligence_status(
 
 @router.get("/health")
 async def get_intelligence_health(
+    user: User = Depends(get_current_user),
     service: GeminiService = Depends(get_gemini_service),
 ):
-    """Test the Gemini connection without exposing the API key."""
+    """Test the Gemini connection without exposing the API key (auth + rate-limited)."""
+    rate_limiter.check(f"intel-health:{user.id}", limit=5, window_seconds=60)
     return await service.check_connection()
 
 

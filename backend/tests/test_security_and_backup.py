@@ -61,3 +61,137 @@ def test_online_sqlite_backup_creates_restorable_gzip(app_ctx, tmp_path: Path):
         assert "ai_messages" not in tables
     finally:
         conn.close()
+    assert (backup_dir.stat().st_mode & 0o777) == 0o700
+    assert (gz_path.stat().st_mode & 0o777) == 0o600
+
+
+def test_security_csp_and_coop_headers(client):
+    res = client.get("/api/health")
+    assert res.status_code == 200
+    csp = res.headers.get("content-security-policy", "")
+    assert "script-src 'self'" in csp
+    assert "'unsafe-inline'" not in csp.split("style-src")[0]
+    assert res.headers.get("cross-origin-opener-policy") == "same-origin"
+    assert "microphone=()" in res.headers.get("permissions-policy", "")
+
+
+def test_gemini_health_requires_auth_and_is_rate_limited(app_ctx):
+    from app.routers.intelligence import get_gemini_service
+
+    client = app_ctx["client"]
+    app = app_ctx["app"]
+
+    # Unauthenticated request MUST be rejected
+    assert client.get("/api/intelligence/health").status_code == 401
+
+    class _StubGemini:
+        async def check_connection(self):
+            return {"ok": False, "configured": False, "connected": False}
+
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "Sec Tester", "email": "sectest@example.com", "password": "StrongPassword123!"},
+    )
+    assert reg.status_code == 201
+    tok = reg.json()["access_token"]
+    headers = {"Authorization": f"Bearer {tok}"}
+
+    app.dependency_overrides[get_gemini_service] = lambda: _StubGemini()
+    try:
+        for _ in range(5):
+            r = client.get("/api/intelligence/health", headers=headers)
+            assert r.status_code == 200
+        limited = client.get("/api/intelligence/health", headers=headers)
+        assert limited.status_code == 429
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_spoofed_x_forwarded_for_ignored_without_trusted_proxy(app_ctx, monkeypatch):
+    from app import config
+    from app.security import rate_limiter
+
+    monkeypatch.setenv("RATE_LIMIT_AUTH_PER_MIN", "5")
+    config.get_settings.cache_clear()
+    rate_limiter.reset()
+    client = app_ctx["client"]
+    # Exhaust auth IP limit by spoofing rotating X-Forwarded-For values
+    statuses = []
+    for i in range(8):
+        r = client.post(
+            "/api/auth/login",
+            json={"email": f"user{i}@example.com", "password": "wrongpassword"},
+            headers={"X-Forwarded-For": f"10.0.0.{i + 1}"},
+        )
+        statuses.append(r.status_code)
+    assert 429 in statuses
+    config.get_settings.cache_clear()
+
+
+def test_jwt_revoked_on_password_change_and_logout(app_ctx):
+    client = app_ctx["client"]
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "Token User", "email": "tokenuser@example.com", "password": "OldPassword123!"},
+    )
+    assert reg.status_code == 201
+    old_token = reg.json()["access_token"]
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {old_token}"}).status_code == 200
+
+    pw = client.post(
+        "/api/auth/change-password",
+        json={"current_password": "OldPassword123!", "new_password": "NewPassword456!"},
+        headers={"Authorization": f"Bearer {old_token}"},
+    )
+    assert pw.status_code == 200
+    new_token = pw.json()["access_token"]
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {old_token}"}).status_code == 401
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_token}"}).status_code == 200
+
+    lo = client.post("/api/auth/logout", headers={"Authorization": f"Bearer {new_token}"})
+    assert lo.status_code == 200
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_token}"}).status_code == 401
+
+
+def test_article_source_url_rejects_javascript_scheme(app_ctx):
+    client = app_ctx["client"]
+    reg = client.post(
+        "/api/auth/register",
+        json={"name": "XSS Test", "email": "xsstest@example.com", "password": "StrongPassword123!"},
+    )
+    assert reg.status_code == 201
+    headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
+
+    bad = client.post(
+        "/api/learn/articles",
+        json={
+            "title": "Bad Link",
+            "summary": "test",
+            "source_url": "javascript:alert(1)",
+        },
+        headers=headers,
+    )
+    assert bad.status_code == 422
+
+    bad_data = client.post(
+        "/api/learn/articles",
+        json={
+            "title": "Bad Data",
+            "summary": "test",
+            "source_url": "data:text/html,<script>alert(1)</script>",
+        },
+        headers=headers,
+    )
+    assert bad_data.status_code == 422
+
+    ok = client.post(
+        "/api/learn/articles",
+        json={
+            "title": "Good Link",
+            "summary": "test",
+            "source_url": "https://pib.gov.in/indexd.aspx",
+        },
+        headers=headers,
+    )
+    assert ok.status_code == 201
+

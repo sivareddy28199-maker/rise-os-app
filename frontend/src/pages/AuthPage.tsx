@@ -341,7 +341,15 @@ export function AuthPage() {
           </p>
           <p>
             You can reset your progress or permanently delete your account and associated records
-            at any time under Profile → Privacy &amp; Security.
+            at any time under Profile → Account &amp; Security.
+          </p>
+          <p className="pt-1 flex flex-wrap gap-3 text-[12.5px]">
+            <a href="/privacy-policy.html" target="_blank" rel="noopener noreferrer" className="text-[var(--accent-text)] font-semibold underline underline-offset-2">
+              Full Privacy Policy
+            </a>
+            <a href="/account-deletion.html" target="_blank" rel="noopener noreferrer" className="text-[var(--accent-text)] font-semibold underline underline-offset-2">
+              Account Deletion Guide
+            </a>
           </p>
         </div>
       </ModalSheet>

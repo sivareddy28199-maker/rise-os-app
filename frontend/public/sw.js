@@ -1,8 +1,10 @@
-/* RISE OS Service Worker — offline app shell & safe network-first API handling */
-const CACHE_NAME = "rise-os-shell-v36";
+/* RISE OS Service Worker — offline app shell & isolated, account-safe API caching */
+const SHELL_CACHE = "rise-os-shell-v37";
+const API_CACHE = "rise-os-api-v1";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
+  "/theme-init.js",
   "/manifest.webmanifest",
   "/brand/rise-os-mark.svg",
   "/brand/rise-os-logo.png",
@@ -18,10 +20,22 @@ const SHELL_ASSETS = [
   "/icons/maskable-512.png",
 ];
 
+// Never cache auth, exports, AI endpoints, or health probes on device storage
+const NO_CACHE_API_PREFIXES = [
+  "/api/auth/",
+  "/api/profile/export",
+  "/api/intelligence/",
+  "/api/health",
+];
+
+function shouldCacheApiPath(pathname) {
+  return !NO_CACHE_API_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(SHELL_CACHE)
       .then((cache) => cache.addAll(SHELL_ASSETS))
       .then(() => self.skipWaiting())
   );
@@ -32,10 +46,21 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+        Promise.all(
+          keys
+            .filter((k) => k !== SHELL_CACHE && k !== API_CACHE)
+            .map((k) => caches.delete(k))
+        )
       )
       .then(() => self.clients.claim())
   );
+});
+
+// Clear per-user cached API responses on sign-in, sign-up, logout, or 401
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "CLEAR_API_CACHE") {
+    event.waitUntil(caches.delete(API_CACHE));
+  }
 });
 
 self.addEventListener("fetch", (event) => {
@@ -46,18 +71,22 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   if (url.origin !== self.location.origin) return;
 
-  // API GETs: network-first, fall back to cached GET response only if offline
+  // API GETs: network-first; only cache non-sensitive GETs into dedicated API_CACHE
   if (url.pathname.startsWith("/api/")) {
+    if (!shouldCacheApiPath(url.pathname)) {
+      event.respondWith(fetch(request));
+      return;
+    }
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok && !url.pathname.startsWith("/api/auth/")) {
+          if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            caches.open(API_CACHE).then((cache) => cache.put(request, clone));
           }
           return res;
         })
-        .catch(() => caches.match(request))
+        .catch(() => caches.open(API_CACHE).then((cache) => cache.match(request)))
     );
     return;
   }
@@ -77,7 +106,7 @@ self.addEventListener("fetch", (event) => {
         .then((res) => {
           if (res.ok) {
             const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
           }
           return res;
         })

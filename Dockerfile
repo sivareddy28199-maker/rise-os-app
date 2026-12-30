@@ -20,8 +20,12 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
-RUN mkdir -p /app/backend/data /app/backend/data/backups
+RUN addgroup --system appgroup && adduser --system --ingroup appgroup --no-create-home appuser \
+    && mkdir -p /app/backend/data /app/backend/data/backups \
+    && chown -R appuser:appgroup /app/backend/data \
+    && chmod 700 /app/backend/data /app/backend/data/backups
 VOLUME ["/app/backend/data"]
 
+USER appuser
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -397,6 +397,17 @@ class StudySessionUpdate(BaseModel):
     topic_id: str | None = None
 
 
+def _validate_http_url(v: str | None) -> str | None:
+    if v is None:
+        return None
+    cleaned = v.strip()
+    if not cleaned:
+        return None
+    if not re.match(r"^https?://", cleaned, re.IGNORECASE):
+        raise ValueError("Source URL must start with http:// or https://")
+    return cleaned
+
+
 class ArticleCreate(BaseModel):
     content_type: Literal["static_gk", "current_affairs"] = "current_affairs"
     title: str = Field(min_length=1, max_length=240)
@@ -411,6 +422,11 @@ class ArticleCreate(BaseModel):
     def check_d(cls, v: str | None) -> str | None:
         return validate_date_str(v)
 
+    @field_validator("source_url")
+    @classmethod
+    def check_url(cls, v: str | None) -> str | None:
+        return _validate_http_url(v)
+
 
 class ArticleUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=240)
@@ -419,6 +435,16 @@ class ArticleUpdate(BaseModel):
     published_date: str | None = None
     source_label: str | None = Field(default=None, max_length=120)
     source_url: str | None = Field(default=None, max_length=400)
+
+    @field_validator("published_date")
+    @classmethod
+    def check_d(cls, v: str | None) -> str | None:
+        return validate_date_str(v)
+
+    @field_validator("source_url")
+    @classmethod
+    def check_url(cls, v: str | None) -> str | None:
+        return _validate_http_url(v)
 
 
 class ArticleStateUpdate(BaseModel):

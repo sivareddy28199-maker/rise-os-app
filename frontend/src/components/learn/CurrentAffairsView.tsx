@@ -209,11 +209,11 @@ export function CurrentAffairsView() {
               <div className="pt-2.5 border-t border-[var(--line)] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-[10.5px] text-[var(--ink-subtle)] truncate">{a.source_label}</span>
-                  {a.source_url && (
+                  {a.source_url && /^https?:\/\//i.test(a.source_url.trim()) && (
                     <a
-                      href={a.source_url}
+                      href={a.source_url.trim()}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="text-[var(--accent)]"
                       aria-label="Open source link"
                     >

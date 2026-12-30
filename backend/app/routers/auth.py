@@ -18,8 +18,10 @@ from app.security import (
     clear_session_cookie,
     client_ip,
     create_access_token,
+    decode_access_token_claims,
     get_current_user,
     hash_password,
+    hash_rate_key,
     rate_limiter,
     set_session_cookie,
     verify_password,
@@ -68,13 +70,14 @@ def register(
         password_hash=hash_password(payload.password),
         avatar_initials=_initials(payload.name),
         timezone=tz_name,
+        token_version=0,
     )
     user.targets = UserTarget()
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    token = create_access_token(user.id, settings)
+    token = create_access_token(user.id, settings, token_version=user.token_version)
     set_session_cookie(response, token, settings)
     return {**_user_payload(user), "access_token": token}
 
@@ -89,6 +92,7 @@ def login(
 ):
     rate_limiter.check(f"auth:{client_ip(request)}", settings.rate_limit_auth_per_min)
     email = payload.email.strip().lower()
+    rate_limiter.check(f"login-email:{hash_rate_key(email)}", limit=10, window_seconds=60)
     user = db.query(User).filter(User.email == email).first()
     if not user or not verify_password(payload.password, user.password_hash):
         raise HTTPException(
@@ -101,13 +105,36 @@ def login(
         db.commit()
         db.refresh(user)
 
-    token = create_access_token(user.id, settings)
+    token = create_access_token(user.id, settings, token_version=int(user.token_version or 0))
     set_session_cookie(response, token, settings)
     return {**_user_payload(user), "access_token": token}
 
 
 @router.post("/logout")
-def logout(response: Response, settings: Settings = Depends(get_settings)):
+def logout(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+):
+    # Best-effort server-side revocation of the presented token (cookie or Bearer)
+    token: str | None = None
+    auth_header = request.headers.get("Authorization", "")
+    if auth_header.lower().startswith("bearer "):
+        token = auth_header[7:].strip()
+    elif cookie_tok := request.cookies.get(settings.cookie_name):
+        # Require CSRF header before revoking via cookie to avoid logout CSRF
+        if request.headers.get(settings.csrf_header_name, "") == settings.csrf_header_value:
+            token = cookie_tok
+    if token:
+        try:
+            user_id, tv = decode_access_token_claims(token, settings)
+            user = db.get(User, user_id)
+            if user and int(user.token_version or 0) == tv:
+                user.token_version = int(user.token_version or 0) + 1
+                db.commit()
+        except HTTPException:
+            pass
     clear_session_cookie(response, settings)
     return {"ok": True}
 
@@ -120,14 +147,22 @@ def me(user: User = Depends(get_current_user)):
 @router.post("/change-password")
 def change_password(
     payload: ChangePasswordRequest,
+    response: Response,
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
 ):
+    rate_limiter.check(f"pw-change:{user.id}", limit=10, window_seconds=60)
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect.")
     user.password_hash = hash_password(payload.new_password)
+    user.token_version = int(user.token_version or 0) + 1
     db.commit()
-    return {"ok": True, "message": "Password updated."}
+    db.refresh(user)
+    # Re-issue a fresh session token for the active device while revoking all old ones
+    token = create_access_token(user.id, settings, token_version=user.token_version)
+    set_session_cookie(response, token, settings)
+    return {"ok": True, "message": "Password updated.", "access_token": token}
 
 
 @router.delete("/account")
@@ -138,6 +173,7 @@ def delete_account(
     user: User = Depends(get_current_user),
     settings: Settings = Depends(get_settings),
 ):
+    rate_limiter.check(f"acct-del:{user.id}", limit=5, window_seconds=60)
     if not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Password confirmation failed.")
     db.delete(user)

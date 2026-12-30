@@ -45,7 +45,33 @@ def create_app() -> FastAPI:
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
-        response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(self), camera=(self)")
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=(self)")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: blob: https:; "
+            "font-src 'self' data:; "
+            "connect-src 'self' https:; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'; "
+            "object-src 'none'",
+        )
+        is_https = (
+            settings.cookie_secure
+            or request.url.scheme == "https"
+            or (
+                (request.client.host if request.client else "") in settings.trusted_proxy_list
+                and request.headers.get("x-forwarded-proto", "").lower() == "https"
+            )
+        )
+        if is_https:
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
         return response
 
     @app.get("/api/health")
@@ -54,8 +80,8 @@ def create_app() -> FastAPI:
             with SessionLocal() as db:
                 db.execute(text("SELECT 1"))
             return {"status": "ok", "database": "ok"}
-        except Exception as exc:
-            return JSONResponse(status_code=503, content={"status": "error", "database": str(exc)})
+        except Exception:
+            return JSONResponse(status_code=503, content={"status": "error", "database": "unavailable"})
 
     # Register domain routers dynamically as modules are added
     for mod_name in ("auth", "profile", "routines", "learn", "quizzes", "dashboard", "analytics", "intelligence"):
@@ -75,14 +101,27 @@ def create_app() -> FastAPI:
         if icons_dir.exists():
             app.mount("/icons", StaticFiles(directory=str(icons_dir)), name="icons")
 
+        no_cache_names = {
+            "sw.js",
+            "index.html",
+            "manifest.webmanifest",
+            "privacy-policy.html",
+            "account-deletion.html",
+        }
+
         @app.get("/{full_path:path}")
         def serve_spa(full_path: str):
             if full_path.startswith("api/"):
                 raise HTTPException(status_code=404, detail="API endpoint not found.")
             candidate = (dist_dir / full_path).resolve()
             if full_path and candidate.is_file() and dist_dir.resolve() in candidate.parents:
-                return FileResponse(str(candidate))
-            return FileResponse(str(dist_dir / "index.html"))
+                resp = FileResponse(str(candidate))
+                if candidate.name in no_cache_names:
+                    resp.headers["Cache-Control"] = "no-cache"
+                return resp
+            resp = FileResponse(str(dist_dir / "index.html"))
+            resp.headers["Cache-Control"] = "no-cache"
+            return resp
 
     return app
 

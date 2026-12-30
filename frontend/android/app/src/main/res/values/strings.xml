@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rise OS</string>
+    <string name="title_activity_main">Rise OS</string>
+    <string name="package_name">com.riseos.app</string>
+    <string name="custom_url_scheme">com.riseos.app</string>
+</resources>

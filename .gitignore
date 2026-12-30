@@ -35,3 +35,15 @@ frontend/.vite/
 .superpowers/
 *.log
 .DS_Store
+
+# Android / Google Play Signing (NEVER commit keystores or build secrets)
+*.jks
+*.keystore
+*.aab
+*.apk
+keystore.properties
+frontend/android/local.properties
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/captures/

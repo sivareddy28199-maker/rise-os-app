@@ -9,6 +9,29 @@ export class ApiError extends Error {
   }
 }
 
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (!raw) return "";
+  // Enforce HTTPS in production builds except explicit loopback dev endpoints
+  const isLoopback = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(raw);
+  if (raw.startsWith("https://") || isLoopback) {
+    return raw;
+  }
+  if (import.meta.env.PROD) {
+    console.warn("Ignoring insecure non-HTTPS VITE_API_BASE_URL in production build.");
+    return "";
+  }
+  return raw;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+const DEFAULT_REQUEST_TIMEOUT_MS = 20_000;
+
+let nativeBearerToken: string | null = null;
+export function setNativeBearerToken(token: string | null) {
+  nativeBearerToken = token;
+}
+
 let onUnauthorized: (() => void) | null = null;
 export function setUnauthorizedHandler(fn: (() => void) | null) {
   onUnauthorized = fn;
@@ -20,21 +43,36 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!headers.has("X-Requested-With")) {
     headers.set("X-Requested-With", "rise-os");
   }
+  if (nativeBearerToken && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${nativeBearerToken}`);
+  }
   if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
+  const controller = !init.signal ? new AbortController() : null;
+  const timeoutId = controller
+    ? window.setTimeout(() => controller.abort(), DEFAULT_REQUEST_TIMEOUT_MS)
+    : null;
+
   let res: Response;
   try {
-    res = await fetch(path, {
+    const targetUrl = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+    res = await fetch(targetUrl, {
       ...init,
       method,
       headers,
       credentials: "include",
+      signal: init.signal ?? controller?.signal,
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new ApiError(0, "Request cancelled.");
+      throw new ApiError(
+        0,
+        init.signal
+          ? "Request cancelled."
+          : "Request timed out. Please check your connection and try again."
+      );
     }
     throw new ApiError(
       0,
@@ -42,6 +80,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         ? "Could not reach the RISE OS server. Please verify the backend is running."
         : "You are offline. Changes cannot be saved until you reconnect."
     );
+  } finally {
+    if (timeoutId !== null) {
+      window.clearTimeout(timeoutId);
+    }
   }
 
   if (res.status === 401 && !path.startsWith("/api/auth/login") && !path.startsWith("/api/auth/register")) {

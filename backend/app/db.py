@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from collections.abc import Generator
 from pathlib import Path
 
@@ -12,6 +13,24 @@ from app.config import get_settings
 
 class Base(DeclarativeBase):
     pass
+
+
+def _harden_db_permissions(db_path: Path | str) -> None:
+    path_str = str(db_path)
+    if path_str == ":memory:":
+        return
+    p = Path(path_str)
+    for target, mode in (
+        (p.parent, 0o700),
+        (p, 0o600),
+        (Path(f"{path_str}-wal"), 0o600),
+        (Path(f"{path_str}-shm"), 0o600),
+    ):
+        try:
+            if target.exists():
+                os.chmod(target, mode)
+        except OSError:
+            pass
 
 
 def _configure_sqlite(dbapi_connection, _connection_record) -> None:
@@ -54,6 +73,7 @@ def init_db(target_engine: Engine | None = None) -> None:
     eng = target_engine or engine
     Base.metadata.create_all(bind=eng)
     _ensure_column(eng, "users", "avatar_data", "TEXT")
+    _ensure_column(eng, "users", "token_version", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(eng, "user_targets", "language", "VARCHAR(16) NOT NULL DEFAULT 'en'")
     _ensure_column(eng, "notes", "is_ai_generated", "BOOLEAN NOT NULL DEFAULT 0")
     _ensure_column(eng, "notes", "structured_content", "TEXT")
@@ -61,6 +81,8 @@ def init_db(target_engine: Engine | None = None) -> None:
         conn.exec_driver_sql("DROP TABLE IF EXISTS ai_pending_actions")
         conn.exec_driver_sql("DROP TABLE IF EXISTS ai_messages")
         conn.exec_driver_sql("DROP TABLE IF EXISTS ai_conversations")
+    if eng.url.database:
+        _harden_db_permissions(eng.url.database)
 
 
 def get_db() -> Generator[Session, None, None]:

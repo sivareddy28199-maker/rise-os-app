@@ -4,7 +4,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
 import { Toaster } from "sonner";
 import { App } from "@/App";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { AuthProvider } from "@/lib/auth";
+import { hideNativeSplash, initNativeLifecycle, syncNativeStatusBar } from "@/lib/native";
 import { ThemeProvider, useTheme } from "@/lib/theme";
 import "@fontsource/red-hat-text/600.css";
 import "@fontsource/red-hat-text/700.css";
@@ -34,6 +36,27 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function NativeBridge() {
+  const { resolvedTheme } = useTheme();
+  React.useEffect(() => {
+    void syncNativeStatusBar(resolvedTheme);
+  }, [resolvedTheme]);
+  React.useEffect(() => {
+    void hideNativeSplash();
+    return initNativeLifecycle({
+      onResume: () => {
+        queryClient.invalidateQueries({ refetchType: "active" }).catch(() => {});
+      },
+      onNetworkChange: (connected) => {
+        if (connected) {
+          queryClient.invalidateQueries({ refetchType: "active" }).catch(() => {});
+        }
+      },
+    });
+  }, []);
+  return null;
+}
 
 function ThemedToaster() {
   const { resolvedTheme } = useTheme();
@@ -96,13 +119,16 @@ if ("serviceWorker" in navigator) {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <App />
-          <ThemedToaster />
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <NativeBridge />
+          <AuthProvider>
+            <App />
+            <ThemedToaster />
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 );

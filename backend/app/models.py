@@ -35,6 +35,7 @@ class User(Base):
     bio: Mapped[str] = mapped_column(String(400), default="", nullable=False)
     avatar_initials: Mapped[str] = mapped_column(String(4), default="RO", nullable=False)
     avatar_data: Mapped[str | None] = mapped_column(Text, nullable=True)
+    token_version: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), default=DEFAULT_TIMEZONE, nullable=False)
     created_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, nullable=False)
     updated_at: Mapped[str] = mapped_column(String(40), default=utc_now_iso, onupdate=utc_now_iso, nullable=False)
