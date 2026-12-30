@@ -15,7 +15,7 @@ services:
       SECRET_KEY: ${SECRET_KEY:?Set a strong 32+ char SECRET_KEY in .env.production}
       COOKIE_SECURE: "true"
       CORS_ORIGINS: https://${RISE_DOMAIN:?Set RISE_DOMAIN in .env.production},https://localhost
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.18.0.0/16}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-172.28.0.0/24}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-45}
@@ -51,6 +51,7 @@ services:
   backup:
     image: python:3.12-slim
     container_name: rise-os-backup
+    user: "1001:1001"
     restart: unless-stopped
     depends_on:
       rise-os:
@@ -67,7 +68,9 @@ services:
       - |
         while true; do
           if [ -f /data/rise_os.db ]; then
-            python3 /scripts/backup.py --db /data/rise_os.db --out /data/backups --keep "$${BACKUP_KEEP:-14}" || true
+            if ! python3 /scripts/backup.py --db /data/rise_os.db --out /data/backups --keep "$${BACKUP_KEEP:-14}"; then
+              echo "ERROR: SQLite backup failed at $$(date -u +%Y-%m-%dT%H:%M:%SZ)" >&2
+            fi
           fi
           sleep "$${BACKUP_INTERVAL_SECONDS:-86400}"
         done
@@ -82,3 +85,6 @@ volumes:
 networks:
   rise_internal:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

@@ -19,7 +19,9 @@
 # Keep Capacitor plugin annotations and reflection entry points safe under R8
 -keepattributes *Annotation*,Signature,SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+-keep class com.getcapacitor.annotation.** { *; }
+-keep class com.getcapacitor.PluginMethod { *; }
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
--keepclassmembers class com.riseos.app.SecureTokenPlugin {
-    @com.getcapacitor.PluginMethod <methods>;
+-keepclassmembers class * extends com.getcapacitor.Plugin {
+    @com.getcapacitor.PluginMethod public <methods>;
 }

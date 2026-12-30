@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/ ./
 COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 
-RUN addgroup --system appgroup && adduser --system --ingroup appgroup --no-create-home appuser \
+RUN addgroup --system --gid 1001 appgroup && adduser --system --uid 1001 --gid 1001 --no-create-home appuser \
     && mkdir -p /app/backend/data /app/backend/data/backups \
     && chown -R appuser:appgroup /app/backend/data \
     && chmod 700 /app/backend/data /app/backend/data/backups
