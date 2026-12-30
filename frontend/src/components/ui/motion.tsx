@@ -402,49 +402,7 @@ export function SwipeActionRow({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. Collapse Remove Container                                               */
-/* Smooth height + opacity + scale collapse when removing list items.         */
-/* -------------------------------------------------------------------------- */
-export function CollapseRemove({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      layout={!reduced}
-      initial={reduced ? false : { opacity: 0, y: 8, scale: 0.99 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={
-        reduced
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              height: 0,
-              scale: 0.96,
-              marginTop: 0,
-              marginBottom: 0,
-              overflow: "hidden",
-              transition: {
-                height: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
-                opacity: { duration: 0.16, ease: "easeOut" },
-                scale: { duration: 0.2 },
-              },
-            }
-      }
-      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* 6. Drag Handle Visual                                                      */
+/* 5. Drag Handle Visual                                                      */
 /* Subtle touch-safe handle for Reorder.Item drag-lift reordering.            */
 /* -------------------------------------------------------------------------- */
 export function DragHandle({

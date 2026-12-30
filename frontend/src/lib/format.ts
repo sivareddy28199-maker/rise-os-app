@@ -35,17 +35,6 @@ export function formatShortDate(isoDate: string | null | undefined): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 }
 
-export function formatDateTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const day = formatShortDate(iso);
-  const time = d.toLocaleTimeString("en-IN", {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-  return `${day}, ${time}`;
-}
-
 export function userInitials(name?: string | null, email?: string | null, fallback?: string | null): string {
   const source = (name || "").trim();
   if (source) {

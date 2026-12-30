@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import { AlertCircle, CheckCircle2, Info, Loader2, RefreshCw, WifiOff } from "lucide-react";
 import { Button, Skeleton, SurfaceCard } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
@@ -155,32 +155,8 @@ export function DisabledHint({
 }
 
 /* -------------------------------------------------------------------------- */
-/* Inline Success Flash Banner & Hook                                         */
+/* Inline Success Flash Banner                                                */
 /* -------------------------------------------------------------------------- */
-export function useSavedFlash(durationMs = 2000) {
-  const [savedLabel, setSavedLabel] = useState<string | null>(null);
-  const timerRef = useRef<number>(0);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const trigger = (label = "Saved") => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    setSavedLabel(label);
-    timerRef.current = window.setTimeout(() => setSavedLabel(null), durationMs);
-  };
-
-  const clear = () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    setSavedLabel(null);
-  };
-
-  return { savedLabel, isSaved: Boolean(savedLabel), trigger, clear };
-}
-
 export function SuccessNotice({
   message,
   className,
@@ -373,16 +349,6 @@ export function LearnSubjectsSkeleton() {
   );
 }
 
-export function CalendarSkeleton() {
-  return (
-    <div className="grid grid-cols-7 gap-1.5" aria-busy="true" aria-label="Loading calendar">
-      {Array.from({ length: 35 }).map((_, i) => (
-        <Skeleton key={i} className="h-[46px] w-full rounded-xl" />
-      ))}
-    </div>
-  );
-}
-
 export function ProgressSkeleton() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading analytics">
@@ -421,24 +387,6 @@ export function ProgressSkeleton() {
           <Skeleton className="h-4 w-36 rounded-lg" />
           <Skeleton className="h-36 w-full rounded-xl" />
         </SurfaceCard>
-      </div>
-    </div>
-  );
-}
-
-export function ChatMessagesSkeleton() {
-  return (
-    <div className="space-y-4 pt-2" aria-busy="true" aria-label="Loading conversation">
-      <Skeleton className="h-6 w-36 rounded-full" />
-      <div className="flex justify-end">
-        <Skeleton className="h-12 w-2/3 rounded-[20px]" />
-      </div>
-      <div className="space-y-2 max-w-[85%]">
-        <Skeleton className="h-5 w-16 rounded-full" />
-        <Skeleton className="h-24 w-full rounded-[20px]" />
-      </div>
-      <div className="flex justify-end">
-        <Skeleton className="h-10 w-1/2 rounded-[20px]" />
       </div>
     </div>
   );

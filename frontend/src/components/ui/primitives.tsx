@@ -29,16 +29,6 @@ export function SurfaceCard({
   );
 }
 
-export function GlassChrome({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return <div className={cn("glass-chrome rounded-[24px]", className)}>{children}</div>;
-}
-
 /* -------------------------------------------------------------------------- */
 /* Buttons (Exact Reference Pill System)                                      */
 /* -------------------------------------------------------------------------- */

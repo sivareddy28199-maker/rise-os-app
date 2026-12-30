@@ -11,7 +11,6 @@ from app.models import (
     HabitLog,
     QuestionHistory,
     QuizAttempt,
-    Reminder,
     RevisionItem,
     RoutineLog,
     StudySession,

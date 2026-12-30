@@ -24,7 +24,7 @@ function resolveApiBaseUrl(): string {
   return raw;
 }
 
-export const API_BASE_URL = resolveApiBaseUrl();
+const API_BASE_URL = resolveApiBaseUrl();
 const DEFAULT_REQUEST_TIMEOUT_MS = 20_000;
 
 let nativeBearerToken: string | null = null;

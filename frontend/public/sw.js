@@ -1,14 +1,11 @@
 /* RISE OS Service Worker — offline app shell & isolated, account-safe API caching */
-const SHELL_CACHE = "rise-os-shell-v37";
+const SHELL_CACHE = "rise-os-shell-v38";
 const API_CACHE = "rise-os-api-v1";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
   "/theme-init.js",
   "/manifest.webmanifest",
-  "/brand/rise-os-mark.svg",
-  "/brand/rise-os-logo.png",
-  "/brand/rise-os-emblem.png",
   "/icons/favicon.svg",
   "/icons/favicon-32.png",
   "/icons/apple-touch-icon.png",

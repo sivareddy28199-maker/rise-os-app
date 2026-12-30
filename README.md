@@ -12,7 +12,7 @@ A complete, standalone, mobile-first installable **PWA** built with **React + Ty
 5. **Profile** — Editable profile & photo, custom daily targets, Light / Dark theme toggle, notification preferences, language preference, password change, scoped Reset, and account deletion.
 
 ## Server-Side Gemini Intelligence
-Powered by the official **Google Gemini API** (`google-genai` SDK, `GEMINI_API_KEY`, `GEMINI_MODEL`, `store=False`). The API key stays strictly on the backend and is never exposed to clients. Health check: `GET /api/intelligence/health`.
+Powered by the official **Google Gemini API** (`google-genai` SDK, `GEMINI_API_KEY`, `GEMINI_MODEL`, `store=False`). The API key stays strictly on the backend and is never exposed to clients. Authenticated health check: `GET /api/intelligence/health`.
 
 ## Quick Start (Local)
 
@@ -22,9 +22,9 @@ cd backend
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 
-# Frontend setup
+# Frontend setup (npm standardized with reproducible lockfile)
 cd ../frontend
-bun install   # or npm install
+npm ci
 
 # Start both together
 cd ..
@@ -40,11 +40,11 @@ Or run the unified same-origin production server locally:
 ## Tests & Build
 
 ```bash
-# Backend pytest suite (auth, isolation, 100-Q mock, smart learning & caching, backups)
+# Backend pytest suite (auth, isolation, 100-Q mock, smart learning & caching, security, backups)
 cd backend && .venv/bin/pytest tests/ -v
 
 # Frontend typecheck & production build
-cd frontend && bun run typecheck && bun run build
+cd frontend && npm run typecheck && npm run build
 ```
 
 See [docs/deployment.md](docs/deployment.md) for HTTPS deployment, Android PWA installation, and automated SQLite backups.

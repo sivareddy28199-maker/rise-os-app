@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import pytest
-
 from app.main import app
 from app.routers.intelligence import get_gemini_service
 

@@ -99,20 +99,6 @@ export function RiseBrandLockup({
   );
 }
 
-export function ScoreMountainArt({ className = "w-28 h-20" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 140 92" className={className} fill="none" aria-hidden="true">
-      <path d="M12 88 L46 38 L78 88 Z" fill="#b5afa3" fillOpacity="0.65" />
-      <path d="M40 88 L88 22 L134 88 Z" fill="#242424" fillOpacity="0.92" />
-      <path d="M74 41 L88 22 L101 41 L92 36 L88 42 L83 36 Z" fill="#f5f1e8" fillOpacity="0.95" />
-      <line x1="88" y1="22" x2="88" y2="6" stroke="#242424" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M88 7 L103 11.5 L88 16 Z" fill="#ffb547" />
-      <path d="M52 78 Q82 72 114 48" stroke="#635f58" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d="M105 46 L118 44 L114 57 Z" fill="#ffb547" />
-    </svg>
-  );
-}
-
 export function ChecklistArt({ className = "w-16 h-16" }: { className?: string }) {
   return (
     <svg viewBox="0 0 72 72" className={className} fill="none" aria-hidden="true">
@@ -163,17 +149,6 @@ export function BooksStackArt({ className = "w-14 h-12" }: { className?: string 
       <path d="M12 16 L34 24 L52 15 L30 7 Z" fill="#ffb547" />
       <path d="M12 16 L34 24 L34 29.5 L12 21.5 Z" fill="#c77d0f" />
       <path d="M34 24 L52 15 L52 20.5 L34 29.5 Z" fill="#ffefd1" />
-    </svg>
-  );
-}
-
-export function GradCapArt({ className = "w-14 h-12" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 64 52" className={className} fill="none" aria-hidden="true">
-      <path d="M16 24 V35 C16 40 24 44 32 44 C40 44 48 40 48 35 V24" fill="#242424" />
-      <path d="M4 19 L32 8 L60 19 L32 30 Z" fill="#635f58" />
-      <path d="M52 22 V35" stroke="#b5afa3" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="52" cy="36" r="3" fill="#ffb547" />
     </svg>
   );
 }
