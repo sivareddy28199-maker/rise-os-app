@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ChevronRight, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, ChevronRight, RefreshCw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { useOnlineStatus } from "@/lib/pwa";
@@ -156,25 +156,54 @@ export function AIInsightsCard() {
         </div>
       </div>
 
-      {/* Body — single crisp observation with smooth transition */}
-      <div className="mt-2.5 pl-1.5 min-h-[38px] flex items-center" aria-live="polite">
+      {/* Body — balanced, human observation with genuine positives + improvement notes */}
+      <div className="mt-2.5 pl-1.5 min-h-[38px]" aria-live="polite">
         {insightsQ.isLoading ? (
           <div className="w-full space-y-2 py-0.5" aria-hidden="true">
             <div className="h-3 w-[88%] rounded-full bg-[#242424]/10 dark:bg-[#f5f1e8]/10 animate-pulse" />
-            <div className="h-3 w-[58%] rounded-full bg-[#242424]/8 dark:bg-[#f5f1e8]/8 animate-pulse" />
+            <div className="h-3 w-[64%] rounded-full bg-[#242424]/8 dark:bg-[#f5f1e8]/8 animate-pulse" />
           </div>
         ) : active ? (
           <AnimatePresence mode="wait" initial={false}>
-            <motion.p
+            <motion.div
               key={`msg-${safeIndex}-${active.message}`}
               initial={reduced ? false : { opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[13.5px] sm:text-[14px] leading-[1.5] font-medium text-[var(--ink)] text-left"
+              className="space-y-2.5"
             >
-              {active.message}
-            </motion.p>
+              <p className="text-[13.5px] sm:text-[14px] leading-[1.48] font-semibold text-[var(--ink)] text-left">
+                {active.message}
+              </p>
+
+              {(active.highlights?.length || active.improvements?.length) ? (
+                <div className="space-y-1.5 pt-1 border-t border-[#242424]/[0.07] dark:border-[#f5f1e8]/[0.08]">
+                  {active.highlights?.map((item, i) => (
+                    <div
+                      key={`pos-${i}`}
+                      className="flex items-start gap-2 text-[12.5px] leading-[1.45] text-[var(--ink)]"
+                    >
+                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--success-soft)] text-[var(--on-success-soft)]">
+                        <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                      </span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                  {active.improvements?.map((item, i) => (
+                    <div
+                      key={`imp-${i}`}
+                      className="flex items-start gap-2 text-[12.5px] leading-[1.45] text-[var(--ink-muted)]"
+                    >
+                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                        <ArrowUpRight className="h-2.5 w-2.5" strokeWidth={2.8} />
+                      </span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </motion.div>
           </AnimatePresence>
         ) : data?.needs_data ? (
           <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)]">
@@ -206,7 +235,7 @@ export function AIInsightsCard() {
       {/* Subtle progress dots when multiple observations exist */}
       {insights.length > 1 && (
         <div
-          className="mt-2.5 pl-1.5 flex items-center gap-1.5"
+          className="mt-3 pl-1.5 flex items-center gap-1.5"
           role="tablist"
           aria-label="Choose insight"
         >

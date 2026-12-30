@@ -314,13 +314,22 @@ def test_home_ai_insights_honest_states_and_caching(app_ctx):
         "insights": [
             {
                 "category": "Performance",
-                "message": "You have 1 high-priority study task lined up today. Completing it early builds momentum.",
+                "message": "Nice work—you have 1 high-priority study task lined up today!",
                 "tone": "neutral",
+                "highlights": [
+                    "You planned a clear high-priority task for today.",
+                    "Starting with one focused priority keeps momentum high.",
+                ],
+                "improvements": [
+                    "One thing you're overlooking: schedule a 25-minute focus block to finish it early."
+                ],
             },
             {
                 "category": "InvalidCategory",
-                "message": "Keep today focused by protecting one uninterrupted 25-minute session.",
+                "message": "Great progress getting organized—keep your momentum going!",
                 "tone": "attention",
+                "highlights": ["Your task list is focused and uncluttered."],
+                "improvements": ["A small shift to try: add a habit to pair with daily study."],
             },
         ]
     }
@@ -330,6 +339,8 @@ def test_home_ai_insights_honest_states_and_caching(app_ctx):
                 "category": "Consistency",
                 "message": "Fresh observation after manual refresh based on your current tasks.",
                 "tone": "positive",
+                "highlights": ["You checked back in to review your progress."],
+                "improvements": ["Complete today's planned task to build your streak."],
             }
         ]
     }
@@ -342,6 +353,8 @@ def test_home_ai_insights_honest_states_and_caching(app_ctx):
         assert d1["cached"] is False
         assert len(d1["insights"]) == 2
         assert d1["insights"][0]["category"] == "Performance"
+        assert len(d1["insights"][0]["highlights"]) == 2
+        assert len(d1["insights"][0]["improvements"]) == 1
         # Unknown category falls back cleanly to Recommendation
         assert d1["insights"][1]["category"] == "Recommendation"
         assert fake_on.json_calls == 1

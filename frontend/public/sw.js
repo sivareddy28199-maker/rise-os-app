@@ -1,5 +1,5 @@
 /* RISE OS Service Worker — offline app shell & safe network-first API handling */
-const CACHE_NAME = "rise-os-shell-v34";
+const CACHE_NAME = "rise-os-shell-v35";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

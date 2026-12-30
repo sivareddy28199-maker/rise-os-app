@@ -1,25 +1,14 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  CalendarPlus,
-  Check,
   CheckCircle2,
-  Circle,
-  Clock,
   Flame,
-  Moon,
-  Pencil,
   Plus,
-  Repeat,
-  Search,
-  Sun,
   Target,
-  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AnimatePresence, Reorder } from "motion/react";
-import { CalendarScheduleView } from "@/components/routines/CalendarScheduleView";
 import {
   ReorderableGoalItem,
   ReorderableHabitItem,
@@ -29,16 +18,12 @@ import {
 import {
   GoalDialog,
   HabitDialog,
-  RoutineDialog,
   TaskDialog,
 } from "@/components/routines/RoutineDialogs";
 import { ChecklistArt } from "@/components/ui/BrandArt";
 import { AnimatedCheckmark, NumberOdometer, TextDecode } from "@/components/ui/motion";
 import {
-  Badge,
   Button,
-  EmptyState,
-  Input,
   ProgressRing,
   SurfaceCard,
 } from "@/components/ui/primitives";
@@ -49,22 +34,13 @@ import {
   RoutinesListSkeleton,
 } from "@/components/ui/states";
 import { api, ApiError } from "@/lib/api";
-import { formatShortDate } from "@/lib/format";
 import { useOnlineStatus } from "@/lib/pwa";
 import { cn } from "@/lib/utils";
-import type { Goal, Habit, Routine, Task } from "@/types/api";
+import type { Goal, Habit, Task } from "@/types/api";
 
-type RoutinesTab = "tasks" | "habits" | "goals" | "calendar";
+type RoutinesTab = "tasks" | "habits" | "goals";
 
-const VALID_TABS: RoutinesTab[] = ["tasks", "habits", "goals", "calendar"];
-
-function getIsoWeekNumber(date: Date): number {
-  const tmp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const dayNum = tmp.getUTCDay() || 7;
-  tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
-  return Math.ceil(((tmp.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-}
+const VALID_TABS: RoutinesTab[] = ["tasks", "habits", "goals"];
 
 function toIsoDate(d: Date): string {
   const y = d.getFullYear();
@@ -73,15 +49,47 @@ function toIsoDate(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-function parseIsoDate(iso: string): Date {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
-}
-
-function isEveningTime(timeOfDay?: string): boolean {
-  if (!timeOfDay) return false;
-  const hour = Number(timeOfDay.split(":")[0]);
-  return Number.isFinite(hour) && (hour >= 17 || hour < 4);
+function CompactEmptyRow({
+  icon,
+  title,
+  description,
+  actionLabel,
+  onAction,
+  disabled,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  actionLabel: string;
+  onAction: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <SurfaceCard className="px-4 py-3.5 rounded-[18px] flex items-center justify-between gap-3 text-left">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="h-9 w-9 rounded-[12px] bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <div className="text-[14px] font-semibold text-[var(--ink)] leading-snug truncate">
+            {title}
+          </div>
+          <div className="text-[12px] text-[var(--ink-muted)] leading-snug truncate">
+            {description}
+          </div>
+        </div>
+      </div>
+      <Button
+        size="sm"
+        onClick={onAction}
+        disabled={disabled}
+        className="shrink-0"
+      >
+        <Plus className="h-3.5 w-3.5" strokeWidth={2.4} />
+        {actionLabel}
+      </Button>
+    </SurfaceCard>
+  );
 }
 
 export function RoutinesPage() {
@@ -103,14 +111,10 @@ export function RoutinesPage() {
     }
   }, [params, setParams]);
 
-  // Task filters & dialogs
+  // Filters & dialogs
   const [taskBucket, setTaskBucket] = useState("all");
-  const [taskSearch, setTaskSearch] = useState("");
   const [taskOpen, setTaskOpen] = useState(false);
   const [editTask, setEditTask] = useState<Task | null>(null);
-
-  const [routineOpen, setRoutineOpen] = useState(false);
-  const [editRoutine, setEditRoutine] = useState<Routine | null>(null);
 
   const [habitOpen, setHabitOpen] = useState(false);
   const [editHabit, setEditHabit] = useState<Habit | null>(null);
@@ -135,68 +139,39 @@ export function RoutinesPage() {
     setParams({ tab: next }, { replace: true });
   };
 
-  // Queries
-  const tasksQ = useQuery({
-    queryKey: ["tasks", taskBucket, taskSearch],
-    queryFn: () =>
-      api.get<{ today: string; tasks: Task[] }>(
-        `/api/tasks?bucket=${taskBucket}&q=${encodeURIComponent(taskSearch)}`
-      ),
+  // Queries (also track total unfiltered Tasks & Goals so empty state only shows when truly 0 items exist)
+  const allTasksQ = useQuery({
+    queryKey: ["tasks", "all"],
+    queryFn: () => api.get<{ today: string; tasks: Task[] }>("/api/tasks?bucket=all"),
   });
-  const routinesQ = useQuery({
-    queryKey: ["routines"],
-    queryFn: () => api.get<{ date: string; routines: Routine[] }>("/api/routines"),
+  const tasksQ = useQuery({
+    queryKey: ["tasks", taskBucket],
+    queryFn: () => api.get<{ today: string; tasks: Task[] }>(`/api/tasks?bucket=${taskBucket}`),
+    enabled: taskBucket !== "all",
   });
   const habitsQ = useQuery({
     queryKey: ["habits"],
     queryFn: () => api.get<{ today: string; habits: Habit[] }>("/api/habits?days=28"),
   });
+  const allGoalsQ = useQuery({
+    queryKey: ["goals", "all"],
+    queryFn: () => api.get<{ goals: Goal[] }>("/api/goals"),
+  });
   const goalsQ = useQuery({
     queryKey: ["goals", goalHorizon],
-    queryFn: () =>
-      api.get<{ goals: Goal[] }>(
-        goalHorizon === "all" ? "/api/goals" : `/api/goals?horizon=${goalHorizon}`
-      ),
+    queryFn: () => api.get<{ goals: Goal[] }>(`/api/goals?horizon=${goalHorizon}`),
+    enabled: goalHorizon !== "all",
   });
 
-  const today = tasksQ.data?.today || routinesQ.data?.date || toIsoDate(new Date());
-  const [selectedDate, setSelectedDate] = useState<string>(today);
+  const activeTasksQ = taskBucket === "all" ? allTasksQ : tasksQ;
+  const activeGoalsQ = goalHorizon === "all" ? allGoalsQ : goalsQ;
 
-  useEffect(() => {
-    if (tasksQ.data?.today && !selectedDate) {
-      setSelectedDate(tasksQ.data.today);
-    }
-  }, [tasksQ.data?.today, selectedDate]);
-
-  const weekStrip = useMemo(() => {
-    const base = parseIsoDate(today);
-    const dow = (base.getDay() + 6) % 7; // Mon=0..Sun=6
-    const monday = new Date(base);
-    monday.setDate(base.getDate() - dow);
-    const letters = ["M", "T", "W", "T", "F", "S", "S"];
-    const days = letters.map((letter, idx) => {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + idx);
-      return {
-        iso: toIsoDate(d),
-        letter,
-        dayNum: d.getDate(),
-        isToday: toIsoDate(d) === today,
-      };
-    });
-    const monthLabel = base.toLocaleDateString("en-US", {
-      month: "long",
-      year: "numeric",
-    });
-    return { days, monthLabel, weekNum: getIsoWeekNumber(base) };
-  }, [today]);
+  const today = allTasksQ.data?.today || habitsQ.data?.today || toIsoDate(new Date());
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["tasks"] });
-    qc.invalidateQueries({ queryKey: ["routines"] });
     qc.invalidateQueries({ queryKey: ["habits"] });
     qc.invalidateQueries({ queryKey: ["goals"] });
-    qc.invalidateQueries({ queryKey: ["calendar"] });
     qc.invalidateQueries({ queryKey: ["dashboard"] });
     qc.invalidateQueries({ queryKey: ["analytics"] });
   };
@@ -223,33 +198,6 @@ export function RoutinesPage() {
     mutationFn: (t: Task) =>
       api.patch(`/api/tasks/${t.id}`, { status: t.status === "completed" ? "pending" : "completed" }),
     onSuccess: refresh,
-    onError: onErr,
-  });
-
-  const saveRoutine = useMutation({
-    mutationFn: (d: Record<string, unknown>) =>
-      editRoutine ? api.patch(`/api/routines/${editRoutine.id}`, d) : api.post("/api/routines", d),
-    onSuccess: () => {
-      toast.success(editRoutine ? "Routine updated." : "Routine created.");
-      if (editRoutine) setRoutineOpen(false);
-      refresh();
-    },
-    onError: onErr,
-  });
-  const delRoutine = useMutation({
-    mutationFn: (id: string) => api.delete(`/api/routines/${id}`),
-    onSuccess: () => { toast.success("Routine deleted."); refresh(); },
-    onError: onErr,
-  });
-  const logRoutine = useMutation({
-    mutationFn: ({ id, checked }: { id: string; checked: number[] }) =>
-      api.post(`/api/routines/${id}/log`, { checked_items: checked }),
-    onSuccess: refresh,
-    onError: onErr,
-  });
-  const routineToTask = useMutation({
-    mutationFn: (id: string) => api.post(`/api/routines/${id}/to-task`),
-    onSuccess: () => { toast.success("Added to today's tasks."); refresh(); },
     onError: onErr,
   });
 
@@ -299,364 +247,52 @@ export function RoutinesPage() {
     onError: onErr,
   });
 
-  const allTasks = tasksQ.data?.tasks || [];
-  const allRoutines = routinesQ.data?.routines || [];
+  const allUserTasks = allTasksQ.data?.tasks || [];
+  const filteredTasks = activeTasksQ.data?.tasks || [];
   const allHabits = habitsQ.data?.habits || [];
-  const allGoals = goalsQ.data?.goals || [];
+  const allUserGoals = allGoalsQ.data?.goals || [];
+  const filteredGoals = activeGoalsQ.data?.goals || [];
 
-  const [orderedTasks, setOrderedTasks] = usePersistedOrder("rise_order_tasks", allTasks);
+  const hasAnyTasks = allUserTasks.length > 0;
+  const hasAnyHabits = allHabits.length > 0;
+  const hasAnyGoals = allUserGoals.length > 0;
+
+  const [orderedTasks, setOrderedTasks] = usePersistedOrder("rise_order_tasks", filteredTasks);
   const [orderedHabits, setOrderedHabits] = usePersistedOrder("rise_order_habits", allHabits);
-  const [orderedGoals, setOrderedGoals] = usePersistedOrder("rise_order_goals", allGoals);
+  const [orderedGoals, setOrderedGoals] = usePersistedOrder("rise_order_goals", filteredGoals);
 
-  const todayTasks = allTasks.filter((t) => t.scheduled_date === today || t.is_overdue);
-  const selectedDayTasks = useMemo(() => {
-    if (selectedDate === today) return todayTasks;
-    return allTasks.filter((t) => t.scheduled_date === selectedDate);
-  }, [allTasks, selectedDate, today, todayTasks]);
-
-  const progressList = taskBucket === "today" ? allTasks : todayTasks.length > 0 ? todayTasks : allTasks;
+  const todayTasks = allUserTasks.filter((t) => t.scheduled_date === today || t.is_overdue);
+  const progressList = todayTasks.length > 0 ? todayTasks : allUserTasks;
   const completedCount = progressList.filter((t) => t.status === "completed").length;
   const totalCount = progressList.length;
   const progressPct = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-
-  const habitsDoneCount = allHabits.filter((h) => h.completed_today).length;
-  const selectedDayDoneCount = selectedDayTasks.filter((t) => t.status === "completed").length;
-  const dayItemCount =
-    selectedDayTasks.length + (selectedDate === today ? allRoutines.length : 0);
 
   const primaryHabit = allHabits[0];
   const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const last7 = primaryHabit?.history?.slice(-7) || [];
 
-  const handleQuickAdd = () => {
-    if (tab === "habits") { setEditHabit(null); setHabitOpen(true); }
-    else if (tab === "goals") { setEditGoal(null); setGoalOpen(true); }
-    else { setEditTask(null); setTaskOpen(true); }
-  };
-
-  const renderTaskRow = (t: Task, compact = false) => {
-    const busy =
-      (toggleTask.isPending && toggleTask.variables?.id === t.id) ||
-      (delTask.isPending && delTask.variables === t.id);
-    const isDone = t.status === "completed";
-    return (
-      <div
-        key={t.id}
-        className={cn(
-          compact
-            ? "surface-card rounded-[16px] px-4 py-3 flex items-center gap-3 transition"
-            : "p-2.5 flex items-start gap-3 hover:bg-[var(--card-hover)] rounded-[14px] transition",
-          isDone && compact && "opacity-75",
-          busy && "opacity-60"
-        )}
-      >
-        <button
-          type="button"
-          disabled={busy || !online}
-          onClick={() => toggleTask.mutate(t)}
-          aria-label={`Toggle ${t.title}`}
-          className="pressable shrink-0 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed mt-0.5"
-        >
-          {isDone ? (
-            <CheckCircle2
-              className="h-[22px] w-[22px] text-[var(--success)]"
-              strokeWidth={2.2}
-            />
-          ) : (
-            <Circle
-              className="h-[22px] w-[22px] text-[var(--secondary)]"
-              strokeWidth={1.9}
-            />
-          )}
-        </button>
-
-        <div className="min-w-0 flex-1 text-left">
-          <div
-            className={cn(
-              "text-[14.5px] font-semibold leading-snug text-[var(--ink)] break-words",
-              isDone && "line-through text-[var(--ink-muted)]"
-            )}
-          >
-            {t.title}
-          </div>
-          {!compact && t.description && (
-            <p className="text-[12.5px] text-[var(--ink-muted)] break-words mt-0.5">
-              {t.description}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5 text-[12px] text-[var(--ink-muted)]">
-            <span className="tabular-nums inline-flex items-center gap-1">
-              <Clock className="h-3 w-3" strokeWidth={2} />
-              {formatShortDate(t.scheduled_date)}
-              {t.start_time ? ` · ${t.start_time}` : ""}
-            </span>
-            <span className="capitalize">• {t.category}</span>
-            {t.is_overdue && <Badge tone="danger">Overdue</Badge>}
-            {!compact && t.due_date && (
-              <span className="text-[var(--ink-subtle)]">
-                Due {formatShortDate(t.due_date)}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          {t.priority === "high" && <Badge tone="pink">High</Badge>}
-          {t.priority === "medium" && <Badge tone="accent">Med</Badge>}
-          {!compact && t.priority === "low" && <Badge tone="neutral">Low</Badge>}
-          <Button
-            size="icon"
-            variant="ghost"
-            className="h-8 w-8"
-            disabled={busy || !online}
-            onClick={() => { setEditTask(t); setTaskOpen(true); }}
-            aria-label="Edit task"
-          >
-            <Pencil className="h-3.5 w-3.5" strokeWidth={2} />
-          </Button>
-          {!compact && (
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8"
-              loading={delTask.isPending && delTask.variables === t.id}
-              disabled={busy || !online}
-              onClick={() => delTask.mutate(t.id)}
-              aria-label="Delete task"
-            >
-              <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" strokeWidth={2} />
-            </Button>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderRoutineCard = (r: Routine, compact = false) => {
-    const evening = isEveningTime(r.time_of_day);
-    const totalSteps = r.checklist_items.length;
-    const doneSteps = r.checked_items.length;
-    const Icon = evening ? Moon : Sun;
-    return (
-      <SurfaceCard key={r.id} className="space-y-3.5 p-4 text-left">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className={cn(
-                "w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0",
-                evening
-                  ? "bg-[var(--tertiary-container)]/90 text-[var(--on-tertiary-container)]"
-                  : "bg-[var(--secondary-container)]/90 text-[var(--on-secondary-container)]"
-              )}
-            >
-              <Icon className="h-5 w-5" strokeWidth={2} />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-[15px] font-semibold text-[var(--ink)] break-words leading-snug">
-                {r.title}
-              </h3>
-              <p className="text-[12px] text-[var(--ink-muted)] tabular-nums">
-                {r.time_of_day} • <span className="capitalize">{r.frequency}</span>
-                {!compact ? ` • ${r.duration_minutes}m` : ""}
-              </p>
-            </div>
-          </div>
-
-          <span
-            className={cn(
-              "px-2.5 py-0.5 rounded-full font-mono text-[11px] font-semibold tabular-nums shrink-0",
-              evening
-                ? "bg-[var(--tertiary-container)]/90 text-[var(--on-tertiary-container)]"
-                : "bg-[var(--secondary-container)]/90 text-[var(--on-secondary-container)]"
-            )}
-          >
-            {totalSteps > 0 ? `${doneSteps}/${totalSteps}` : `${r.progress_pct}%`}
-          </span>
-        </div>
-
-        <div className="w-full h-1.5 rounded-full bg-[var(--surface-highest)] overflow-hidden">
-          <div
-            className={cn(
-              "h-full rounded-full transition-all duration-300",
-              evening ? "bg-[var(--brand-muted-blue)] dark:bg-[var(--secondary)]" : "bg-[var(--primary)]"
-            )}
-            style={{ width: `${r.progress_pct}%` }}
-          />
-        </div>
-
-        {totalSteps > 0 && (
-          <ul className="space-y-0.5">
-            {r.checklist_items.map((step, idx) => {
-              const checked = r.checked_items.includes(idx);
-              return (
-                <li key={idx}>
-                  <button
-                    type="button"
-                    disabled={!online || (logRoutine.isPending && logRoutine.variables?.id === r.id)}
-                    onClick={() => {
-                      const next = checked
-                        ? r.checked_items.filter((i) => i !== idx)
-                        : [...r.checked_items, idx];
-                      logRoutine.mutate({ id: r.id, checked: next });
-                    }}
-                    className="pressable w-full flex items-center gap-2.5 text-left rounded-[12px] px-1.5 py-1.5 hover:bg-[var(--card-hover)] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
-                  >
-                    {checked ? (
-                      <CheckCircle2
-                        className="h-[19px] w-[19px] text-[var(--success)] shrink-0"
-                        strokeWidth={2.2}
-                      />
-                    ) : (
-                      <Circle
-                        className="h-[19px] w-[19px] text-[var(--secondary)] shrink-0"
-                        strokeWidth={1.9}
-                      />
-                    )}
-                    <span
-                      className={cn(
-                        "text-[13.5px] leading-snug break-words",
-                        checked ? "line-through text-[var(--ink-muted)]" : "text-[var(--ink)]"
-                      )}
-                    >
-                      {step}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <div className="flex items-center justify-between pt-2 border-t border-[var(--line)]">
-          <Button
-            size="sm"
-            variant="soft"
-            loading={routineToTask.isPending && routineToTask.variables === r.id}
-            disabled={!online}
-            onClick={() => routineToTask.mutate(r.id)}
-          >
-            <CalendarPlus className="h-3.5 w-3.5" strokeWidth={2} /> Add to Today
-          </Button>
-          <div className="flex gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8"
-              disabled={!online}
-              onClick={() => { setEditRoutine(r); setRoutineOpen(true); }}
-              aria-label="Edit routine"
-            >
-              <Pencil className="h-4 w-4" strokeWidth={2} />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8"
-              loading={delRoutine.isPending && delRoutine.variables === r.id}
-              disabled={!online}
-              onClick={() => delRoutine.mutate(r.id)}
-              aria-label="Delete routine"
-            >
-              <Trash2 className="h-4 w-4 text-[var(--danger)]" strokeWidth={2} />
-            </Button>
-          </div>
-        </div>
-      </SurfaceCard>
-    );
-  };
-
   return (
-    <div className="space-y-5">
-      {/* Screen Title & Quick Add CTA */}
-      <section aria-label="Routines header" className="rise-enter flex items-end justify-between gap-3">
-        <div className="min-w-0 text-left space-y-0.5">
-          <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
-            <TextDecode text="Routines" durationMs={380} />
-          </h1>
-          <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
-            Tasks, habits &amp; goals
-          </p>
-        </div>
-
-        <button
-          type="button"
-          disabled={!online}
-          onClick={handleQuickAdd}
-          className="pressable shrink-0 inline-flex items-center gap-1.5 px-4 h-10 rounded-full bg-[var(--primary)] text-[var(--on-primary)] text-[13.5px] font-semibold shadow-[var(--card-shadow)] cursor-pointer disabled:opacity-45"
-        >
-          <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
-          <span>{tab === "habits" ? "Add Habit" : tab === "goals" ? "Add Goal" : "Add Task"}</span>
-        </button>
+    <div className="space-y-4">
+      {/* Screen Title */}
+      <section aria-label="Routines header" className="rise-enter text-left space-y-0.5">
+        <h1 className="font-display text-[30px] sm:text-[32px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--ink)] truncate">
+          <TextDecode text="Routines" durationMs={380} />
+        </h1>
+        <p className="text-[13.5px] font-normal text-[var(--ink-muted)] truncate">
+          Tasks, habits &amp; goals
+        </p>
       </section>
 
-      {/* Frosted Weekly Calendar Strip */}
-      <section
-        aria-label="Weekly calendar"
-        className="rise-enter rise-enter-1 surface-card rounded-[24px] p-3.5 sm:p-4 flex flex-col gap-3"
-      >
-        <div className="flex items-center justify-between gap-2 px-1">
-          <span className="text-[15px] font-semibold text-[var(--ink)] truncate">
-            {weekStrip.monthLabel}
-          </span>
-          <span className="text-[12px] font-medium text-[var(--ink-muted)] tabular-nums shrink-0">
-            Week {weekStrip.weekNum} • {dayItemCount}{" "}
-            {dayItemCount === 1 ? "item" : "items"}
-            {selectedDate === today ? " today" : ""}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-          {weekStrip.days.map((d) => {
-            const active = selectedDate === d.iso;
-            const hasTasks = allTasks.some((t) => t.scheduled_date === d.iso);
-            const hasHigh = allTasks.some(
-              (t) => t.scheduled_date === d.iso && t.priority === "high"
-            );
-            return (
-              <button
-                key={d.iso}
-                type="button"
-                onClick={() => setSelectedDate(d.iso)}
-                className={cn(
-                  "pressable flex flex-col items-center justify-center gap-1 py-2.5 rounded-[14px] transition cursor-pointer",
-                  active
-                    ? "bg-[var(--primary)] text-[var(--on-primary)] shadow-[var(--card-shadow)]"
-                    : "text-[var(--ink-muted)] hover:bg-[var(--card-hover)]"
-                )}
-              >
-                <span className="text-[11px] font-semibold opacity-80">{d.letter}</span>
-                <span className="text-[15px] font-bold tabular-nums leading-none">
-                  {d.dayNum}
-                </span>
-                <span
-                  className={cn(
-                    "w-1.5 h-1.5 rounded-full transition-opacity",
-                    active
-                      ? "bg-[#242424] opacity-100"
-                      : hasHigh
-                      ? "bg-[#ffb547] opacity-100"
-                      : hasTasks || d.isToday
-                      ? "bg-[#635f58]/80 opacity-100"
-                      : "opacity-0"
-                  )}
-                />
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Category Filter Chips */}
+      {/* Section Tabs (Tasks, Habits, Goals) */}
       <section
         aria-label="Filter routines"
-        className="rise-enter rise-enter-2 flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar -mx-1 px-1"
+        className="rise-enter rise-enter-1 flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar -mx-1 px-1"
       >
         {(
           [
             ["tasks", "Tasks"],
             ["habits", "Habits"],
             ["goals", "Goals"],
-            ["calendar", "Calendar"],
           ] as [RoutinesTab, string][]
         ).map(([val, label]) => {
           const active = tab === val;
@@ -680,7 +316,7 @@ export function RoutinesPage() {
 
       {/* TASKS */}
       {tab === "tasks" && (
-        <div className="space-y-4 rise-enter rise-enter-3">
+        <div className="space-y-3.5 rise-enter rise-enter-2">
           {/* Charcoal Structural Progress Banner */}
           <div className="hero-solid-blue rounded-[24px] p-5 text-[#f5f1e8] flex items-center justify-between gap-4 text-left">
             <div className="space-y-2.5 min-w-0">
@@ -712,75 +348,74 @@ export function RoutinesPage() {
             <ChecklistArt className="w-16 h-16 shrink-0 opacity-95" />
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <div className="relative flex-1">
-              <Search className="h-[18px] w-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-subtle)]" />
-              <Input
-                className="pl-10 rounded-full"
-                placeholder="Search tasks..."
-                value={taskSearch}
-                onChange={(e) => setTaskSearch(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2">
-              <select
-                value={taskBucket}
-                onChange={(e) => setTaskBucket(e.target.value)}
-                aria-label="Filter tasks"
-                className="rise-select flex-1 sm:flex-none sm:w-40 min-h-[44px] rounded-full border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-md pl-4 text-sm font-medium text-[var(--ink)] cursor-pointer"
+          {/* Filter Dropdown + Right-aligned Add Task Button */}
+          <div className="flex items-center justify-between gap-2.5">
+            <select
+              value={taskBucket}
+              onChange={(e) => setTaskBucket(e.target.value)}
+              aria-label="Filter tasks"
+              className="rise-select flex-1 sm:flex-none sm:w-44 max-w-[200px] min-h-[40px] rounded-full border border-[var(--line-strong)] bg-[var(--card)] backdrop-blur-md pl-4 pr-8 text-[13.5px] font-medium text-[var(--ink)] cursor-pointer"
+            >
+              <option value="all">All Tasks</option>
+              <option value="today">Today</option>
+              <option value="overdue">Overdue</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="completed">Completed</option>
+            </select>
+
+            {hasAnyTasks && (
+              <Button
+                size="sm"
+                onClick={() => { setEditTask(null); setTaskOpen(true); }}
+                disabled={!online}
+                className="shrink-0 h-10 px-4"
               >
-                <option value="all">All Tasks</option>
-                <option value="today">Today</option>
-                <option value="overdue">Overdue</option>
-                <option value="upcoming">Upcoming</option>
-                <option value="completed">Completed</option>
-              </select>
-            </div>
+                <Plus className="h-4 w-4" strokeWidth={2.4} />
+                Add Task
+              </Button>
+            )}
           </div>
 
-          {tasksQ.error && tasksQ.data && (
+          {activeTasksQ.error && activeTasksQ.data && (
             <InlineError
               offline={!online}
               message={online ? "Couldn't refresh tasks — showing saved list." : "Offline — showing saved tasks."}
-              onRetry={() => tasksQ.refetch()}
-              retrying={tasksQ.isFetching}
+              onRetry={() => activeTasksQ.refetch()}
+              retrying={activeTasksQ.isFetching}
             />
           )}
 
-          {tasksQ.isLoading ? (
-            <RoutinesListSkeleton rows={4} />
-          ) : tasksQ.error && !tasksQ.data ? (
+          {activeTasksQ.isLoading || allTasksQ.isLoading ? (
+            <RoutinesListSkeleton rows={3} />
+          ) : activeTasksQ.error && !activeTasksQ.data ? (
             <ErrorState
               offline={!online}
               title="Unable to load tasks"
-              description={tasksQ.error instanceof ApiError ? tasksQ.error.detail : "Check your connection and retry."}
-              onRetry={() => tasksQ.refetch()}
-              retrying={tasksQ.isFetching}
+              description={activeTasksQ.error instanceof ApiError ? activeTasksQ.error.detail : "Check your connection and retry."}
+              onRetry={() => activeTasksQ.refetch()}
+              retrying={activeTasksQ.isFetching}
             />
-          ) : !orderedTasks.length ? (
-            <EmptyState
-              icon={<CheckCircle2 className="h-5 w-5" strokeWidth={2} />}
+          ) : !hasAnyTasks ? (
+            <CompactEmptyRow
+              icon={<CheckCircle2 className="h-[18px] w-[18px]" strokeWidth={2} />}
               title="No tasks"
               description="Add your first task."
-              action={
-                <Button onClick={() => { setEditTask(null); setTaskOpen(true); }} disabled={!online}>
-                  <Plus className="h-[18px] w-[18px]" strokeWidth={2} /> Add Task
-                </Button>
-              }
+              actionLabel="Add Task"
+              onAction={() => { setEditTask(null); setTaskOpen(true); }}
+              disabled={!online}
             />
+          ) : !orderedTasks.length ? (
+            <SurfaceCard className="px-4 py-3.5 rounded-[18px] text-left">
+              <p className="text-[13px] text-[var(--ink-muted)]">
+                No {taskBucket === "all" ? "" : `${taskBucket} `}tasks right now.
+              </p>
+            </SurfaceCard>
           ) : (
             <SurfaceCard className="p-2 space-y-1">
-              <div className="flex items-center justify-between gap-2 px-2 pt-1.5 pb-2 border-b border-[var(--line)]">
+              <div className="px-2 pt-1 pb-1.5 border-b border-[var(--line)] text-left">
                 <span className="text-[11.5px] font-medium text-[var(--ink-subtle)]">
                   Swipe right to complete · left for edit/delete
                 </span>
-                <Button
-                  size="sm"
-                  onClick={() => { setEditTask(null); setTaskOpen(true); }}
-                  disabled={!online}
-                >
-                  <Plus className="h-3.5 w-3.5" strokeWidth={2.4} /> Add Task
-                </Button>
               </div>
               <Reorder.Group
                 axis="y"
@@ -854,12 +489,21 @@ export function RoutinesPage() {
 
       {/* HABITS */}
       {tab === "habits" && (
-        <div className="space-y-3 rise-enter rise-enter-3">
-          <div className="flex justify-between items-center gap-2 px-0.5">
-            <p className="text-[13px] text-[var(--ink-muted)]">28-day streaks &amp; history.</p>
-            <Button size="sm" onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}>
-              <Plus className="h-4 w-4" strokeWidth={2.2} /> Add Habit
-            </Button>
+        <div className="space-y-3 rise-enter rise-enter-2">
+          <div className="flex justify-between items-center gap-2 min-h-[38px]">
+            <p className="text-[13px] text-[var(--ink-muted)] text-left truncate">
+              28-day streaks &amp; history.
+            </p>
+            {hasAnyHabits && (
+              <Button
+                size="sm"
+                onClick={() => { setEditHabit(null); setHabitOpen(true); }}
+                disabled={!online}
+                className="shrink-0 h-9 px-4"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2.4} /> Add Habit
+              </Button>
+            )}
           </div>
           {habitsQ.error && habitsQ.data && (
             <InlineError
@@ -879,16 +523,14 @@ export function RoutinesPage() {
               onRetry={() => habitsQ.refetch()}
               retrying={habitsQ.isFetching}
             />
-          ) : !orderedHabits.length ? (
-            <EmptyState
-              icon={<Flame className="h-5 w-5" strokeWidth={2} />}
+          ) : !hasAnyHabits ? (
+            <CompactEmptyRow
+              icon={<Flame className="h-[18px] w-[18px]" strokeWidth={2} />}
               title="No habits"
               description="Build daily or weekly habits."
-              action={
-                <Button onClick={() => { setEditHabit(null); setHabitOpen(true); }} disabled={!online}>
-                  <Plus className="h-4 w-4" strokeWidth={2} /> Add Habit
-                </Button>
-              }
+              actionLabel="Add Habit"
+              onAction={() => { setEditHabit(null); setHabitOpen(true); }}
+              disabled={!online}
             />
           ) : (
             <Reorder.Group
@@ -924,58 +566,69 @@ export function RoutinesPage() {
 
       {/* GOALS */}
       {tab === "goals" && (
-        <div className="space-y-3 rise-enter rise-enter-3">
-          <div className="flex flex-wrap justify-between items-center gap-2">
-            <div className="flex gap-1.5">
+        <div className="space-y-3 rise-enter rise-enter-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
               {(["all", "short_term", "long_term"] as const).map((h) => (
                 <button
                   key={h}
                   type="button"
                   onClick={() => setGoalHorizon(h)}
                   className={cn(
-                    "pressable h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer transition",
+                    "pressable shrink-0 h-8 px-3.5 rounded-full text-xs font-semibold cursor-pointer transition",
                     goalHorizon === h
                       ? "bg-[var(--primary)] text-[var(--on-primary)]"
-                      : "glass-pill text-[var(--ink-muted)]"
+                      : "glass-pill text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   )}
                 >
                   {h === "all" ? "All" : h === "short_term" ? "Short-term" : "Long-term"}
                 </button>
               ))}
             </div>
-            <Button size="sm" onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}>
-              <Plus className="h-4 w-4" strokeWidth={2.2} /> Add Goal
-            </Button>
+            {hasAnyGoals && (
+              <Button
+                size="sm"
+                onClick={() => { setEditGoal(null); setGoalOpen(true); }}
+                disabled={!online}
+                className="shrink-0 h-9 px-4"
+              >
+                <Plus className="h-4 w-4" strokeWidth={2.4} /> Add Goal
+              </Button>
+            )}
           </div>
-          {goalsQ.error && goalsQ.data && (
+          {activeGoalsQ.error && activeGoalsQ.data && (
             <InlineError
               offline={!online}
               message={online ? "Couldn't refresh goals — showing saved list." : "Offline — showing saved goals."}
-              onRetry={() => goalsQ.refetch()}
-              retrying={goalsQ.isFetching}
+              onRetry={() => activeGoalsQ.refetch()}
+              retrying={activeGoalsQ.isFetching}
             />
           )}
-          {goalsQ.isLoading ? (
+          {activeGoalsQ.isLoading || allGoalsQ.isLoading ? (
             <CardGridSkeleton cards={2} />
-          ) : goalsQ.error && !goalsQ.data ? (
+          ) : activeGoalsQ.error && !activeGoalsQ.data ? (
             <ErrorState
               offline={!online}
               title="Unable to load goals"
-              description={goalsQ.error instanceof ApiError ? goalsQ.error.detail : "Check your connection and retry."}
-              onRetry={() => goalsQ.refetch()}
-              retrying={goalsQ.isFetching}
+              description={activeGoalsQ.error instanceof ApiError ? activeGoalsQ.error.detail : "Check your connection and retry."}
+              onRetry={() => activeGoalsQ.refetch()}
+              retrying={activeGoalsQ.isFetching}
             />
-          ) : !orderedGoals.length ? (
-            <EmptyState
-              icon={<Target className="h-5 w-5" strokeWidth={2} />}
+          ) : !hasAnyGoals ? (
+            <CompactEmptyRow
+              icon={<Target className="h-[18px] w-[18px]" strokeWidth={2} />}
               title="No goals"
               description="Set goals. Track milestones. Make progress."
-              action={
-                <Button onClick={() => { setEditGoal(null); setGoalOpen(true); }} disabled={!online}>
-                  <Plus className="h-4 w-4" strokeWidth={2} /> Add Goal
-                </Button>
-              }
+              actionLabel="Add Goal"
+              onAction={() => { setEditGoal(null); setGoalOpen(true); }}
+              disabled={!online}
             />
+          ) : !orderedGoals.length ? (
+            <SurfaceCard className="px-4 py-3.5 rounded-[18px] text-left">
+              <p className="text-[13px] text-[var(--ink-muted)]">
+                No {goalHorizon === "short_term" ? "short-term" : "long-term"} goals yet.
+              </p>
+            </SurfaceCard>
           ) : (
             <Reorder.Group
               axis="y"
@@ -1003,12 +656,8 @@ export function RoutinesPage() {
         </div>
       )}
 
-      {/* CALENDAR */}
-      {tab === "calendar" && <CalendarScheduleView />}
-
       {/* Dialogs */}
       <TaskDialog open={taskOpen} onClose={() => setTaskOpen(false)} initial={editTask} today={today} onSave={(d) => saveTask.mutateAsync(d)} saving={saveTask.isPending} />
-      <RoutineDialog open={routineOpen} onClose={() => setRoutineOpen(false)} initial={editRoutine} onSave={(d) => saveRoutine.mutateAsync(d)} saving={saveRoutine.isPending} />
       <HabitDialog open={habitOpen} onClose={() => setHabitOpen(false)} initial={editHabit} onSave={(d) => saveHabit.mutateAsync(d)} saving={saveHabit.isPending} />
       <GoalDialog open={goalOpen} onClose={() => setGoalOpen(false)} initial={editGoal} onSave={(d) => saveGoal.mutateAsync(d)} saving={saveGoal.isPending} />
     </div>
